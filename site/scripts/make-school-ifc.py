@@ -689,16 +689,17 @@ def main():
     )
 
 
-def write_plate(walls_card, dst, slug="school"):
+def write_plate(walls_card, dst, slug="school", palette=None):
     """Иконка без надписей (clean_plate из make-models.py) и без линий плана;
-    поверх — план 1-го этажа (срез стен) цветом линий иконки. Общая с make-flat-ifc.py."""
+    поверх — план 1-го этажа (срез стен) цветом линий иконки. Общая с make-flat-ifc.py,
+    make-tower-ifc.py, make-datacentr-ifc.py. palette — {bg, ink}, если проекта ещё нет в projects.json."""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location("make_models", ROOT / "scripts" / "make-models.py")
     mm = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mm)
     img = cv2.imread(str(ROOT / f"public/icons/{slug}-dark.png"), cv2.IMREAD_UNCHANGED)
-    pal = mm.load_palette()[slug]
+    pal = palette or mm.load_palette()[slug]
     ink, bg = mm.hex_to_bgr(pal["ink"]), mm.hex_to_bgr(pal["bg"])
     plate = mm.clean_plate(img)
     size = img.shape[1]

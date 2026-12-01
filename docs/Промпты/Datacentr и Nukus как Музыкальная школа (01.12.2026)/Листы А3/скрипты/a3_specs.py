@@ -26,6 +26,12 @@ R = dict(src=DC_R, region=(0.03, 0.006, 0.994, 0.928))
 CUT = dict(src=DC_CUT)
 RV = dict(region=(0.04, 0.005, 0.995, 0.995), excludes=[(0.6, 0.88, 1, 1)])
 P = dict(region=(0.005, 0.005, 0.995, 0.995), excludes=[(0.74, 0.87, 1, 1)])
+# Central 05.11, листы 2–5 «Планы» (А3 альбомный) и 6 «Разрезы» (А1 книжный) — задача 3.
+# Штамп А3 закрашивается; на листе 2 над штампом подпись «К-5 (6)» — её оставляем, линию штампа над ней снимаем.
+NK_ALL = NK_RV + "/Nukus central 05.11 все листы.pdf"
+PL = dict(src=NK_ALL, region=(0.05, 0.019, 0.986, 0.98), excludes=[(0.545, 0.796, 1, 0.7993), (0.545, 0.7993, 1, 1)])
+PL2_EXCL = [(0.545, 0.7993, 0.905, 1), (0.945, 0.7993, 1, 1), (0.905, 0.809, 0.945, 1)]
+SEC = dict(src=NK_ALL, region=(0.035, 0.005, 0.995, 0.995), excludes=[(0.675, 0.925, 1, 1)])
 
 PROJECTS = [
     dict(slug="datacentr", project="Центр обработки данных, Ташкент", stage="Р", sheets=[
@@ -60,6 +66,11 @@ PROJECTS = [
         dict(RV, id="35", src=NK_RV + "/35.pdf", page=0, title="3D-вид с юго-востока. Облицовка"),
         dict(RV, id="36", src=NK_RV + "/36.pdf", page=0, title="3D-вид с северо-запада. Облицовка"),
         dict(RV, id="37", src=NK_RV + "/37.pdf", page=0, title="Фрагмент эт. 4–5, угол ЮВ. Подсистема и облицовка"),
+        dict(PL, id="PL-AJ", page=3, excludes=PL2_EXCL, strip=[(0.545, 0.79, 1, 1)], title="Планы по фасаду, оси A–J"),
+        dict(PL, id="PL-14", page=4, title="Планы по фасаду, оси 1–4"),
+        dict(PL, id="PL-JA", page=5, title="Планы по фасаду, оси J–A"),
+        dict(PL, id="PL-41", page=6, title="Планы по фасаду, оси 4–1"),
+        dict(SEC, id="SEC", page=7, title="Разрезы К-1…К-5 по фасаду"),
         dict(id="NVF-01", kind="image", src=NK_N01, page=3, title="Узлы НВФ-01"),
         dict(id="NVF-03-1", src=NK_N03, page=0, title="НВФ-03. Фрагмент плана 1С, угол ЮВ"),
         dict(id="NVF-03-2", src=NK_N03, page=1, title="НВФ-03. Фрагмент плана 2С, откос и пилон"),

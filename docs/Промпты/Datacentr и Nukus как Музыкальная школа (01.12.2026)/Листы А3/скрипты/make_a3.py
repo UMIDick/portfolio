@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -97,9 +98,15 @@ def stamp(img, project, title, stage, num, total, fmt="А3"):
 
 # ---------- источник ----------
 
-def open_page(path, pno, redact=True, remove_art=()):
+def open_page(path, pno, redact=True, remove_art=(), strip=()):
     doc = pymupdf.open(path)  # только чтение: изменения в памяти, файл не сохраняется
     page = doc[pno]
+    if strip:  # чужой штамп: снять линии и картинки целиком внутри рамки, текст рядом не трогать
+        for fr in strip:
+            page.add_redact_annot(frac_rect(page, fr), fill=False)
+        page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_REMOVE,
+                              graphics=pymupdf.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED,
+                              text=pymupdf.PDF_REDACT_TEXT_NONE)
     if remove_art:  # вывески/логотипы на чертеже: контуры внутри рамки убрать, под рамку подложить цвет фона
         for fr in remove_art:
             box = frac_rect(page, fr)
@@ -222,7 +229,8 @@ def darken(img, gamma):
 
 def build_pdf_content(spec):
     """Содержимое листа из страницы PDF -> (PIL высокого разрешения, маска содержимого для размещения)."""
-    doc, page = open_page(spec["src"], spec["page"], redact=spec.get("redact", True), remove_art=spec.get("remove_art", ()))
+    doc, page = open_page(spec["src"], spec["page"], redact=spec.get("redact", True), remove_art=spec.get("remove_art", ()),
+                          strip=spec.get("strip", ()))
     region = frac_rect(page, spec.get("region", (0, 0, 1, 1)))
     lo_zoom = 1600 / max(region.width, region.height)
     lo = render(page, region, lo_zoom)
@@ -331,8 +339,10 @@ if __name__ == "__main__":
                          "width": W, "height": H})
             if only and spec["id"] not in only:
                 continue
+            if os.environ.get("SLUG") and proj["slug"] != os.environ["SLUG"]:  # SLUG=nukus — только один проект
+                continue
             img = make(spec, proj["project"], proj["stage"], i, total, tmpl)
             img.save(od / fn, quality=85)
             print(proj["slug"], fn, spec["id"], "—", spec["title"])
-        if not only:
+        if not only and (not os.environ.get("SLUG") or proj["slug"] == os.environ["SLUG"]):
             json.dump(meta, open(out / f"sheets-{proj['slug']}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
