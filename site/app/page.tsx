@@ -8,7 +8,11 @@ import { PageSheet } from "@/components/SheetTransition";
 import { getProjects, getSite } from "@/lib/content";
 
 export default async function HomePage() {
-  const [site, projects] = await Promise.all([getSite(), getProjects()]);
+  const [site, all] = await Promise.all([getSite(), getProjects()]);
+  // Скрытые (hidden) — только по прямой ссылке, на главной их нет
+  const projects = all.filter((p) => !p.hidden);
+  // Прогрев страницы проекта — на проекте с листами и макетом, не на кейсе-лонгриде
+  const warm = projects.find((p) => !p.case && p.sheets.length > 0) ?? projects[0];
 
   return (
     <PageSheet kind="home">
@@ -26,7 +30,7 @@ export default async function HomePage() {
       <NextCta labels={{ projects: "Проекты", contacts: "Связь" }} />
       {/* Шейдеры эффектов перехода компилируются заранее, в простое, — первый переход без рывков */}
       <GpuWarmup
-        project={projects[0]}
+        project={warm}
         lockedSheets={projects.find((p) => p.underConstruction)?.sheets.slice(0, 2)}
         resume={<Resume resume={site.resume} warm />}
         projects={

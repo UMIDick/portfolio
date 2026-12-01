@@ -81,9 +81,68 @@ export interface Project {
   cover?: { src: string; width: number; height: number };
   /** Цвета карточки/страницы проекта из палитры обложки. */
   palette: { bg: string; ink: string };
-  /** Диапазон номеров листов, как в ТЗ заказчика. */
-  sheetRange: [number, number];
+  /** Диапазон номеров листов, как в ТЗ заказчика (у кейсов без листов — нет). */
+  sheetRange?: [number, number];
   /** Чертежи ещё не готовы: лента листов размыта и не открывается, поверх — «still under construction». */
   underConstruction?: boolean;
+  /** Не показывать на главной и не ставить соседом видимым проектам; страница открывается по ссылке. */
+  hidden?: boolean;
   sheets: Sheet[];
+  /** Страница-лонгрид вместо 3D-макета и ленты листов — из `content/cases/<slug>.json`. */
+  case?: ProjectCase;
+}
+
+/** Кадр кейса: номер `frame` из `_portfolio/кадры`, файл и размер пишет `npm run frames`. */
+export interface CaseImage {
+  frame: string;
+  src: string;
+  width: number;
+  height: number;
+  caption: string;
+  /** Обрезка при подготовке: доли кадра [x0, y0, x1, y1]. */
+  crop?: [number, number, number, number];
+  /** Длинная сторона файла, px (по умолчанию 3000; у героя 2560). */
+  max?: number;
+  /** Одиночный кадр в ряду — не во всю ширину. */
+  narrow?: boolean;
+}
+
+/** Пара «до / после» — ползунок; файлы одного размера (по «после»). */
+export interface CaseCompare {
+  before: CaseImage;
+  after: CaseImage;
+  caption: string;
+  narrow?: boolean;
+}
+
+export type CaseFigure = CaseImage | CaseCompare;
+
+export interface CaseChapter {
+  /** Вместо номера главы, например «Сейчас». */
+  label?: string;
+  /** Тезис-заголовок. */
+  title: string;
+  context?: string;
+  challenge?: string;
+  did?: string;
+  result?: string;
+  /** Простой абзац — у глав без разбора «контекст / трудность / результат». */
+  text?: string;
+  /** Ряды кадров: в ряду кадры одной высоты, вместе — во всю ширину. */
+  rows: CaseFigure[][];
+}
+
+export interface ProjectCase {
+  kicker: string;
+  /** «Коротко» — абзац под заголовком. */
+  lead: string;
+  hero: CaseImage;
+  meta: { label: string; value: string }[];
+  numbers: { value: string; label: string }[];
+  chapters: CaseChapter[];
+  scope?: { items: string[]; rows?: CaseFigure[][] };
+  timeline?: { when: string; what: string }[];
+  lessons: { title: string; text: string }[];
+  /** Пометка внизу: «Рабочий проект. Показаны фрагменты моей работы…». */
+  note?: string;
 }

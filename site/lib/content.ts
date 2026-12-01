@@ -1,7 +1,7 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { Project, Sheet, Site } from "./types";
+import type { Project, ProjectCase, Sheet, Site } from "./types";
 
 /**
  * Единственная точка доступа к контенту.
@@ -22,7 +22,7 @@ export async function getSite(): Promise<Site> {
   return readJson<Site>("site.json");
 }
 
-type ProjectRecord = Omit<Project, "sheets">;
+type ProjectRecord = Omit<Project, "sheets" | "case">;
 
 async function readSheets(slug: string): Promise<Sheet[]> {
   try {
@@ -33,10 +33,23 @@ async function readSheets(slug: string): Promise<Sheet[]> {
   }
 }
 
+/** Кейс-лонгрид проекта (`content/cases/<slug>.json`), если он есть. */
+async function readCase(slug: string): Promise<ProjectCase | undefined> {
+  try {
+    return await readJson<ProjectCase>(path.join("cases", `${slug}.json`));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw err;
+  }
+}
+
 export async function getProjects(): Promise<Project[]> {
   const records = await readJson<ProjectRecord[]>("projects.json");
   return Promise.all(
-    records.map(async (p) => ({ ...p, sheets: await readSheets(p.slug) })),
+    records.map(async (p) => {
+      const [sheets, cs] = await Promise.all([readSheets(p.slug), readCase(p.slug)]);
+      return cs ? { ...p, sheets, case: cs } : { ...p, sheets };
+    }),
   );
 }
 
@@ -45,12 +58,17 @@ export async function getProject(slug: string): Promise<Project | null> {
   return projects.find((p) => p.slug === slug) ?? null;
 }
 
-/** Соседние проекты для навигации «предыдущий / следующий» на странице проекта (по кругу). */
+/**
+ * Соседние проекты для навигации «предыдущий / следующий» на странице проекта (по кругу).
+ * Круг — среди проектов с тем же `hidden`: скрытые с главной не попадают соседями к видимым.
+ */
 export async function getProjectNeighbours(slug: string): Promise<{
   prev: Project | null;
   next: Project | null;
 }> {
-  const projects = await getProjects();
+  const all = await getProjects();
+  const self = all.find((p) => p.slug === slug);
+  const projects = all.filter((p) => !!p.hidden === !!self?.hidden);
   const i = projects.findIndex((p) => p.slug === slug);
   if (i === -1) return { prev: null, next: null };
   if (projects.length < 2) return { prev: null, next: null };

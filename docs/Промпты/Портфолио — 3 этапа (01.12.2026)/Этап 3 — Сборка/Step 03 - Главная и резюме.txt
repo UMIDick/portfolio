@@ -3,6 +3,24 @@
 память C:\Claude\_claude-memory\portfolio\hh-resume-revit.md и C:\Claude\interior\README.md.
 Модель: Opus, effort medium.
 
+ИЗ ШАГА 2 (01.12.2026) — знать, не переделывать:
+- Страницы-кейсы готовы: /projects/datacentr и /projects/nukus — один шаблон components\CasePage.tsx, данные
+  site\content\cases\<slug>.json, кадры site\public\projects\<slug>\frames\ (npm run frames), иконки
+  public\icons\datacentr-*.png, nukus-*.png (npm run icons:cases). Подробно — site\README.md, раздел «Страницы-кейсы».
+- В projects.json порядок: datacentr, nukus, flat, school, tower. У datacentr и nukus сейчас "hidden": true
+  (на главной их нет). Новое поле hidden = «нет на главной, страница по ссылке»; соседи (← / →) — круг среди проектов
+  с тем же hidden (lib\content.ts getProjectNeighbours). Значит в п. 1: убрать hidden у datacentr и nukus, поставить
+  hidden: true у tower — «Дом» уйдёт с главной и из соседей сам.
+- Главная фильтрует hidden (app\page.tsx); прогрев GpuWarmup берёт первый видимый проект с листами (не кейс);
+  ModelPreload кейсы пропускает (у них нет 3D-макета и model.json). Для групп «Проектирование / Интерьер» нужно новое
+  поле (например group) и своя раскладка карточек: анимация появления в ProjectCards.module.css привязана к 3 карточкам
+  (nth-child 1–3) — переделать под группы.
+- Переход «карточка → кейс»: ProjectIcon стоит в герое кейса (значок 76 px слева сверху — туда же раскрывается круг
+  sheet-open, 22 % 14 %). Проверить на npm run build + next start -p 3001: открытие кейса с главной и «← Портфолио»
+  обратно; на кейсах нет [data-screen] — обычная прокрутка, ScreenPager там не работает (так и задумано).
+- Снимки страниц по экранам: npm run shots:cases (MOBILE=1 DPR=2 — телефон); главную снимать своим скриптом
+  (scripts\perf\driver.mjs).
+
 1. Заголовок «Умид Шамсиддинов — архитектор-проектировщик и дизайнер интерьеров», подзаголовок «Рабочая документация
    в AutoCAD и Revit · дизайн интерьера в 3ds Max и Corona. Ташкент.» Группы на главной: «Проектирование» — Datacentr,
    Nukus towers, Музыкальная школа; «Интерьер» — Двухкомнатная квартира. Tower («Дом повышенной этажности») — скрыть

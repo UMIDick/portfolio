@@ -100,8 +100,9 @@ export default function ProjectCards({ projects, heading, lead, warm = false }: 
           ))}
         </div>
 
-        {/* 3D-макеты и первые листы проектов готовятся заранее — переход к проекту без задержек */}
-        <ModelPreload models={projects.map(preloadSource)} />
+        {/* 3D-макеты и первые листы проектов готовятся заранее — переход к проекту без задержек
+            (у кейсов-лонгридов макета и ленты листов нет) */}
+        <ModelPreload models={projects.filter((p) => !p.case).map(preloadSource)} />
       </Stagger>
     </section>
   );
