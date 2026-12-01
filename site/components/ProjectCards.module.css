@@ -2,7 +2,8 @@
   padding: 40px 0;
 }
 
-/* Общий триггер появления: шапка 0–0.8s → карточки 0.8–5.3s → кнопка «Связь».
+/* Общий триггер появления: шапка 0–0.8s → карточки 0.8–6.7s (4 шт., шаг 1.4s) → кнопка «Связь».
+   --cards-done — под 4 карточки; при другом числе поправить вместе со STEP в ProjectCards.tsx.
    Отступы и структура — как в резюме. */
 .reveal {
   display: flex;
@@ -68,10 +69,40 @@
   animation: pop-in 0.8s var(--ease-out) backwards;
 }
 
+/* Группы в один ряд: «Проектирование» (3 карточки) | «Интерьер» (1). Ширина группы
+   пропорциональна числу карточек (flex-grow = --n, основа = зазоры внутри), поэтому
+   все карточки одного размера. */
+.groups {
+  --gap: 28px;
+  display: flex;
+  gap: 56px;
+  align-items: flex-start;
+}
+
+.group {
+  flex: var(--n) 0 calc((var(--n) - 1) * var(--gap));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Название группы — как названия блоков резюме: по центру, линия снизу. */
+.groupLabel {
+  font-size: 15.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-neutral-500);
+  font-weight: 500;
+  text-align: center;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 28px;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: var(--gap);
 }
 
 .card {
@@ -82,9 +113,9 @@
   outline-offset: 6px;
 }
 
-/* Появление: каждая карточка «выскакивает» по центру ряда, чуть держится
-   и уезжает на своё место. --from — сдвиг от своего места до центра
-   (ширина карточки + зазор). Порядок: квартира, дом, школа. */
+/* Появление: каждая карточка «выскакивает» по центру своей группы, чуть держится
+   и уезжает на своё место. --from (сдвиг до центра группы) и --delay (очередь)
+   ставит ProjectCards (layout): крайние первыми, центральная последней, группы по очереди. */
 @keyframes card-arrive {
   0% {
     opacity: 0;
@@ -106,31 +137,45 @@
   }
 }
 
-.reveal[data-reveal="pending"] .card {
+@keyframes label-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal[data-reveal="pending"] .card,
+.reveal[data-reveal="pending"] .groupLabel {
   opacity: 0;
 }
 
 .reveal[data-reveal="in"] .card {
   animation: card-arrive 1.7s var(--ease-out) backwards;
-  animation-delay: var(--head-done);
+  animation-delay: var(--delay);
 }
 
-.reveal[data-reveal="in"] .card:nth-child(1) {
-  --from: calc(100% + 28px);
+.reveal[data-reveal="in"] .groupLabel {
+  animation: label-in 0.7s var(--ease-out) backwards;
+  animation-delay: var(--group-delay);
 }
 
-.reveal[data-reveal="in"] .card:nth-child(3) {
-  --from: calc(-100% - 28px);
-  animation-delay: calc(var(--head-done) + 1.4s);
-}
-
-.reveal[data-reveal="in"] .card:nth-child(2) {
-  --from: 0px;
-  animation-delay: calc(var(--head-done) + 2.8s);
-}
-
-/* В один-два столбца центра ряда нет — просто выскакивают по очереди. */
+/* Узкий экран: группы друг под другом, карточки просто выскакивают по очереди. */
 @media (max-width: 900px) {
+  .groups {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 32px;
+  }
+  .group {
+    flex: none;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
   .reveal[data-reveal="in"] .card {
     --from: 0px !important;
   }
@@ -162,13 +207,14 @@
    .gpu-warm-hover — то же состояние без курсора (первая карточка): прогрев видеокарты (GpuWarmup) */
 .card:hover .icon,
 .card:focus-visible .icon,
-:global(.gpu-warm-hover) .card:first-child .icon {
+:global(.gpu-warm-hover) .group:first-child .card:first-child .icon {
   transform: scale(1.06);
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6);
 }
 
-.grid:has(.card:hover) .card:not(:hover) .icon,
-.grid:has(.card:focus-visible) .card:not(:focus-visible) .icon,
+.groups:has(.card:hover) .card:not(:hover) .icon,
+.groups:has(.card:focus-visible) .card:not(:focus-visible) .icon,
+:global(.gpu-warm-hover) .group:not(:first-child) .card .icon,
 :global(.gpu-warm-hover) .card:not(:first-child) .icon {
   transform: scale(0.94);
   opacity: 0.75;
@@ -176,16 +222,18 @@
 
 .card:hover .light,
 .card:focus-visible .light,
-:global(.gpu-warm-hover) .card:first-child .light {
+:global(.gpu-warm-hover) .group:first-child .card:first-child .light {
   opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal[data-reveal="pending"] .card,
+  .reveal[data-reveal="pending"] .groupLabel,
   .reveal[data-reveal="pending"] .head {
     opacity: 1;
   }
   .reveal[data-reveal="in"] .card,
+  .reveal[data-reveal="in"] .groupLabel,
   .reveal[data-reveal="in"] .head {
     animation: none;
   }

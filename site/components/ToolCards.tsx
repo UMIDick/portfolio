@@ -37,9 +37,11 @@ const MARKS: Record<string, Mark> = {
 
 const LEVELS = 5;
 
+/** «Revit 2026», «3ds Max + Corona» — логотип по началу названия (версия и связка в конце не мешают). */
 function markFor(name: string): Mark {
   const key = name.toLowerCase().replace(/[\s.-]/g, "");
-  return MARKS[key] ?? { mark: name.slice(0, 2), color: "var(--color-accent-400)" };
+  const hit = MARKS[key] ?? Object.entries(MARKS).find(([k]) => key.startsWith(k))?.[1];
+  return hit ?? { mark: name.slice(0, 2), color: "var(--color-accent-400)" };
 }
 
 export default function ToolCards({ tools }: { tools: Tool[] }) {

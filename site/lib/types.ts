@@ -15,6 +15,12 @@ export interface Education {
 export interface Experience {
   role: string;
   company: string;
+  /** Срок, например «сен–ноя 2026». */
+  period?: string;
+  /** Что делал по проектам: «Datacentr» — «кассеты АКП, раскрой…». */
+  projects?: { name: string; text: string }[];
+  /** Стажировка — показывается ниже основного опыта, компактно. */
+  intern?: boolean;
 }
 
 export interface Tool {
@@ -37,8 +43,10 @@ export interface Contacts {
 
 export interface Resume {
   name: string;
-  /** Специализация и город — подзаголовок под именем. */
+  /** Специализация — подзаголовок под именем. */
   tagline: string;
+  /** Чем занимаюсь и город — строка под специализацией. */
+  summary?: string;
   education: Education;
   experience: Experience[];
   tools: Tool[];
@@ -55,8 +63,14 @@ export interface Site {
   year: number;
   resume: Resume;
   contacts: Contacts;
-  /** Тексты блока «Проекты» на главной. */
-  projectsIntro: { heading: string; lead: string };
+  /** Тексты блока «Проекты» на главной; группы карточек — в этом порядке. */
+  projectsIntro: { heading: string; lead: string; groups?: ProjectGroup[] };
+}
+
+/** Группа карточек на главной («Проектирование», «Интерьер»); проект попадает в неё по полю `group`. */
+export interface ProjectGroup {
+  id: string;
+  title: string;
 }
 
 export interface Sheet {
@@ -74,6 +88,8 @@ export interface Project {
   title: string;
   /** Короткая подпись типа объекта, например «Жилой интерьер». */
   kind: string;
+  /** Группа на главной — `id` из `projectsIntro.groups` в site.json. */
+  group?: string;
   description: string;
   /** Иконки-обложки в двух темах (квадратные). */
   icon: { dark: string; light: string };

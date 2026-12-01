@@ -23,6 +23,7 @@ export default async function HomePage() {
           projects={projects}
           heading={site.projectsIntro.heading}
           lead={site.projectsIntro.lead}
+          groups={site.projectsIntro.groups}
         />
         <Contacts contacts={site.contacts} year={site.year} name={site.resume.name} />
       </main>
@@ -34,7 +35,13 @@ export default async function HomePage() {
         lockedSheets={projects.find((p) => p.underConstruction)?.sheets.slice(0, 2)}
         resume={<Resume resume={site.resume} warm />}
         projects={
-          <ProjectCards projects={projects} heading={site.projectsIntro.heading} lead={site.projectsIntro.lead} warm />
+          <ProjectCards
+            projects={projects}
+            heading={site.projectsIntro.heading}
+            lead={site.projectsIntro.lead}
+            groups={site.projectsIntro.groups}
+            warm
+          />
         }
       />
     </PageSheet>
