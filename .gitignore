@@ -33,3 +33,6 @@ __pycache__/
 
 # Материалы проектов (projects\): DWG/PDF на сотни МБ — лежат в портфолио, но не в git и не в сборке сайта
 /projects/
+
+# Portfolio research screenshots (step 1 of «Datacentr в портфолио»)
+research/
