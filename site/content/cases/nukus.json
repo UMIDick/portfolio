@@ -146,7 +146,15 @@
         [
           {
             "frame": "34",
-            "src": "/projects/nukus/frames/34.jpg",
+            "redact": [
+              [
+                0.0,
+                0.066,
+                0.6,
+                0.094
+              ]
+            ],
+            "src": "/projects/nukus/frames/34r.jpg",
             "width": 2339,
             "height": 1654,
             "caption": "Было → стало 28.10: новое крепление отлива",

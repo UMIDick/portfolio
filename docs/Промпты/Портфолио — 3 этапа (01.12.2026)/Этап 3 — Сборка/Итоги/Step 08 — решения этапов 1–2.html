@@ -1,0 +1,191 @@
+<!doctype html><html lang='ru'><head><meta charset='utf-8'><title>Решения этапов 1–2</title><style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1d2433; }
+.slide { width: 1280px; height: 720px; padding: 26px 40px; position: relative; overflow: hidden; background: #fbfaf7; }
+.head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #d9772b;
+        padding-bottom: 6px; margin-bottom: 10px; }
+.head b { font-size: 22px; } .head span { color: #6b7385; font-size: 16px; }
+.note { background: #fff3e6; border-left: 5px solid #d9772b; padding: 6px 14px; font-size: 16px; margin-bottom: 8px; }
+.d { display: grid; grid-template-columns: 96px 1fr; gap: 2px 14px; padding: 7px 0; border-bottom: 1px solid #e1e4ea; }
+.code { font-weight: 700; color: #b4541a; font-size: 20px; line-height: 1.2; }
+.code small { display: block; color: #8a91a0; font-weight: 400; font-size: 13px; }
+.t { font-size: 18px; font-weight: 600; line-height: 1.25; }
+.c { font-size: 15.5px; line-height: 1.3; }
+.c .star { color: #2f7d48; font-weight: 700; }
+.o { font-size: 14.5px; line-height: 1.3; color: #4a5368; }
+.o b { color: #1d2433; }
+.num { position: absolute; right: 30px; bottom: 14px; color: #9aa1ad; font-size: 14px; }
+</style></head><body>
+<section class="slide"><div class="head"><b>Решения · Этап 1 — Datacentr и изучение</b>
+<span>«Портфолио — 3 этапа» · 46 решений</span></div><div class='note'>Все решения приняты по ★. Хотите другой вариант — напишите код и букву, например «Э2-5б», — переделаю эту часть. Решения этапа 3 придут отдельным альбомом JARVIS.</div><div class="d"><div class="code">Э1-1<small>эст. 48 · шаг 2</small></div>
+<div><div class="t">Число кассет на сайте</div>
+<div class="c"><span class="star">★ А</span> 8 101 — из модели Revit (каждая кассета один раз) + «385 типоразмеров»; разница чисел объяснена по строке.</div>
+<div class="o">Другие: <b>Б</b> — 8 196 — сколько режет цех по чертежам (с 33 задними и 105 «второй версии»).; <b>В</b> — ≈ 7 700 — как в PLAN.md: грубый счёт, без отдельных чертежей и задних. · <i>переделать: «Э1-1б»</i></div></div></div><div class="d"><div class="code">Э1-2<small>эст. 48 · шаг 2</small></div>
+<div><div class="t">Марки — отдельным числом?</div>
+<div class="c"><span class="star">★ А</span> На сайт марки отдельным числом не выносим; 9 175, 7 539 и U-марки — только для справки.</div>
+<div class="o">Другие: <b>Б</b> — Показать «9 175 марок» — путается с числом кассет.; <b>В</b> — Показать «7 539 марок на листах Revit». · <i>переделать: «Э1-2б»</i></div></div></div><div class="d"><div class="code">Э1-3<small>эст. 48 · шаг 2</small></div>
+<div><div class="t">м² композита</div>
+<div class="c"><span class="star">★ А</span> ≈ 10 600 м² композита на фасаде (лицо всех кассет 10 644,5 м², проверка 26.11).</div>
+<div class="o">Другие: <b>Б</b> — 15 588 м² — столько листов композита нужно по раскрою (7 073 листа).; <b>В</b> — 14 224 м² — заказ композита (с отходом 10 %).; <b>Г</b> — 13 155 м² — как в PLAN.md; неверно: туда входят гранит, двери, решётки. · <i>переделать: «Э1-3б»</i></div></div></div><div class="d"><div class="code">Э1-4<small>эст. 48 · шаг 2</small></div>
+<div><div class="t">Отверстия перфорации</div>
+<div class="c"><span class="star">★ А</span> 48 808 отверстий Ø29 = 48 827 (проверка 19.11) − 19 удалённых на фасаде D; 554 кассеты, 164 рисунка.</div>
+<div class="o">Другие: <b>Б</b> — 45 625 — как в модели Revit 12.11 (старое, без правки фасада D).; <b>В</b> — Округлить до «≈ 48 800». · <i>переделать: «Э1-4б»</i></div></div></div><div class="d"><div class="code">Э1-5<small>эст. 48 · шаг 2</small></div>
+<div><div class="t">м² покраски</div>
+<div class="c"><span class="star">★ А</span> 468 м² покраски на кассетах (1 662 кассеты).</div>
+<div class="o">Другие: <b>Б</b> — 473 м² — площадь всего рисунка, вместе со швами. · <i>переделать: «Э1-5б»</i></div></div></div>
+<div class="num">1 / 10</div></section>
+<section class="slide"><div class="head"><b>Решения · Этап 1 — Datacentr и изучение</b>
+<span>«Портфолио — 3 этапа» · 46 решений</span></div><div class="d"><div class="code">Э1-6<small>эст. 48 · шаг 2</small></div>
+<div><div class="t">Сроки проекта</div>
+<div class="c"><span class="star">★ А</span> 18.05.2026 → 22.11.2026 (6 месяцев); проверки 25–26.11 упомянуты отдельно.</div>
+<div class="o">Другие: <b>Б</b> — 18.05 → 26.11.2026 — считать и проверку композита. · <i>переделать: «Э1-6б»</i></div></div></div><div class="d"><div class="code">Э1-7<small>эст. 48 · шаг 2</small></div>
+<div><div class="t">Правка «О проекте.txt»</div>
+<div class="c"><span class="star">★ А</span> Правка на месте + копия до правки.</div>
+<div class="o">Другие: <b>Б</b> — Писать новый файл рядом, старый не трогать — два файла с разными числами. · <i>переделать: «Э1-7б»</i></div></div></div><div class="d"><div class="code">Э1-8<small>эст. 48 · шаг 2</small></div>
+<div><div class="t">Подробность описи</div>
+<div class="c"><span class="star">★ А</span> Одна строка на отчёт (копии .md/.html — в скобках), пачки (промпты, GOTO-списки, скрипты, png) — одной строкой на папку; ≈150 строк по периодам.</div>
+<div class="o">Другие: <b>Б</b> — Все 273 файла поштучно — длинно, история теряется. · <i>переделать: «Э1-8б»</i></div></div></div><div class="d"><div class="code">Э1-9<small>эст. 48 · шаг 2</small></div>
+<div><div class="t">Фото для отчёта шага</div>
+<div class="c"><span class="star">★ А</span> 3 фото: карточка «Цифры для сайта» (новая) + 2 готовые картинки из отчётов покраски и UV-печати.</div>
+<div class="o">Другие: <b>Б</b> — Без фото, только текст в Telegram. · <i>переделать: «Э1-9б»</i></div></div></div><div class="d"><div class="code">Э1-10<small>эст. 48 · шаг 2</small></div>
+<div><div class="t">Коммит</div>
+<div class="c"><span class="star">★ А</span> Закоммитить и запушить только папку «Портфолио — 3 этапа» в docs\ и .gitignore/.dockerignore шага 1.</div>
+<div class="o">Другие: <b>Б</b> — Не коммитить docs\ — промпты и итоги останутся только на диске. · <i>переделать: «Э1-10б»</i></div></div></div>
+<div class="num">2 / 10</div></section>
+<section class="slide"><div class="head"><b>Решения · Этап 1 — Datacentr и изучение</b>
+<span>«Портфолио — 3 этапа» · 46 решений</span></div><div class="d"><div class="code">Э1-11<small>эст. 48 · шаг 2</small></div>
+<div><div class="t">Пропавшие файлы шага 1</div>
+<div class="c"><span class="star">★ А</span> Вернул оба файла из .stversions на место (итог шага 1 нужен шагу 3) и закоммитил.</div>
+<div class="o">Другие: <b>Б</b> — Не возвращать — шаг 3 не найдёт итог шага 1 и съёмочный лист придётся искать заново. · <i>переделать: «Э1-11б»</i></div></div></div><div class="d"><div class="code">Э1-12<small>эст. 48 · шаг 2</small></div>
+<div><div class="t">Пропавшая папка research</div>
+<div class="c"><span class="star">★ А</span> Вернул все файлы из C:\Claude\.stversions\portfolio esearch без перезаписи.</div>
+<div class="o">Другие: <b>Б</b> — Не возвращать — шаг 3 останется без съёмочного листа. · <i>переделать: «Э1-12б»</i></div></div></div><div class="d"><div class="code">Э1-13<small>эст. 48 · шаг 1</small></div>
+<div><div class="t">Чёрный скриншот c3 (dbydt.space)</div>
+<div class="c"><span class="star">★ А</span> Оставить как есть, в альбом не брать; использовать как урок: у нашего 3D всегда картинка-замена.</div>
+<div class="o">Другие: <b>Б</b> — Переснять с GPU в обычном окне (ещё 1 загрузка).; <b>В</b> — Заменить другим сайтом группы c. · <i>переделать: «Э1-13б»</i></div></div></div><div class="d"><div class="code">Э1-14<small>эст. 48 · шаг 1</small></div>
+<div><div class="t">Подпись 7 в альбоме (EOC, Apple Iconsiam)</div>
+<div class="c"><span class="star">★ А</span> Переделать подпись по тексту страницы.</div>
+<div class="o">Другие: <b>Б</b> — Оставить старую подпись. · <i>переделать: «Э1-14б»</i></div></div></div><div class="d"><div class="code">Э1-15<small>эст. 48 · шаг 1</small></div>
+<div><div class="t">Длина кейса</div>
+<div class="c"><span class="star">★ А</span> 6–7 глав, 700–1000 слов RU (4–5 минут); остальные задачи — строкой в «Объёме работ».</div>
+<div class="o">Другие: <b>Б</b> — 9 глав — все задачи, ≈1500 слов.; <b>В</b> — Коротко, как EOC: ≈300 слов + галерея. · <i>переделать: «Э1-15б»</i></div></div></div>
+<div class="num">3 / 10</div></section>
+<section class="slide"><div class="head"><b>Решения · Этап 1 — Datacentr и изучение</b>
+<span>«Портфолио — 3 этапа» · 46 решений</span></div><div class="d"><div class="code">Э1-16<small>эст. 48 · шаг 1</small></div>
+<div><div class="t">Метки на главной при карточках без подписей</div>
+<div class="c"><span class="star">★ А</span> Заголовки групп «Проектирование / Интерьер» + метка «направление · год · рабочий/учебный» при наведении и на странице проекта.</div>
+<div class="o">Другие: <b>Б</b> — Строка-метка под каждой карточкой всегда.; <b>В</b> — Без меток, только группы. · <i>переделать: «Э1-16б»</i></div></div></div><div class="d"><div class="code">Э1-17<small>эст. 48 · шаг 1</small></div>
+<div><div class="t">Заказчик и бюро в тексте кейса</div>
+<div class="c"><span class="star">★ А</span> Заказчика и подрядчика не называть ни в тексте, ни на картинках; бюро-работодателя (Archivista) — можно в колонке фактов.</div>
+<div class="o">Другие: <b>Б</b> — Назвать заказчика в тексте, без логотипов на картинках.; <b>В</b> — Не называть и Archivista. · <i>переделать: «Э1-17б»</i></div></div></div><div class="d"><div class="code">Э1-18<small>эст. 48 · шаг 1</small></div>
+<div><div class="t">Старый итог шага 1 и Решения.jsonl</div>
+<div class="c"><span class="star">★ А</span> Новый «Итоги\Step 01 — итог.md» заменяет старый; решения шага 1 — в «Эстафета 48 — решения.jsonl»; старый «Решения.jsonl» не возвращать (он в git).</div>
+<div class="o">Другие: <b>Б</b> — Вернуть старые файлы рядом с новыми (два набора сайтов). · <i>переделать: «Э1-18б»</i></div></div></div><div class="d"><div class="code">Э1-19<small>эст. 52 · шаг 3</small></div>
+<div><div class="t">Фото со стройки — какой фасад</div>
+<div class="c"><span class="star">★ А</span> Фасад A, низ центральной белой зоны: сверил 4 площадки «платы» (Ø1200 с двумя трассами, Ø1200 с прямой, Ø900 вверх-вправо, Ø1200 ниже) и колонну G в 4 кассеты.</div>
+<div class="o">Другие: <b>Б</b> — Фасад C — похож колонной G, но трассы у площадок идут в другую сторону.; <b>В</b> — Оставить фото без пары с чертежом. · <i>переделать: «Э1-19б»</i></div></div></div><div class="d"><div class="code">Э1-20<small>эст. 52 · шаг 3</small></div>
+<div><div class="t">Откуда брать кадры</div>
+<div class="c"><span class="star">★ А</span> Всё — из векторных PDF (PyMuPDF) и готовых картинок; AutoCAD и DWG не открывал.</div>
+<div class="o">Другие: <b>Б</b> — Печать нужных видов из DWG на MSI — 7–9 минут на открытие каждого большого файла. · <i>переделать: «Э1-20б»</i></div></div></div>
+<div class="num">4 / 10</div></section>
+<section class="slide"><div class="head"><b>Решения · Этап 1 — Datacentr и изучение</b>
+<span>«Портфолио — 3 этапа» · 46 решений</span></div><div class="d"><div class="code">Э1-21<small>эст. 52 · шаг 3</small></div>
+<div><div class="t">Логотип заказчика на листе R-01</div>
+<div class="c"><span class="star">★ А</span> Срезал верх фасада по ряду кассет под жалюзи — логотипа нет, ширина фасада целиком.</div>
+<div class="o">Другие: <b>Б</b> — Срезать левую колонну с вывеской — фасад без левого края, верх с жалюзи остаётся.; <b>В</b> — Не брать лист R-01 в кадры. · <i>переделать: «Э1-21б»</i></div></div></div><div class="d"><div class="code">Э1-22<small>эст. 52 · шаг 3</small></div>
+<div><div class="t">Пара 2D → 3D</div>
+<div class="c"><span class="star">★ А</span> Угловая 153-W: лист раскроя (PDF «все 1376») рядом с той же кассетой в Revit с отгибами (1927×3208).</div>
+<div class="o">Другие: <b>Б</b> — 235-W: лист раскроя + KASSETA3D (как в съёмочном листе) — кадр бледный и мелкий.; <b>В</b> — 113-W / 243-W — на картинках красные пометки проверки «замечаний 1». · <i>переделать: «Э1-22б»</i></div></div></div><div class="d"><div class="code">Э1-23<small>эст. 52 · шаг 3</small></div>
+<div><div class="t">Узел K-33 — какой файл</div>
+<div class="c"><span class="star">★ А</span> Векторный c_k33.pdf (04.11), штамп с логотипами срезан кропом.</div>
+<div class="o">Другие: <b>Б</b> — Открыть DWG узла в AutoCAD 2026 и напечатать заново — ради возможных поздних правок. · <i>переделать: «Э1-23б»</i></div></div></div><div class="d"><div class="code">Э1-24<small>эст. 52 · шаг 3</small></div>
+<div><div class="t">Маленькие исходники</div>
+<div class="c"><span class="star">★ А</span> Оставил в исходном размере, в кадры.md пометка ⚠.</div>
+<div class="o">Другие: <b>Б</b> — Увеличить программно до 3000 px — будет мыло.; <b>В</b> — Не брать эти кадры. · <i>переделать: «Э1-24б»</i></div></div></div><div class="d"><div class="code">Э1-25<small>эст. 52 · шаг 3</small></div>
+<div><div class="t">Окно плагина «Кассеты»</div>
+<div class="c"><span class="star">★ А</span> Взял результат плагина: таблицу «ОБРАЗЦЫ U-МАРОК» (кадр 33) и Revit до/после расстановки (9–10); окно — в «чего не хватило».</div>
+<div class="o">Другие: <b>Б</b> — Запустить AutoCAD с плагином и снять экран сейчас. · <i>переделать: «Э1-25б»</i></div></div></div>
+<div class="num">5 / 10</div></section>
+<section class="slide"><div class="head"><b>Решения · Этап 1 — Datacentr и изучение / Этап 2 — Nukus towers</b>
+<span>«Портфолио — 3 этапа» · 46 решений</span></div><div class="d"><div class="code">Э1-26<small>эст. 52 · шаг 3</small></div>
+<div><div class="t">Как хранить пары</div>
+<div class="c"><span class="star">★ А</span> До/после — два файла одного размера (9/10, 19/20); 2D→3D и чертёж→здание — один файл «рядом» (+ оба исходника для чертёж→здание).</div>
+<div class="o">Другие: <b>Б</b> — Все пары — только отдельными файлами, «рядом» собирает этап 3. · <i>переделать: «Э1-26б»</i></div></div></div><div class="d"><div class="code">Э1-27<small>эст. 52 · шаг 3</small></div>
+<div><div class="t">Плашка на виде генплана сверху</div>
+<div class="c"><span class="star">★ А</span> Срезал верхние 340 px с плашкой.</div>
+<div class="o">Другие: <b>Б</b> — Оставить картинку как есть. · <i>переделать: «Э1-27б»</i></div></div></div><div class="d"><div class="code">Э1-28<small>эст. 52 · шаг 3</small></div>
+<div><div class="t">Что коммитить</div>
+<div class="c"><span class="star">★ А</span> В git — только docs: итог шага, фото альбома, решения.</div>
+<div class="o">Другие: <b>Б</b> — Положить кадры в git — +≈45 МБ PNG в репозиторий. · <i>переделать: «Э1-28б»</i></div></div></div><div class="d"><div class="code">Э2-1<small>эст. 53 · шаг 1</small></div>
+<div><div class="t">«Раскрой 276 типов» — что писать</div>
+<div class="c"><span class="star">★ А</span> Пишу: «из модели выгружены 276 типов / 9 303 кассеты; правило развёртки, пилот 3 типов (646 шт.) и план на все 276».</div>
+<div class="o">Другие: <b>Б</b> — Писать «раскрой 276 типов» — неправда, на собеседовании спросят листы.; <b>В</b> — Не давать чисел 276 / 9 303 вовсе — теряется масштаб здания. · <i>переделать: «Э2-1б»</i></div></div></div><div class="d"><div class="code">Э2-2<small>эст. 53 · шаг 1</small></div>
+<div><div class="t">Кассеты и подсистема в командной модели — чьи</div>
+<div class="c"><span class="star">★ А</span> Разделил: «коллега — кассеты и подсистема; моё — копии фрагментов (199), узлы, утеплитель, легенда, 3D-листы, проверки».</div>
+<div class="o">Другие: <b>Б</b> — Писать «моя модель с кассетами и подсистемой» — громче, но не по источникам. · <i>переделать: «Э2-2б»</i></div></div></div>
+<div class="num">6 / 10</div></section>
+<section class="slide"><div class="head"><b>Решения · Этап 2 — Nukus towers</b>
+<span>«Портфолио — 3 этапа» · 46 решений</span></div><div class="d"><div class="code">Э2-3<small>эст. 53 · шаг 1</small></div>
+<div><div class="t">Семейство кассеты АКП (01.10)</div>
+<div class="c"><span class="star">★ А</span> Отдельный раздел 3 с пометкой «в командную модель не загружалось»; в кадры — серия «3 размера» (R14).</div>
+<div class="o">Другие: <b>Б</b> — Не упоминать — теряем пример параметрического семейства.; <b>В</b> — Писать как часть модели Нукус — неправда. · <i>переделать: «Э2-3б»</i></div></div></div><div class="d"><div class="code">Э2-4<small>эст. 53 · шаг 1</small></div>
+<div><div class="t">Из какой модели снимать кадры</div>
+<div class="c"><span class="star">★ А</span> Главная — копия модели 26.11; своя модель 07.10 — для кадров «первая своя модель»; пилот R1,3 и семейство АКП — для деталей; центральная 05.11 — запасная.</div>
+<div class="o">Другие: <b>Б</b> — Только центральная 05.11 — облицовка только на эт. 4–5.; <b>В</b> — Только 26.11 — нет кадра «моя первая модель». · <i>переделать: «Э2-4б»</i></div></div></div><div class="d"><div class="code">Э2-5<small>эст. 53 · шаг 1</small></div>
+<div><div class="t">Копия модели 26.11 для съёмки</div>
+<div class="c"><span class="star">★ А</span> Сделал копию 200 МБ: portfolio\projects\Nukus towers\_portfolio\модель\Nukus towers 26.11 (копия для кадров, 01.12.2026).rvt. Шаг 2 работает с ней, не сохраняет.</div>
+<div class="o">Другие: <b>Б</b> — Открывать оригинал «только чтение» — риск случайного сохранения. · <i>переделать: «Э2-5б»</i></div></div></div><div class="d"><div class="code">Э2-6<small>эст. 53 · шаг 1</small></div>
+<div><div class="t">Работа 31.10–04.11 и файл C</div>
+<div class="c"><span class="star">★ А</span> Шаг 2 сначала делает опись по именам (листы 33–37, легенды, группа утеплителя, север, балки); чего нет — берёт готовые картинки отчётов.</div>
+<div class="o">Другие: <b>Б</b> — Сразу снимать по плану — можно потратить время на поиски того, чего нет. · <i>переделать: «Э2-6б»</i></div></div></div><div class="d"><div class="code">Э2-7<small>эст. 53 · шаг 1</small></div>
+<div><div class="t">Цифры утеплителя эт. 5</div>
+<div class="c"><span class="star">★ А</span> Беру 28.10: 164 целые плиты, 756 кусков, 3 009 дюбелей.</div>
+<div class="o">Другие: <b>Б</b> — Сумма развёрток 27.10 — устаревшая раскладка. · <i>переделать: «Э2-7б»</i></div></div></div>
+<div class="num">7 / 10</div></section>
+<section class="slide"><div class="head"><b>Решения · Этап 2 — Nukus towers</b>
+<span>«Портфолио — 3 этапа» · 46 решений</span></div><div class="d"><div class="code">Э2-8<small>эст. 53 · шаг 1</small></div>
+<div><div class="t">Где идёт шаг 2</div>
+<div class="c"><span class="star">★ А</span> Шаг 2 — на ARASCETA (MSI), где идёт эта эстафета.</div>
+<div class="o">Другие: <b>Б</b> — Acer — Revit там не проверен, модели туда надо копировать. · <i>переделать: «Э2-8б»</i></div></div></div><div class="d"><div class="code">Э2-9<small>эст. 53 · шаг 1</small></div>
+<div><div class="t">Сколько кадров и откуда</div>
+<div class="c"><span class="star">★ А</span> 34 кадра: 16 снять в Revit, 18 из готового (векторные PDF рендерить крупно, мелкие — с ⚠ или пересъёмкой).</div>
+<div class="o">Другие: <b>Б</b> — Всё снимать в Revit — дольше, а листы раскроя и узлы есть в векторе. · <i>переделать: «Э2-9б»</i></div></div></div><div class="d"><div class="code">Э2-10<small>эст. 53 · шаг 2</small></div>
+<div><div class="t">Revit не был открыт</div>
+<div class="c"><span class="star">★ А</span> Открыл Revit 2026 сам с копией 26.11 (после готовых кадров) и снял всё в этом же шаге.</div>
+<div class="o">Другие: <b>Б</b> — Ждать, пока владелец откроет модель: шаг остановился бы на «жду ответ». · <i>переделать: «Э2-10б»</i></div></div></div><div class="d"><div class="code">Э2-11<small>эст. 53 · шаг 2</small></div>
+<div><div class="t">Как снимать из Revit</div>
+<div class="c"><span class="star">★ А</span> Экспорт видов прямо в PNG 4000 px (ExportImage) в tool evit_raw, дальше кадры собирает revit_frames.py.</div>
+<div class="o">Другие: <b>Б</b> — Только capture_view — тяжёлые виды не снимаются, картинки проходят через чат (дороже). · <i>переделать: «Э2-11б»</i></div></div></div><div class="d"><div class="code">Э2-12<small>эст. 53 · шаг 2</small></div>
+<div><div class="t">Серия «слои»</div>
+<div class="c"><span class="star">★ А</span> Две временные копии вида (утеплитель / стена), сняты той же камерой и сразу удалены; 4 кадра обрезаны одной рамкой.</div>
+<div class="o">Другие: <b>Б</b> — Только два готовых вида (облицовка, подсистема) — без утеплителя и стены. · <i>переделать: «Э2-12б»</i></div></div></div>
+<div class="num">8 / 10</div></section>
+<section class="slide"><div class="head"><b>Решения · Этап 2 — Nukus towers</b>
+<span>«Портфолио — 3 этапа» · 46 решений</span></div><div class="d"><div class="code">Э2-13<small>эст. 53 · шаг 2</small></div>
+<div><div class="t">Семейство кассеты: 3 размера</div>
+<div class="c"><span class="star">★ А</span> Временный пустой проект: 3 витража по одной ячейке 600×1200, 1000×1870, 1500×3000 с кассетой; один вид — один масштаб; проект закрыт без сохранения.</div>
+<div class="o">Другие: <b>Б</b> — Снять одно семейство в одном размере + окно «Свойства типа» — не видно, что лицо меняется. · <i>переделать: «Э2-13б»</i></div></div></div><div class="d"><div class="code">Э2-14<small>эст. 53 · шаг 2</small></div>
+<div><div class="t">Сечения 7, 8</div>
+<div class="c"><span class="star">★ А</span> Беру кадр из отчёта 30.10 (47), Revit-сечения не кладу.</div>
+<div class="o">Другие: <b>Б</b> — Подрезать сечения в Revit по эт. 4–7 — пробовал, полосы всё равно узкие. · <i>переделать: «Э2-14б»</i></div></div></div><div class="d"><div class="code">Э2-15<small>эст. 53 · шаг 2</small></div>
+<div><div class="t">Своя первая модель</div>
+<div class="c"><span class="star">★ А</span> Беру только общий 3D башни (14) и пару «своя 07.10 → командная 26.11» (15).</div>
+<div class="o">Другие: <b>Б</b> — Взять и фрагменты — риск выдать чужое за своё. · <i>переделать: «Э2-15б»</i></div></div></div><div class="d"><div class="code">Э2-16<small>эст. 53 · шаг 2</small></div>
+<div><div class="t">Сколько кадров</div>
+<div class="c"><span class="star">★ А</span> Оставил 40 кандидатов (отбор — этап 3); убрал 3 дубля отчётов (углы, 3D-виды, легенда — есть крупнее из Revit).</div>
+<div class="o">Другие: <b>Б</b> — Урезать до 35 сейчас — этап 3 потерял бы выбор (П-2, П-3, вторые до/после). · <i>переделать: «Э2-16б»</i></div></div></div><div class="d"><div class="code">Э2-17<small>эст. 53 · шаг 2</small></div>
+<div><div class="t">Мелкие картинки отчётов</div>
+<div class="c"><span class="star">★ А</span> Увеличил до ~3000 px для единой рамки (38, 46, 47), помечено в кадры.md; 34–35 оставил 2339 px (⚠).</div>
+<div class="o">Другие: <b>Б</b> — Оставить как есть, мелкими. · <i>переделать: «Э2-17б»</i></div></div></div>
+<div class="num">9 / 10</div></section>
+<section class="slide"><div class="head"><b>Решения · Этап 2 — Nukus towers</b>
+<span>«Портфолио — 3 этапа» · 46 решений</span></div><div class="d"><div class="code">Э2-18<small>эст. 53 · шаг 2</small></div>
+<div><div class="t">Чего нет в моделях</div>
+<div class="c"><span class="star">★ А</span> R08/R10/R16 и листы не снимал; взял готовое: 46 (узел 1), 41 (балка), 01–03 вместо 3D-листов.</div>
+<div class="o">Другие: <b>Б</b> — Открыть центральную 05.11 и искать там — по описи их там тоже вряд ли больше, дорого по времени. · <i>переделать: «Э2-18б»</i></div></div></div>
+<div class="num">10 / 10</div></section>
+<script>
+const q = new URLSearchParams(location.search), f = +q.get("from") || 0, n = +q.get("n") || 1e9;
+document.querySelectorAll(".slide").forEach((s, i) => { if (i < f || i >= f + n) s.style.display = "none"; });
+</script>
+</body></html>

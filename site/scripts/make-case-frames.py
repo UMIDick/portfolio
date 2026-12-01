@@ -5,6 +5,10 @@ portfolio/projects/<Проект>/_portfolio/кадры, имя файла на�
 public/projects/<slug>/frames/<frame>.jpg: длинная сторона ≤ MAX_SIDE (у героя — "max"),
 JPG q 85, не больше MAX_BYTES (иначе ниже качество, затем меньше размер).
 Обратно в JSON пишет src / width / height. Необязательно: "crop": [x0, y0, x1, y1] — доли кадра.
+Чужие названия (правило: без логотипов и имён поставщиков/заказчиков на картинках), доли кадра после crop:
+"blur": [[x0, y0, x1, y1, k], …] — медианный фильтр k px готового кадра (мелкие буквы, например
+название поставщика на защитной плёнке, пропадают, формы остаются); "redact": [[x0, y0, x1, y1], …] —
+закрасить белым (строка подписи). У таких кадров к имени файла добавляется «r».
 Пара «до / после» ({"before": …, "after": …}) приводится к одному размеру — по «после».
 
 Запуск: npm run frames   (нужен Pillow; исходники в git не идут)
@@ -17,7 +21,7 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -52,6 +56,26 @@ def load(slug: str, img: dict) -> Image.Image:
         x0, y0, x1, y1 = img["crop"]
         w, h = im.size
         im = im.crop((round(x0 * w), round(y0 * h), round(x1 * w), round(y1 * h)))
+    return clean(img, im)
+
+
+def clean(img: dict, im: Image.Image) -> Image.Image:
+    """"blur" и "redact" — в пикселях готового кадра, поэтому сначала уменьшаем до его размера."""
+    if "blur" not in img and "redact" not in img:
+        return im
+    side = img.get("max", MAX_SIDE)
+    if max(im.size) > side:
+        im = im.copy()
+        im.thumbnail((side, side), Image.LANCZOS)
+    w, h = im.size
+    for x0, y0, x1, y1, k in img.get("blur", []):
+        box = (round(x0 * w), round(y0 * h), round(x1 * w), round(y1 * h))
+        pad = (max(0, box[0] - k), max(0, box[1] - k), min(w, box[2] + k), min(h, box[3] + k))
+        part = im.crop(pad).filter(ImageFilter.MedianFilter(k))  # с запасом k — без шва по краю области
+        im.paste(part.crop((box[0] - pad[0], box[1] - pad[1], box[2] - pad[0], box[3] - pad[1])), box[:2])
+    draw = ImageDraw.Draw(im)
+    for x0, y0, x1, y1 in img.get("redact", []):
+        draw.rectangle((round(x0 * w), round(y0 * h), round(x1 * w), round(y1 * h)), fill="white")
     return im
 
 
@@ -80,7 +104,7 @@ def write(slug: str, img: dict, im: Image.Image, max_side: int, name: str) -> No
 
 
 def name_of(img: dict) -> str:
-    return img["frame"] + ("c" if "crop" in img else "")
+    return img["frame"] + ("c" if "crop" in img else "") + ("r" if "blur" in img or "redact" in img else "")
 
 
 def walk(node, slug: str) -> None:
