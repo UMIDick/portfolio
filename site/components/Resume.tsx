@@ -6,8 +6,6 @@ import styles from "./Resume.module.css";
 
 /** warm — копия «вхолостую» для прогрева видеокарты (GpuWarmup): без id и без участия в перелистывании. */
 export default function Resume({ resume, warm = false }: { resume: ResumeData; warm?: boolean }) {
-  const jobs = resume.experience.filter((e) => !e.intern);
-  const interns = resume.experience.filter((e) => e.intern);
   return (
     <section
       id={warm ? undefined : "resume"}
@@ -26,7 +24,6 @@ export default function Resume({ resume, warm = false }: { resume: ResumeData; w
             <div className="kicker">Резюме</div>
           </div>
           <p className="lead">{resume.tagline}</p>
-          {resume.summary && <p className={styles.summary}>{resume.summary}</p>}
         </div>
 
         <div className={styles.grid}>
@@ -38,40 +35,15 @@ export default function Resume({ resume, warm = false }: { resume: ResumeData; w
             {resume.education.gpa && <p className={styles.muted}>{resume.education.gpa}</p>}
           </div>
 
-          {/* Опыт: работа — с проектами, стажировки — ниже, компактно. */}
-          <div className={`${styles.col} ${styles.colWide}`}>
+          <div className={styles.col}>
             <h2 className={styles.label}>Опыт</h2>
-            {jobs.map((e) => (
-              <div key={e.role + e.company} className={styles.job}>
-                <p className={styles.item}>
-                  {e.role}
-                  <br />
-                  <span className={styles.sub}>
-                    {e.company}
-                    {e.period && <> · {e.period}</>}
-                  </span>
-                </p>
-                {e.projects && (
-                  <ul className={styles.projects}>
-                    {e.projects.map((p) => (
-                      <li key={p.name}>
-                        <span className={styles.projectName}>{p.name}</span> — {p.text}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+            {resume.experience.map((e) => (
+              <p key={e.role + e.company} className={styles.item}>
+                {e.role}
+                <br />
+                <span className={styles.sub}>{e.company}</span>
+              </p>
             ))}
-            {interns.length > 0 && (
-              <div className={styles.interns}>
-                <h3 className={styles.internsLabel}>Стажировки</h3>
-                {interns.map((e) => (
-                  <p key={e.role + e.company} className={styles.intern}>
-                    {e.role} <span className={styles.sub}>· {e.company}</span>
-                  </p>
-                ))}
-              </div>
-            )}
           </div>
 
           <div className={styles.col}>

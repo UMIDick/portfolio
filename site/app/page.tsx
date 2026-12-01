@@ -8,11 +8,7 @@ import { PageSheet } from "@/components/SheetTransition";
 import { getProjects, getSite } from "@/lib/content";
 
 export default async function HomePage() {
-  const [site, all] = await Promise.all([getSite(), getProjects()]);
-  // Скрытые (hidden) — только по прямой ссылке, на главной их нет
-  const projects = all.filter((p) => !p.hidden);
-  // Прогрев страницы проекта — на проекте с листами и макетом, не на кейсе-лонгриде
-  const warm = projects.find((p) => !p.case && p.sheets.length > 0) ?? projects[0];
+  const [site, projects] = await Promise.all([getSite(), getProjects()]);
 
   return (
     <PageSheet kind="home">
@@ -23,7 +19,6 @@ export default async function HomePage() {
           projects={projects}
           heading={site.projectsIntro.heading}
           lead={site.projectsIntro.lead}
-          groups={site.projectsIntro.groups}
         />
         <Contacts contacts={site.contacts} year={site.year} name={site.resume.name} />
       </main>
@@ -31,17 +26,11 @@ export default async function HomePage() {
       <NextCta labels={{ projects: "Проекты", contacts: "Связь" }} />
       {/* Шейдеры эффектов перехода компилируются заранее, в простое, — первый переход без рывков */}
       <GpuWarmup
-        project={warm}
+        project={projects[0]}
         lockedSheets={projects.find((p) => p.underConstruction)?.sheets.slice(0, 2)}
         resume={<Resume resume={site.resume} warm />}
         projects={
-          <ProjectCards
-            projects={projects}
-            heading={site.projectsIntro.heading}
-            lead={site.projectsIntro.lead}
-            groups={site.projectsIntro.groups}
-            warm
-          />
+          <ProjectCards projects={projects} heading={site.projectsIntro.heading} lead={site.projectsIntro.lead} warm />
         }
       />
     </PageSheet>

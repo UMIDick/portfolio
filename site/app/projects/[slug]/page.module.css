@@ -211,15 +211,6 @@
   }
 }
 
-/* Доски кейса (Datacentr, Nukus) — та же панель в конце лонгрида. Ширина листа в ленте
-   считается от высоты ленты (SheetGallery, @media ниже), а здесь панель не тянется на весь экран —
-   задаём высоту сами, иначе высота ленты 0 и листы схлопываются. */
-@media (min-width: 761px) and (min-height: 560px) {
-  .boardsPanel {
-    height: clamp(360px, 56svh, 620px);
-  }
-}
-
 .sheetsHint {
   text-align: center;
   font-size: 16px;

@@ -8,9 +8,6 @@
     "start": "next start",
     "placeholders": "node scripts/make-placeholders.mjs",
     "sheets": "python scripts/make-sheets.py",
-    "frames": "python scripts/make-case-frames.py",
-    "icons:cases": "python scripts/make-case-icons.py",
-    "boards": "python scripts/make-boards.py",
     "models": "python scripts/make-models.py && python scripts/make-school-ifc.py && python scripts/make-flat-ifc.py && python scripts/make-tower-ifc.py",
     "models:flat": "python scripts/make-flat-ifc.py",
     "models:school": "python scripts/make-school-ifc.py",
@@ -24,8 +21,7 @@
     "perf:cards": "node scripts/perf/cards.mjs && node scripts/perf/report.mjs .perf/first.json",
     "perf:full": "node scripts/perf/full.mjs",
     "check:nav": "node scripts/perf/nav.mjs",
-    "perf:reload": "node scripts/perf/reload.mjs && node scripts/perf/report.mjs .perf/first.json",
-    "shots:cases": "node scripts/perf/case-shots.mjs .perf/case-shots"
+    "perf:reload": "node scripts/perf/reload.mjs && node scripts/perf/report.mjs .perf/first.json"
   },
   "dependencies": {
     "next": "16.3.5",

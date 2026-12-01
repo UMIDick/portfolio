@@ -21,8 +21,6 @@ interface Props {
   layout?: "grid" | "carousel";
   /** Чертежи ещё не готовы: лента размыта, листы не открываются, поверх — эта надпись. */
   locked?: string;
-  /** Как называть лист в подписях просмотра и для экранного диктора: «Лист», у досок кейсов — «Доска». */
-  noun?: string;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -47,7 +45,7 @@ function trackEdges(t: HTMLElement) {
  * Сетка или карусель листов А3 + полноэкранный просмотр на нативном <dialog>.
  * Открытый лист отражается в адресе как #sheet-N, чтобы на него можно было сослаться.
  */
-export default function SheetGallery({ sheets, projectTitle, layout = "grid", locked, noun = "Лист" }: Props) {
+export default function SheetGallery({ sheets, projectTitle, layout = "grid", locked }: Props) {
   const carousel = layout === "carousel";
   const [index, setIndex] = useState<number | null>(null);
   const trackRef = useRef<HTMLUListElement>(null);
@@ -181,10 +179,10 @@ export default function SheetGallery({ sheets, projectTitle, layout = "grid", lo
         src: s.src,
         width: s.width,
         height: s.height,
-        title: `${noun} ${pad(s.number)} · ${s.title}`,
-        alt: `${noun} ${s.number}. ${s.title}`,
+        title: `Лист ${pad(s.number)} · ${s.title}`,
+        alt: `Лист ${s.number}. ${s.title}`,
       })),
-    [sheets, noun],
+    [sheets],
   );
 
   return (
@@ -222,7 +220,7 @@ export default function SheetGallery({ sheets, projectTitle, layout = "grid", lo
                 onClick={() => open(i)}
                 onPointerEnter={() => warmSheet(s.src)}
                 onFocus={() => warmSheet(s.src)}
-                aria-label={`${noun} ${s.number}. ${s.title}`}
+                aria-label={`Лист ${s.number}. ${s.title}`}
               >
                 <span className={styles.paper} ref={(el) => void (thumbs.current[i] = el)}>
                   <Image

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import CasePage from "@/components/CasePage";
 import ProjectCover from "@/components/ProjectCover";
 import ProjectModel from "@/components/ProjectModel";
 import SheetGallery from "@/components/SheetGallery";
@@ -26,12 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   return {
     title: project.title,
     description: project.description,
-    openGraph: {
-      title: project.title,
-      description: project.description,
-      // У кейса — обложка-доска (альбомная, для превью ссылки лучше вертикального героя)
-      images: [project.case ? (project.cover?.src ?? project.case.hero.src) : project.icon.dark],
-    },
+    openGraph: { title: project.title, description: project.description, images: [project.icon.dark] },
   };
 }
 
@@ -52,97 +46,34 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   ]);
   if (!project) notFound();
 
+  const [from, to] = project.sheetRange;
   const count = project.sheets.length;
-  const [from, to] = project.sheetRange ?? [1, count];
   const palette = {
     ["--p-bg" as string]: project.palette.bg,
     ["--p-ink" as string]: project.palette.ink,
   };
-  // Круг из двух проектов: сосед и слева, и справа один — показываем его один раз (справа)
-  const back = prev && prev.slug !== next?.slug ? prev : null;
-
-  const header = (
-    <header className={`${styles.top} container`} data-cascade-item style={{ ["--ci" as string]: 0 }}>
-      <Link href="/#projects" transitionTypes={NAV.close} data-nav="proj-close" className={styles.back}>
-        <span aria-hidden="true">←</span> Портфолио
-      </Link>
-      <nav className={styles.topNav} aria-label="Соседние проекты">
-        {back && (
-          <Link href={`/projects/${back.slug}`} transitionTypes={NAV.prev} data-nav="proj-prev" className={styles.topLink}>
-            <span aria-hidden="true">←</span> {back.title}
-          </Link>
-        )}
-        {next && (
-          <Link href={`/projects/${next.slug}`} transitionTypes={NAV.next} data-nav="proj-next" className={styles.topLink}>
-            {next.title} <span aria-hidden="true">→</span>
-          </Link>
-        )}
-      </nav>
-    </header>
-  );
-
-  const neighbours = (
-    <nav className={styles.neighbours} aria-label="Другие проекты" data-cascade-item style={{ ["--ci" as string]: 5 }}>
-      {back ? (
-        <Link href={`/projects/${back.slug}`} transitionTypes={NAV.prev} data-nav="proj-prev" className={`${styles.neighbour} rise`}>
-          <span className={styles.neighbourKicker}>← Предыдущий проект</span>
-          <span className={styles.neighbourTitle}>{back.title}</span>
-          <span className={styles.neighbourKind}>{back.kind}</span>
-        </Link>
-      ) : (
-        <span />
-      )}
-      <p className={styles.copy}>
-        © {site.year} {site.resume.name}
-      </p>
-      {next ? (
-        <Link
-          href={`/projects/${next.slug}`}
-          transitionTypes={NAV.next}
-          data-nav="proj-next"
-          className={`${styles.neighbour} rise`}
-        >
-          <span className={styles.neighbourKicker}>Следующий проект →</span>
-          <span className={styles.neighbourTitle}>{next.title}</span>
-          <span className={styles.neighbourKind}>{next.kind}</span>
-        </Link>
-      ) : (
-        <span />
-      )}
-    </nav>
-  );
-
-  // Кейс (Datacentr, Nukus towers) — лонгрид вместо макета и ленты листов;
-  // в конце — доски А3 (content/sheets/<slug>.json) в той же стеклянной панели и ленте, что листы квартиры и школы
-  if (project.case) {
-    const boards =
-      count > 0 ? (
-        <section className={`${styles.sheetsSection} ${styles.boardsPanel}`} aria-label="Доски проекта" data-sheets-panel>
-          <p className={styles.sheetsHint}>
-            <span className={styles.hintMouse}>
-              (крутите колесо над лентой, чтобы листать; нажмите на доску, чтобы открыть её во весь экран)
-            </span>
-            <span className={styles.hintTouch}>(листайте ленту пальцем; нажмите на доску, чтобы открыть её во весь экран)</span>
-          </p>
-          <SheetGallery sheets={project.sheets} projectTitle={project.title} layout="carousel" noun="Доска" />
-        </section>
-      ) : null;
-    return (
-      <CasePage
-        project={{ ...project, case: project.case }}
-        header={header}
-        footer={neighbours}
-        boards={boards}
-        boardsLabel={`${count} ${plural(count, "доска", "доски", "досок")} А3`}
-      />
-    );
-  }
 
   return (
     <PageSheet kind="project">
       <main className={styles.page} style={palette}>
         <div className={`${styles.screen} ${styles.screen1}`} data-screen>
-          {header}
+          <header className={`${styles.top} container`} data-cascade-item style={{ ["--ci" as string]: 0 }}>
+            <Link href="/#projects" transitionTypes={NAV.close} data-nav="proj-close" className={styles.back}>
+              <span aria-hidden="true">←</span> Портфолио
+            </Link>
+            <nav className={styles.topNav} aria-label="Соседние проекты">
+              {prev && (
+                <Link href={`/projects/${prev.slug}`} transitionTypes={NAV.prev} data-nav="proj-prev" className={styles.topLink}>
+                  <span aria-hidden="true">←</span> {prev.title}
+                </Link>
+              )}
+              {next && (
+                <Link href={`/projects/${next.slug}`} transitionTypes={NAV.next} data-nav="proj-next" className={styles.topLink}>
+                  {next.title} <span aria-hidden="true">→</span>
+                </Link>
+              )}
+            </nav>
+          </header>
 
           <div className={`${styles.firstScreen} container`}>
             <section className={styles.hero}>
@@ -159,8 +90,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                   ink={project.palette.ink}
                   bg={project.palette.bg}
                   preload={[next, prev]
-                    // у кейсов нет 3D-макета
-                    .filter((p): p is NonNullable<typeof p> => !!p && !p.case)
+                    .filter((p) => p !== null && p !== undefined)
                     .map((p) => ({ slug: p.slug, icon: p.icon.dark, ink: p.palette.ink, bg: p.palette.bg }))}
                 />
               </div>
@@ -233,7 +163,34 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             )}
             </div>
 
-            {neighbours}
+            <nav className={styles.neighbours} aria-label="Другие проекты" data-cascade-item style={{ ["--ci" as string]: 5 }}>
+              {prev ? (
+                <Link href={`/projects/${prev.slug}`} transitionTypes={NAV.prev} data-nav="proj-prev" className={`${styles.neighbour} rise`}>
+                  <span className={styles.neighbourKicker}>← Предыдущий проект</span>
+                  <span className={styles.neighbourTitle}>{prev.title}</span>
+                  <span className={styles.neighbourKind}>{prev.kind}</span>
+                </Link>
+              ) : (
+                <span />
+              )}
+              <p className={styles.copy}>
+                © {site.year} {site.resume.name}
+              </p>
+              {next ? (
+                <Link
+                  href={`/projects/${next.slug}`}
+                  transitionTypes={NAV.next}
+                  data-nav="proj-next"
+                  className={`${styles.neighbour} rise`}
+                >
+                  <span className={styles.neighbourKicker}>Следующий проект →</span>
+                  <span className={styles.neighbourTitle}>{next.title}</span>
+                  <span className={styles.neighbourKind}>{next.kind}</span>
+                </Link>
+              ) : (
+                <span />
+              )}
+            </nav>
           </div>
         </section>
         <NeighbourCascade />
