@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """
-PDF-портфолио для откликов (студии, hh, Telegram): A3 альбомный, 17 страниц, в стиле сайта.
+PDF-портфолио для откликов (студии, hh, Telegram): A3 альбомный, 20 страниц, в стиле сайта.
 
 Собирается из контента и картинок сайта (site/content, site/public) — тексты и кадры те же, что на страницах:
-обложка → кто я → Datacentr (6 стр.) → Nukus towers (4) → квартира (2) → школа (2) → резюме (1).
+обложка → кто я → Datacentr (7 досок) → Nukus towers (6 досок) → квартира (2) → школа (2) → резюме (1).
+Разделы Datacentr и Nukus — доски А3 из Illustrator во всю страницу (content/sheets/<slug>.json, кладёт
+`npm run boards`); прежние текстовые страницы кейсов (начало, главы по 2, финал) — с флагом --text-cases.
 
     python scripts/make-portfolio-pdf.py               # обе версии в ../cv (папка не в git)
     python scripts/make-portfolio-pdf.py --only light  # одна версия
     python scripts/make-portfolio-pdf.py --date 2026-12-01 --out D:/tmp --previews <папка>
+    python scripts/make-portfolio-pdf.py --text-cases  # кейсы текстовыми страницами, как до досок
 
 Версии: полная (картинки ~200 dpi на листе, цель ≤ 20 МБ) и лёгкая (~110 dpi, цель ≤ 8 МБ).
 Картинки ужимаются под свой размер на странице (размеры считает этот скрипт), шрифт GOST Type A вшит в HTML.
@@ -44,7 +47,8 @@ NAME_FILE = "Umid_Shamsiddinov_Portfolio"
 # Версии: dpi картинок на листе (чертёжные листы — ×SHEET_DPI_K), качество JPEG
 VERSIONS = {
     "full": {"dpi": 200, "q": 85, "suffix": ""},
-    "light": {"dpi": 110, "q": 72, "suffix": "_light"},
+    # board_k — множитель dpi для досок во всю страницу (у полной упирается в 3000 px исходника)
+    "light": {"dpi": 110, "q": 72, "suffix": "_light", "board_k": 1.2},
 }
 SHEET_DPI_K = 1.35
 
@@ -118,7 +122,8 @@ class Images:
         im = im.convert("RGBA" if alpha else "RGB")
         if im.width > px:
             im = im.resize((px, round(im.height * px / im.width)), Image.LANCZOS)
-        stem = f"{src.parent.name}-{src.stem}-{px}"
+        # Две папки вверх: у досок разных проектов одинаковые имена (datacentr/sheets/01.jpg и nukus/sheets/01.jpg)
+        stem = f"{src.parent.parent.name}-{src.parent.name}-{src.stem}-{px}"
         if alpha:
             out = self.folder / f"{stem}.png"
             im.save(out, optimize=True)
@@ -360,6 +365,13 @@ def sheet_project_pages(proj: dict, sheets: list[dict], imgs: Images) -> list[di
     return [page(p1, ink, title), page(p2, ink, title)]
 
 
+def board_page(proj: dict, board: dict, imgs: Images) -> dict:
+    """Доска А3 из Illustrator во всю страницу: у неё своя шапка, фон и номер — подвала нет."""
+    src = imgs.url(site_file(board["src"]), PW, getattr(imgs, "board_k", SHEET_DPI_K))
+    alt = f'{proj["title"]} — доска {board["number"]:02d}. {board["title"]}'
+    return page(f'<img class="board" src="{src}" alt="{esc(alt)}">', proj["palette"]["ink"], proj["title"], "pboard")
+
+
 def contacts_html(c: dict) -> str:
     tg = c.get("telegram") or {}
     email = c.get("email")
@@ -488,6 +500,8 @@ figcaption { font-size: 7.2pt; line-height: 1.3; color: #9397ab; margin-top: 1.4
 .ovf { position: absolute; left: 30mm; top: 4mm; color: #fff; background: #d0103a; font: 14pt sans-serif; padding: 1mm 3mm; }
 
 /* обложка */
+.pboard .inner { left: 0; top: 0; width: 420mm; height: 297mm; }
+.pboard img.board { display: block; width: 420mm; height: 297mm; object-fit: cover; }
 .pcover .inner { display: grid; grid-template-columns: 1fr 206mm; gap: 14mm; align-items: center; }
 .cleft { display: flex; flex-direction: column; justify-content: center; height: 100%; }
 .cover { display: contents; }
@@ -627,7 +641,7 @@ def build_html(pages: list[dict], title: str) -> str:
     total = len(pages)
     out = []
     for i, p in enumerate(pages, 1):
-        foot = ("" if p["cls"] == "pcover" else
+        foot = ("" if p["cls"] in ("pcover", "pboard") else
                 f'<div class="foot"><span>Умид Шамсиддинов · Портфолио</span><span class="fp">{esc(p["project"])}</span>'
                 f'<span>{i:02d} / {total:02d}</span></div>')
         out.append(f'<div class="page {p["cls"]}" style="--ink:{p["ink"]};{bg_css(p["ink"])}">'
@@ -639,7 +653,7 @@ def build_html(pages: list[dict], title: str) -> str:
 {CSS}</style></head><body>{"".join(out)}<script>{FIT_JS}</script></body></html>'''
 
 
-def build_pages(imgs: Images) -> list[dict]:
+def build_pages(imgs: Images, text_cases: bool = False) -> list[dict]:
     site = load(CONTENT / "site.json")
     projects = {p["slug"]: p for p in load(CONTENT / "projects.json")}
     order = ["datacentr", "nukus", "flat", "school"]
@@ -648,6 +662,10 @@ def build_pages(imgs: Images) -> list[dict]:
     body: list[tuple[str, dict]] = []  # (раздел, страница)
     for slug in ("datacentr", "nukus"):
         p = projects[slug]
+        boards = CONTENT / "sheets" / f"{slug}.json"
+        if boards.exists() and not text_cases:
+            body += [(slug, board_page(p, b, imgs)) for b in load(boards)]
+            continue
         case = load(CONTENT / "cases" / f"{slug}.json")
         ink = p["palette"]["ink"]
         body.append((slug, opener(slug, p["title"], case, ink, imgs)))
@@ -736,6 +754,8 @@ def main():
     ap.add_argument("--only", choices=list(VERSIONS))
     ap.add_argument("--previews", help="папка для превью страниц (JPEG) из полной версии")
     ap.add_argument("--keep", action="store_true", help="не удалять папку сборки (HTML и картинки)")
+    ap.add_argument("--text-cases", action="store_true",
+                    help="Datacentr и Nukus — текстовыми страницами (как до досок), а не досками А3")
     args = ap.parse_args()
 
     out = Path(args.out).resolve()
@@ -749,7 +769,8 @@ def main():
         if vdir.exists():
             shutil.rmtree(vdir)
         imgs = Images(vdir / "img", v["dpi"], v["q"])
-        pages = build_pages(imgs)
+        imgs.board_k = v.get("board_k", SHEET_DPI_K)
+        pages = build_pages(imgs, args.text_cases)
         html_path = vdir / "portfolio.html"
         html_path.write_text(build_html(pages, title), encoding="utf-8")
         pdf = out / f"{NAME_FILE}_{args.date}{v['suffix']}.pdf"
@@ -760,8 +781,11 @@ def main():
               f"{info['mb']:.1f} МБ" + (f"; ПЕРЕПОЛНЕНИЕ: {info['overflow']}" if info["overflow"] else ""))
     if args.previews and "full" in results:
         pdf = results["full"][0]
-        shots = [(1, "Обложка"), (2, "Кто я и содержание"), (3, "Datacentr — начало"), (4, "Datacentr — главы 1–2"),
-                 (9, "Nukus towers — начало"), (results["full"][1]["pages"], "Резюме")]
+        n = results["full"][1]["pages"]
+        shots = ([(1, "Обложка"), (2, "Кто я и содержание"), (3, "Datacentr — начало"), (4, "Datacentr — главы 1–2"),
+                  (9, "Nukus towers — начало"), (n, "Резюме")] if args.text_cases else
+                 [(1, "Обложка"), (2, "Кто я и содержание"), (3, "Datacentr — доска 01"), (8, "Datacentr — доска 06"),
+                  (10, "Nukus towers — доска 01"), (n, "Резюме")])
         for f in previews(pdf, Path(args.previews), shots):
             print("  превью:", f)
     if not args.keep and work.exists():

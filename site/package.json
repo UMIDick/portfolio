@@ -10,6 +10,7 @@
     "sheets": "python scripts/make-sheets.py",
     "frames": "python scripts/make-case-frames.py",
     "icons:cases": "python scripts/make-case-icons.py",
+    "boards": "python scripts/make-boards.py",
     "models": "python scripts/make-models.py && python scripts/make-school-ifc.py && python scripts/make-flat-ifc.py && python scripts/make-tower-ifc.py",
     "models:flat": "python scripts/make-flat-ifc.py",
     "models:school": "python scripts/make-school-ifc.py",

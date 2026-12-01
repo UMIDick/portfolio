@@ -6,7 +6,7 @@
     "kind": "Рабочая документация · фасад",
     "description": "Фасад дата-центра из 8 101 кассеты АКП: раскладка,  раскрой,  перфорация и покраска,  свой плагин AutoCAD и модель Revit. Рабочий проект бюро Archivista.",
     "icon": { "dark": "/icons/datacentr-dark.png", "light": "/icons/datacentr-light.png" },
-    "cover": { "src": "/projects/datacentr/frames/01.jpg", "width": 2061, "height": 2560 },
+    "cover": { "src": "/projects/datacentr/cover.jpg", "width": 2560, "height": 1810 },
     "palette": { "bg": "#23272d", "ink": "#7cbcd0" }
   },
   {
@@ -16,7 +16,7 @@
     "kind": "BIM · фасад",
     "description": "Навесной фасад 25-этажной жилой башни в Revit: своя модель здания,  узлы подсистемы,  утеплитель с дюбелями и пилот раскроя металлокассет. Рабочий проект бюро Archivista.",
     "icon": { "dark": "/icons/nukus-dark.png", "light": "/icons/nukus-light.png" },
-    "cover": { "src": "/projects/nukus/frames/01.jpg", "width": 1374, "height": 2560 },
+    "cover": { "src": "/projects/nukus/cover.jpg", "width": 2560, "height": 1810 },
     "palette": { "bg": "#2a2826", "ink": "#d4b98c" }
   },
   {

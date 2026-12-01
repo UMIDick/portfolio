@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
     openGraph: {
       title: project.title,
       description: project.description,
-      images: [project.case?.hero.src ?? project.icon.dark],
+      // У кейса — обложка-доска (альбомная, для превью ссылки лучше вертикального героя)
+      images: [project.case ? (project.cover?.src ?? project.case.hero.src) : project.icon.dark],
     },
   };
 }
@@ -111,8 +112,31 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
     </nav>
   );
 
-  // Кейс (Datacentr, Nukus towers) — лонгрид вместо макета и ленты листов
-  if (project.case) return <CasePage project={{ ...project, case: project.case }} header={header} footer={neighbours} />;
+  // Кейс (Datacentr, Nukus towers) — лонгрид вместо макета и ленты листов;
+  // в конце — доски А3 (content/sheets/<slug>.json) в той же стеклянной панели и ленте, что листы квартиры и школы
+  if (project.case) {
+    const boards =
+      count > 0 ? (
+        <section className={`${styles.sheetsSection} ${styles.boardsPanel}`} aria-label="Доски проекта" data-sheets-panel>
+          <p className={styles.sheetsHint}>
+            <span className={styles.hintMouse}>
+              (крутите колесо над лентой, чтобы листать; нажмите на доску, чтобы открыть её во весь экран)
+            </span>
+            <span className={styles.hintTouch}>(листайте ленту пальцем; нажмите на доску, чтобы открыть её во весь экран)</span>
+          </p>
+          <SheetGallery sheets={project.sheets} projectTitle={project.title} layout="carousel" noun="Доска" />
+        </section>
+      ) : null;
+    return (
+      <CasePage
+        project={{ ...project, case: project.case }}
+        header={header}
+        footer={neighbours}
+        boards={boards}
+        boardsLabel={`${count} ${plural(count, "доска", "доски", "досок")} А3`}
+      />
+    );
+  }
 
   return (
     <PageSheet kind="project">

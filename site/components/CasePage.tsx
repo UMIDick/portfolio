@@ -31,15 +31,19 @@ interface Props {
   header: ReactNode;
   /** Переходы к соседним проектам внизу. */
   footer: ReactNode;
+  /** Доски проекта А3 (лента SheetGallery в стеклянной панели) — в конце кейса, перед соседями. */
+  boards?: ReactNode;
+  /** Подпись к доскам, например «7 досок А3» — над лентой и в ссылке из шапки. */
+  boardsLabel?: string;
 }
 
 /**
  * Страница-кейс (лонгрид): герой-кадр с заголовком → мета → ключевые цифры → главы
  * «контекст / трудность / что сделал / результат» с рядами кадров и «до / после» →
- * объём работ и хронология → чему научился → соседние проекты.
+ * объём работ и хронология → чему научился → доски проекта А3 (лента, как у листов) → соседние проекты.
  * Один шаблон на все кейсы — всё содержимое в `content/cases/<slug>.json`.
  */
-export default function CasePage({ project, header, footer }: Props) {
+export default function CasePage({ project, header, footer, boards, boardsLabel }: Props) {
   const c = project.case;
 
   // Номера кадров для увеличения — по порядку на странице (герой, главы, объём работ)
@@ -74,6 +78,11 @@ export default function CasePage({ project, header, footer }: Props) {
             <h1 className="h1">{project.title}</h1>
             <p className={styles.kind}>{project.kind}</p>
             <p className={styles.lead}>{nb(c.lead)}</p>
+            {boards && (
+              <a href="#boards" className={styles.toBoards}>
+                Доски проекта{boardsLabel ? ` · ${boardsLabel}` : ""} <span aria-hidden="true">↓</span>
+              </a>
+            )}
           </div>
           <figure className={styles.heroFigure} style={css({ "--r": c.hero.width / c.hero.height })}>
             <button type="button" className={styles.zoom} data-zoom={zoom.get(c.hero)} aria-label={`Открыть кадр: ${c.hero.caption}`}>
@@ -195,6 +204,18 @@ export default function CasePage({ project, header, footer }: Props) {
           </ol>
           {c.note && <p className={styles.note}>{c.note}</p>}
         </section>
+
+        {boards && (
+          <section id="boards" className={`${styles.boardsWrap} container`} aria-labelledby="boards-title">
+            <header className={`${styles.boardsHead} rise`}>
+              <h2 id="boards-title" className={styles.sectionTitle}>
+                Доски проекта
+              </h2>
+              {boardsLabel && <span className={styles.boardsCount}>{boardsLabel}</span>}
+            </header>
+            {boards}
+          </section>
+        )}
 
         <div className={`${styles.footer} container`}>{footer}</div>
 

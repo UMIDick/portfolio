@@ -72,6 +72,14 @@ scripts/
 - Иконки кейсов — `npm run icons:cases`; снимки страниц по экранам — `npm run shots:cases`
   (`MOBILE=1 DPR=2` — телефон).
 - `hidden: true` в `projects.json` — проекта нет на главной, соседи — только среди скрытых.
+- **Доски проекта** (А3 из Illustrator, этап 3 шаг 6) — в конце кейса, перед соседями: та же стеклянная
+  панель и лента `SheetGallery`, что у листов квартиры и школы (`noun="Доска"`), в шапке кейса — ссылка `#boards`.
+  `npm run boards` (`scripts/make-boards.py`) берёт из `portfolio/projects/<Проект>/_portfolio/доски/`
+  «NN название.jpg» → `public/projects/<slug>/sheets/NN.jpg` + `content/sheets/<slug>.json`, а также `cover.jpg`,
+  `plate.png` и значки `public/icons/<slug>-{dark,light}.png` (заменяют сделанные `npm run icons:cases`).
+  Ширина доски в ленте на десктопе считается от высоты ленты — у панели досок высота задана (`.boardsPanel`).
+- PDF-портфолио (`scripts/make-portfolio-pdf.py`): разделы Datacentr и Nukus — те же доски, каждая на всю
+  страницу A3; прежние текстовые страницы кейсов — флаг `--text-cases`.
 
 ## Реальные чертежи
 

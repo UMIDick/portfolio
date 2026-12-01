@@ -557,6 +557,50 @@
   color: var(--color-neutral-600);
 }
 
+/* ── Доски проекта: лента досок А3 в конце кейса ──────────────────────────
+   Панель и лента — те же, что у листов квартиры и школы (page.module.css: .sheetsSection,
+   SheetGallery); здесь только заголовок раздела и ссылка на него из шапки. */
+
+.toBoards {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding-bottom: 3px;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  color: var(--p-ink);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--p-ink) 45%, transparent);
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+.toBoards:hover,
+.toBoards:focus-visible {
+  color: var(--cover-white);
+  border-color: var(--cover-white);
+}
+
+.boardsWrap {
+  padding-top: clamp(56px, 9svh, 110px);
+  scroll-margin-top: 16px;
+}
+
+.boardsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+  margin-bottom: 20px;
+}
+.boardsHead .sectionTitle {
+  margin: 0;
+}
+.boardsCount {
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  color: var(--p-ink);
+}
+
 /* Соседние проекты — разметка и стили страницы проекта (page.module.css: .neighbours) */
 .footer {
   --g: clamp(20px, 4svh, 40px);
