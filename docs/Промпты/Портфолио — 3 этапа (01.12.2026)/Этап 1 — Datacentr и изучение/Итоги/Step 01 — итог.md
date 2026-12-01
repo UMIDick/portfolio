@@ -1,32 +1,42 @@
 # Step 01 — итог (01.12.2026)
 
-**Разобрано 11 живых портфолио и кейсов** (a: 4, b: 3, c: 4), каждое открыто и снято один раз.
-Полный разбор, правила кейса и съёмочный лист — `C:\Claude\portfolio\research\Приёмы для нашего портфолио.md`.
-Скриншоты — `research\screens\` (11 PNG, 1440 px), альбом с подписями — `research\album\` (9 JPG), отправлен в Telegram (Prompts → тема «Datacentr»).
-Сайт и файлы проектов не менялись. `research/` уже в `.gitignore`.
+**Разобрано 11 живых портфолио и кейсов** (a: 4, b: 2, c: 5). Набор и скриншоты — из чата на Acer (остановлен владельцем);
+этот чат дочитал кейсы (+2 загрузки: Laasya, bimar), написал свод и отправил альбом.
+- Свод, правила кейса и **съёмочный лист** — `portfolio\research\Приёмы для нашего портфолио.md` (раздел 3).
+- Скриншоты — `research\screens\` (11 PNG, 1440 px; c3 — чёрный экран WebGL, в альбом не взят).
+- Альбом — `research\album\` (9 JPG с подписью «что берём»), **отправлен в Telegram** (тема портфолио, 9 фото).
+  Подпись 7 (EOC) исправлена по тексту страницы.
+- Сайт и файлы проектов не менялись; `research/` в `.gitignore`.
 
 ## Ссылки
-a) Техническая работа — Hossam Sabry, Dynamo-кейс (m2dawn.github.io/Portfolio/case-studies/dynamo-scripts.html) ·
-Advenser, фасадные узлы (advenser.com/facade-samples/) · PTCC, чертежи навесных фасадов (ptcc.design/pages/services_3_drawing.shtml) ·
-Autodesk University, фасад PDX (autodesk.com/autodesk-university/article/Dynamo-and-Revit-Workflow-PDX-Airport-Concourse-E-Facade-Design-Case-Study-2022)
-b) Два направления — Daniel Hopwood (danielhopwood.com) · Design Growth Hub, «One Website for an Architecture and Interior Design Practice» (growinteriors.com/blog/architect-interior-design-website/) · Shed (shed.design)
-c) Эталоны и рекрутеры — Eckersley O'Callaghan, UBS (eocengineers.com/projects/ubs-welcome-center-351/) · SOM Facade Design (som.com/expertise/facade-design) ·
-Bespoke Careers + ARUP (bespokecareers.com/articles/4-employers-share-architecture-portfolio-tips-with-real-examples/) · Archgyan (archgyan.com/how-to-build-architecture-portfolio-hired/)
-Не открылись: Frener & Reifer (404 ×2), Arup, Gensler GRI, Foster + Partners, Awwwards, Issuu, pyRevit на GitHub Pages — заменены.
+a) Техническая работа: a1 PDF BIM-техника, 46 стр. (cdn5.f-cdn.com/files/download/255594360/bim-technician-project-portfol.pdf) ·
+a2 Parametric Monkey, автоматизация чертежей (parametricmonkey.com/2023/06/29/automated-shop-drawings-a-case-study-in-mass-customisation/) ·
+a3 bimar studio (bimarstudio.com) · a4 Mateo Lopez, BIM-автоматизация (github.com/Matbimdev/Portfolio)
+b) Два направления: b1 Laasya Lagdev (laasyalagdev.co.uk) · b2 Norm Architects (normcph.com)
+c) Эталоны и работодатели: c1 Frener & Reifer, Investcorp (frener-reifer.com/references/investcorp-building/) ·
+c2 Eckersley O'Callaghan, Apple Iconsiam (eocengineers.com/projects/apple-iconsiam-388/) · c3 dbydt.space ·
+c4 The Architect's Guide — ZHA, Snøhetta, BDP… (thearchitectsguide.com/blog/architecture-job-application-questions-answered) ·
+c5 Architecture Social, подписи и структура (architecturesocial.com/advice/crafting-a-bim-portfolio-that-lands-your-dream-job-a-step-by-step-guide/)
+Не открылись: Behance (403) → a1; вакансия Foster + Partners (403) → c4.
 
 ## 10 главных приёмов
-1. Шапка кейса за 10–15 с: название, «Моя роль» одной фразой, сроки, программы текстом, 3–4 числа.
-2. Главы «задача → трудность → решение → результат» с заголовком-выводом («1 376 чертежей раскроя — одним файлом»), 2–4 предложения + крупный кадр + число.
-3. Граница вклада и пометка «Рабочий проект. Показаны фрагменты моей работы; штампы и названия организаций убраны» (RU/EN).
-4. Автоматизация — «было → стало» во времени, окно плагина + результат; стек одной строкой в конце.
-5. Сначала замысел и боль, потом инструмент; инструмент — «мост» на схеме процесса.
-6. Виды чертежей по стадиям: у каждого 1 фрагмент + «зачем нужен» и «идёт в цех».
-7. Пары «до / после» и «2D → 3D» в одном масштабе и с одной точки.
-8. Главная: фраза «почему два направления вместе», метки «Проектирование / Интерьер», подпись «направление · название · роль · год», метка «рабочий / учебный».
-9. Числа статичные и одинаковые везде (сайт, PDF, резюме), на сайте — текстом, не картинкой.
-10. PDF: 8–15 стр., < 5 МБ, выделяемый текст, стр. 2 — сводка проектов, контакты на каждой странице.
+1. Шапка кейса за 10–15 с: тип, «Моя роль» одной фразой, сроки, команда, программы, 4 числа (a3, c1).
+2. Итог одним абзацем с главным числом — до глав (a2: «×40 быстрее»).
+3. Главы «задача → трудность → что сделал я → результат-число»: заголовок-тезис, подпись к кадру — вывод (a2, c5).
+4. Чужой проект: команда и бюро — в фактах, в тексте только своя часть; заказчик без имени; пометка «показаны фрагменты моей работы» RU/EN (c2, a3, ZHA).
+5. Автоматизация: сначала объём и правила (схема), потом инструмент; «было → стало» числами; стек — одной строкой в конце (a2; a4 — антипример).
+6. «Объём работ» и «Трудности» — списками с числами (c1: 650 м², ≈300 листов → у нас 8 101, 385, 1 376).
+7. Документация — по видам листов с подписью «зачем», и сетка листов как доказательство объёма (a1).
+8. Главная: роль строкой над именем, группы «Проектирование / Интерьер», метка «направление · год · рабочий/учебный», кнопки Резюме и PDF на первом экране (b1, b2).
+9. Работа не прячется за WebGL: у 3D всегда картинка-замена (c3 — чёрный экран).
+10. PDF: коротко, выделяемый текст, стр. 2 — сводка, контакты на каждой странице, «не всё подряд» (BDP; a1 — 46 стр. и 16 МБ — антипример).
 
 ## Съёмочный лист
-13 типов кадров с требованиями (PNG ≥ 3000 px, 16:9 + 4:5, пары в одном масштабе) — раздел 3 файла приёмов. Минимум на кейс — 9 кадров.
+15 типов кадров + общие требования (PNG ≥ 3000 px, безопасная зона под √2 / 16:9 / 4:5, пары в одной рамке и масштабе,
+кадры.md с черновиком подписи) и минимум 9 кадров на кейс — раздел 3 файла приёмов.
 
-Дальше — шаг 2: Datacentr, сверка материала и цифры.
+## Решения (6, все ★ А) — в «Эстафета 48 — решения.jsonl», step 1
+c3 не переснимать · подпись 7 исправить · кейс 6–7 глав, 700–1000 слов · метки на главной — при наведении ·
+заказчика не называть, Archivista — можно в фактах · этот итог заменяет старый (старый — в git df9b337).
+
+Дальше — шаг 3: Datacentr, чистые кадры с запасом (шаг 2 уже сделан).
