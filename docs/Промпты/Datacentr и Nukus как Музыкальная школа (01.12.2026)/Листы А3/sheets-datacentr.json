@@ -1,0 +1,170 @@
+[
+  {
+    "number": 1,
+    "title": "Генплан. Общие данные",
+    "src": "/projects/datacentr/sheets/01.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 2,
+    "title": "Ситуационный план",
+    "src": "/projects/datacentr/sheets/02.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 3,
+    "title": "Разбивочный план",
+    "src": "/projects/datacentr/sheets/03.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 4,
+    "title": "План организации рельефа",
+    "src": "/projects/datacentr/sheets/04.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 5,
+    "title": "План благоустройства",
+    "src": "/projects/datacentr/sheets/05.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 6,
+    "title": "Фасад A. Раскладка кассет АКП, зоны покраски",
+    "src": "/projects/datacentr/sheets/06.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 7,
+    "title": "Фасад B. Раскладка кассет АКП, зоны покраски",
+    "src": "/projects/datacentr/sheets/07.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 8,
+    "title": "Фасад C. Раскладка кассет АКП, зоны покраски",
+    "src": "/projects/datacentr/sheets/08.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 9,
+    "title": "Фасад D. Раскладка кассет АКП, зоны покраски",
+    "src": "/projects/datacentr/sheets/09.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 10,
+    "title": "План 1-го этажа. Раскладка кассет АКП",
+    "src": "/projects/datacentr/sheets/10.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 11,
+    "title": "План 2-го этажа. Раскладка кассет АКП",
+    "src": "/projects/datacentr/sheets/11.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 12,
+    "title": "Узел жалюзи K-33",
+    "src": "/projects/datacentr/sheets/12.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 13,
+    "title": "Раскрой кассеты 1-W, 990×1490",
+    "src": "/projects/datacentr/sheets/13.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 14,
+    "title": "Раскрой угловой кассеты 107-G",
+    "src": "/projects/datacentr/sheets/14.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 15,
+    "title": "Раскрой фигурной кассеты 210-W",
+    "src": "/projects/datacentr/sheets/15.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 16,
+    "title": "Раскрой перфорированной кассеты 76-W",
+    "src": "/projects/datacentr/sheets/16.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 17,
+    "title": "Раскрой кассеты 7-G с покраской U10",
+    "src": "/projects/datacentr/sheets/17.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 18,
+    "title": "Фасад A. Раскладка кассет АКП (модель Revit)",
+    "src": "/projects/datacentr/sheets/18.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 19,
+    "title": "Фасад B. Раскладка кассет АКП (модель Revit)",
+    "src": "/projects/datacentr/sheets/19.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 20,
+    "title": "Фасад C. Раскладка кассет АКП (модель Revit)",
+    "src": "/projects/datacentr/sheets/20.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 21,
+    "title": "Фасад D. Раскладка кассет АКП (модель Revit)",
+    "src": "/projects/datacentr/sheets/21.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 22,
+    "title": "Фасад из кассет АКП. 3D-виды",
+    "src": "/projects/datacentr/sheets/22.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 23,
+    "title": "Ведомость кассет АКП",
+    "src": "/projects/datacentr/sheets/23.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 24,
+    "title": "Ведомость откосов, сверка",
+    "src": "/projects/datacentr/sheets/24.jpg",
+    "width": 3000,
+    "height": 2122
+  }
+]

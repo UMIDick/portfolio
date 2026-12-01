@@ -1,0 +1,177 @@
+[
+  {
+    "number": 1,
+    "title": "3D-вид с юго-востока. Подсистема",
+    "src": "/projects/nukus/sheets/01.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 2,
+    "title": "3D-вид с северо-запада. Подсистема",
+    "src": "/projects/nukus/sheets/02.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 3,
+    "title": "3D-вид с юго-востока. Облицовка",
+    "src": "/projects/nukus/sheets/03.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 4,
+    "title": "3D-вид с северо-запада. Облицовка",
+    "src": "/projects/nukus/sheets/04.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 5,
+    "title": "Фрагмент эт. 4–5, угол ЮВ. Подсистема и облицовка",
+    "src": "/projects/nukus/sheets/05.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 6,
+    "title": "Узлы НВФ-01",
+    "src": "/projects/nukus/sheets/06.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 7,
+    "title": "НВФ-03. Фрагмент плана 1С, угол ЮВ",
+    "src": "/projects/nukus/sheets/07.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 8,
+    "title": "НВФ-03. Фрагмент плана 2С, откос и пилон",
+    "src": "/projects/nukus/sheets/08.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 9,
+    "title": "НВФ-03. Узел 1С: пояс над окном",
+    "src": "/projects/nukus/sheets/09.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 10,
+    "title": "НВФ-03. Узел 2С: короб балкона",
+    "src": "/projects/nukus/sheets/10.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 11,
+    "title": "НВФ-03. Узел 3С: угловая колонна",
+    "src": "/projects/nukus/sheets/11.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 12,
+    "title": "НВФ-04. Узлы 1–3, классическая система",
+    "src": "/projects/nukus/sheets/12.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 13,
+    "title": "НВФ-05. Фрагменты плана, классическая система",
+    "src": "/projects/nukus/sheets/13.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 14,
+    "title": "Раскладка утеплителя, эт. 5. Фасад S",
+    "src": "/projects/nukus/sheets/14.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 15,
+    "title": "Раскладка утеплителя, эт. 5. Фасад N",
+    "src": "/projects/nukus/sheets/15.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 16,
+    "title": "Раскладка утеплителя, эт. 5. Фасад E",
+    "src": "/projects/nukus/sheets/16.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 17,
+    "title": "Раскладка утеплителя, эт. 5. Фасад W",
+    "src": "/projects/nukus/sheets/17.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 18,
+    "title": "Раскладка утеплителя, эт. 5. Откосы и лоджии, 1/2",
+    "src": "/projects/nukus/sheets/18.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 19,
+    "title": "Раскладка утеплителя, эт. 5. Откосы и лоджии, 2/2",
+    "src": "/projects/nukus/sheets/19.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 20,
+    "title": "Кассета угловая П-1, 400×400×1880",
+    "src": "/projects/nukus/sheets/20.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 21,
+    "title": "Кассета откосная П-2, 800×1880",
+    "src": "/projects/nukus/sheets/21.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 22,
+    "title": "Планка внутреннего угла П-3, 1900",
+    "src": "/projects/nukus/sheets/22.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 23,
+    "title": "Раскрой кассеты П-1",
+    "src": "/projects/nukus/sheets/23.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 24,
+    "title": "Раскрой кассеты П-2",
+    "src": "/projects/nukus/sheets/24.jpg",
+    "width": 3000,
+    "height": 2122
+  },
+  {
+    "number": 25,
+    "title": "Раскрой планки П-3",
+    "src": "/projects/nukus/sheets/25.jpg",
+    "width": 3000,
+    "height": 2122
+  }
+]
