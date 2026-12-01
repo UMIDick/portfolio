@@ -1,0 +1,10 @@
+[
+ {"type":"icons","slug":"datacentr","head":"2. Значок Datacentr — какой план?","sub":"Цвета башни. Номера листов внизу — пока «—». Ответ: 2а, 2б или 2в.","icons":"C:/Users/CR7UM_~1/AppData/Local/Temp/claude/75d57249e244b716/a1c56964-1320-45b4-9cb1-18ce2693bb04/scratchpad/icons","out":"C:/Users/CR7UM_~1/AppData/Local/Temp/claude/75d57249e244b716/a1c56964-1320-45b4-9cb1-18ce2693bb04/scratchpad/album/01 Значок Datacentr.jpg",
+  "items":[["2а","datacentr-a","1-й этаж, кассеты пунктиром по периметру (лист K-10)"],
+           ["2б","datacentr-b","Генплан: участок, ограждение, КПП, пандус (лист 0004)"],
+           ["2в","datacentr-v","Типовой этаж — 3-й, машинный зал (лист 0036)"]]},
+ {"type":"icons","slug":"nukus","head":"3. Значок Nukus — какой план?","sub":"Цвета квартиры. Генплана Nukus нет ни в одной папке — вместо 3в даю 4-й этаж.","icons":"C:/Users/CR7UM_~1/AppData/Local/Temp/claude/75d57249e244b716/a1c56964-1320-45b4-9cb1-18ce2693bb04/scratchpad/icons","out":"C:/Users/CR7UM_~1/AppData/Local/Temp/claude/75d57249e244b716/a1c56964-1320-45b4-9cb1-18ce2693bb04/scratchpad/album/02 Значок Nukus.jpg",
+  "items":[["3а","nukus-a","Типовой этаж (лист FPL-14_24 — этажи 14–24)"],
+           ["3б","nukus-b","25-й этаж: надстройка и кровля вокруг (FPL-25)"],
+           ["3в","nukus-v4","Генплана нет → 4-й этаж, низ башни (FPL-04)"]]}
+]
