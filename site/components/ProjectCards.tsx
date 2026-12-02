@@ -47,7 +47,7 @@ export default function ProjectCards({ projects, heading, lead, warm = false }: 
   if (warm)
     return (
       <section className={`${styles.section} page`}>
-        <Stagger className={styles.reveal} busyMs={5600}>
+        <Stagger className={styles.reveal} busyMs={5800}>
           <div className={styles.head}>
             <div className={styles.title}>
               <h2 className="h2">{heading}</h2>
@@ -69,8 +69,8 @@ export default function ProjectCards({ projects, heading, lead, warm = false }: 
 
   return (
     <section id="projects" className={`${styles.section} page`} aria-labelledby="projects-title" data-screen>
-      {/* busyMs: шапка 0,8 с + карточки до 5,3 с — фоновая подготовка в каскад не попадает */}
-      <Stagger className={styles.reveal} skipAfter="proj-close" once="projects" busyMs={5600}>
+      {/* busyMs: шапка 0,8 с + карточки до 5,5 с — фоновая подготовка в каскад не попадает */}
+      <Stagger className={styles.reveal} skipAfter="proj-close" once="projects" busyMs={5800}>
         {/* Шапка: заголовок | Проекты — по центру, «выскакивает» первой, как в резюме. */}
         <div className={styles.head}>
           <div className={styles.title}>
@@ -83,8 +83,8 @@ export default function ProjectCards({ projects, heading, lead, warm = false }: 
           <p className="lead">{lead}</p>
         </div>
 
-        {/* Карточки выходят по центру и разъезжаются по местам: квартира → налево,
-            дом → направо, школа остаётся в центре (см. ProjectCards.module.css). */}
+        {/* Карточки выходят по центру ряда и разъезжаются по местам: сначала крайние,
+            затем соседние с центром, центральная остаётся (см. ProjectCards.module.css). */}
         <div className={styles.grid}>
           {projects.map((p) => (
             <Link

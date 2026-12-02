@@ -1,15 +1,5 @@
 [
   {
-    "slug": "flat",
-    "title": "Двухкомнатная квартира",
-    "kind": "Жилой интерьер",
-    "description": "Комплект рабочих чертежей двухкомнатной квартиры: обмерный и демонтажный планы, планировочное решение, планы полов и потолков, электрика, развёртки стен и узлы.",
-    "icon": { "dark": "/icons/flat-dark.png", "light": "/icons/flat-light.png" },
-    "cover": { "src": "/projects/flat/cover.jpg", "width": 2560, "height": 1811 },
-    "palette": { "bg": "#3a2f2c", "ink": "#b39373" },
-    "sheetRange": [1, 30]
-  },
-  {
     "slug": "school",
     "title": "Музыкальная школа",
     "kind": "Общественное здание",
@@ -18,6 +8,26 @@
     "cover": { "src": "/projects/school/cover.jpg", "width": 2560, "height": 1811 },
     "palette": { "bg": "#3f2d3b", "ink": "#c08aa5" },
     "sheetRange": [1, 15]
+  },
+  {
+    "slug": "datacentr",
+    "title": "Центр обработки данных",
+    "kind": "Навесной фасад из кассет АКП",
+    "description": "Рабочие чертежи навесного вентилируемого фасада из кассет АКП: генплан, раскладка кассет по фасадам и планам, узел жалюзи, листы раскроя кассет и фасады из модели Revit.",
+    "icon": { "dark": "/icons/datacentr-dark.png", "light": "/icons/datacentr-light.png" },
+    "cover": { "src": "/projects/datacentr/cover.jpg", "width": 2560, "height": 1811 },
+    "palette": { "bg": "#1e2a3e", "ink": "#7d95bf" },
+    "sheetRange": [1, 24]
+  },
+  {
+    "slug": "nukus",
+    "title": "Жилой комплекс Nukus",
+    "kind": "Навесной фасад жилой башни",
+    "description": "Рабочие чертежи навесного вентилируемого фасада 25-этажной жилой башни: 3D-виды модели Revit, планы и разрезы по фасаду, узлы подсистемы, раскладка утеплителя и раскрой металлокассет.",
+    "icon": { "dark": "/icons/nukus-dark.png", "light": "/icons/nukus-light.png" },
+    "cover": { "src": "/projects/nukus/cover.jpg", "width": 2560, "height": 1811 },
+    "palette": { "bg": "#3a2f2c", "ink": "#b39373" },
+    "sheetRange": [1, 30]
   },
   {
     "slug": "tower",
@@ -29,5 +39,15 @@
     "palette": { "bg": "#1e2a3e", "ink": "#7d95bf" },
     "sheetRange": [41, 50],
     "underConstruction": true
+  },
+  {
+    "slug": "flat",
+    "title": "Двухкомнатная квартира",
+    "kind": "Жилой интерьер",
+    "description": "Комплект рабочих чертежей двухкомнатной квартиры: обмерный и демонтажный планы, планировочное решение, планы полов и потолков, электрика, развёртки стен и узлы.",
+    "icon": { "dark": "/icons/flat-dark.png", "light": "/icons/flat-light.png" },
+    "cover": { "src": "/projects/flat/cover.jpg", "width": 2560, "height": 1811 },
+    "palette": { "bg": "#3a2f2c", "ink": "#b39373" },
+    "sheetRange": [1, 30]
   }
 ]

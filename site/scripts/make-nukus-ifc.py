@@ -44,8 +44,8 @@ SLUG = "nukus"
 OUT_DIR = ROOT / "public" / "projects" / SLUG
 DEBUG_DIR = ROOT / ".model-debug"
 SRC_DIR = ROOT.parent / "assets" / "revit files" / "nukus"
-# Цвета карточки — как у квартиры (ответ владельца 9: «Nukus в цветах квартиры»). Пока проекта нет
-# в content/projects.json, палитра берётся отсюда.
+# Цвета карточки — как у квартиры (ответ владельца 9: «Nukus в цветах квартиры»); те же, что palette
+# у nukus в content/projects.json (поменять — в обоих местах).
 PALETTE = {"bg": "#3a2f2c", "ink": "#b39373"}
 
 
@@ -159,7 +159,7 @@ def building(path):
 
 
 # Коробка по 8 углам (порядок: a быстрее всего, потом b, потом n) — грани наружу при правой тройке a, b, n
-# (обход обратный, чем у doors в make-datacentr-ifc.py: там грани смотрят внутрь)
+# (тот же обход, что у doors в make-datacentr-ifc.py)
 BOX = np.array([[0, 3, 1], [0, 2, 3], [4, 7, 6], [4, 5, 7], [0, 5, 4], [0, 1, 5],
                 [2, 7, 3], [2, 6, 7], [0, 6, 2], [0, 4, 6], [1, 7, 5], [1, 3, 7]])
 

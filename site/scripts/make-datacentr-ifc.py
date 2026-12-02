@@ -48,8 +48,8 @@ SLUG = "datacentr"
 OUT_DIR = ROOT / "public" / "projects" / SLUG
 DEBUG_DIR = ROOT / ".model-debug"
 SRC_DIR = ROOT.parent / "assets" / "revit files" / "datacentr"
-# Цвета карточки — как у башни (ответ владельца 9: «Datacentr в цветах башни»). Пока проекта нет
-# в content/projects.json, палитра берётся отсюда.
+# Цвета карточки — как у башни (ответ владельца 9: «Datacentr в цветах башни»); те же, что palette
+# у datacentr в content/projects.json (поменять — в обоих местах).
 PALETTE = {"bg": "#1e2a3e", "ink": "#7d95bf"}
 
 
@@ -99,7 +99,7 @@ MAT_LOUVRE = "dark"
 
 # Версия разбора IFC (classify, building, doors, cassettes): поменять — и кэш .model-debug/datacentr-parts.pkl
 # пересоберётся
-PARTS_VERSION = 1
+PARTS_VERSION = 2  # 2 — коробки дверей гранями наружу
 # Источники: (маска файла, переменная окружения)
 SOURCES = {
     "ar": ("*АР*здание*.ifc", "DC_AR_IFC"),
@@ -300,8 +300,10 @@ def quad(c, n, a, b, pa, pb, d, out):
 
 def doors(path):
     """Двери (грубая детализация) → коробки по габаритам: (вершины, треугольники)."""
-    box = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1],
-                    [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
+    # Углы: a быстрее всего, потом b, потом n; у obb тройка a, b, n правая — при таком обходе грани
+    # смотрят наружу (раньше обход был обратный: грани внутрь, тени от дверей неверные), как BOX у Nukus
+    box = np.array([[0, 3, 1], [0, 2, 3], [4, 7, 6], [4, 5, 7], [0, 5, 4], [0, 1, 5],
+                    [2, 7, 3], [2, 6, 7], [0, 6, 2], [0, 4, 6], [1, 7, 5], [1, 3, 7]])
     vs, ts = [], []
     for el, cls, v, tri, *_ in iterate(path):
         if cls != "IfcDoor" or not len(v):

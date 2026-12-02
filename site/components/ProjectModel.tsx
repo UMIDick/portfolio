@@ -43,6 +43,10 @@ const FAR = 20;
 /** Наклон камеры в конце (от вертикали) и поворот вокруг здания, рад. */
 const FINAL_POLAR = 0.95;
 const FINAL_AZIMUTH = -0.62;
+/** Верх готового здания на странице — не выше этого отступа от верха страницы, px. Холст выше
+    карточки (inset −52 %), его верх у первого экрана уходит за край окна: крыша высоких зданий
+    (Nukus, высота 1,7 стороны карточки) обрезалась — камера отъезжает, пока крыша не войдёт. */
+const PAGE_TOP_PAD = 16;
 
 /** Если видеокарта не успевает, на время вращения и приближения кадр рисуется
     в этой доле разрешения, потом — обратно. На быстрых машинах не применяется:
@@ -302,7 +306,9 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
 
       // В конце: тот же масштаб карточки; камера отходит, только если здание не влезает
       // Верх здания для вписывания: контур перекрытия (точнее габаритов плана)
-      const fitRadius = (w: number, h: number, f: Frame, margin: number) => {
+      // hidden — сколько пикселей сверху холста не видно (за верхом страницы, см. PAGE_TOP_PAD)
+      const fitRadius = (w: number, h: number, f: Frame, margin: number, hidden = 0) => {
+        const yTop = 1 - (2 * hidden) / h;
         const pts = [
           ...[
             [-0.5, 0, -0.5],
@@ -326,7 +332,7 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
           return pts.every(({ p, lim }) => {
             const v = p.clone().project(probe);
             // Точка за камерой проецируется «внутрь» — такое положение не подходит
-            return v.z > -1 && v.z < 1 && Math.abs(v.x) <= lim && Math.abs(v.y) <= lim;
+            return v.z > -1 && v.z < 1 && Math.abs(v.x) <= lim && Math.abs(v.y) <= lim && v.y <= yTop;
           });
         };
         let lo = topRadius(h, f);
@@ -342,6 +348,8 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
       };
 
       // ── Где стоит холст: на странице (root) или в полноэкранном просмотре ──
+      /** Сколько пикселей сверху холста на странице лежит выше верха страницы + PAGE_TOP_PAD. */
+      const hiddenTop = () => Math.max(0, PAGE_TOP_PAD - (root.getBoundingClientRect().top + window.scrollY));
       let host: HTMLElement = root;
       const isFull = () => host === fullHost;
       const inlineFrame = (): Frame => ({
@@ -432,7 +440,7 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
         setFrame(isFull() ? fullFrame(cw, ch) : inlineFrame());
         topPose = { radius: topRadius(ch, frame), polar: 0.0005, azimuth: 0 };
         finalPose = {
-          radius: fitRadius(cw, ch, frame, isFull() ? FULL_MARGIN : 1),
+          radius: isFull() ? fitRadius(cw, ch, frame, FULL_MARGIN) : fitRadius(cw, ch, frame, 1, hiddenTop()),
           polar: FINAL_POLAR,
           azimuth: FINAL_AZIMUTH,
         };
@@ -542,7 +550,7 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
         closing = (async () => {
           // Куда вернуться: карточка на странице и её расстояние в масштабе полноэкранного холста
           const inlineH = Math.max(1, root.clientHeight);
-          const rInline = fitRadius(Math.max(1, root.clientWidth), inlineH, inlineFrame(), 1);
+          const rInline = fitRadius(Math.max(1, root.clientWidth), inlineH, inlineFrame(), 1, hiddenTop());
           morph = null;
           await startMorph(stageRect(), (rInline * ch) / inlineH, true);
           // Буфер холста остаётся полноэкранным ещё LAND_HOLD (холст растянут по месту,

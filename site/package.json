@@ -8,7 +8,7 @@
     "start": "next start",
     "placeholders": "node scripts/make-placeholders.mjs",
     "sheets": "python scripts/make-sheets.py",
-    "models": "python scripts/make-models.py && python scripts/make-school-ifc.py && python scripts/make-flat-ifc.py && python scripts/make-tower-ifc.py",
+    "models": "python scripts/make-models.py && python scripts/make-school-ifc.py && python scripts/make-flat-ifc.py && python scripts/make-tower-ifc.py && python scripts/make-datacentr-ifc.py && python scripts/make-nukus-ifc.py",
     "models:flat": "python scripts/make-flat-ifc.py",
     "models:school": "python scripts/make-school-ifc.py",
     "models:tower": "python scripts/make-tower-ifc.py",

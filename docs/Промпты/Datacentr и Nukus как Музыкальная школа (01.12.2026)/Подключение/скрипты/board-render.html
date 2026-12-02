@@ -1,0 +1,87 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Картинки для планшета-обложки из model.glb (ортографическая камера, прозрачный фон):
+//   mode=elev&az=<рад>  — фасад линиями: поверхности цветом фона (закрывают задние линии), рёбра — краской проекта;
+//   mode=axo&az=&polar= — аксонометрия в оттенках проекта для светлой плашки.
+// Параметры: slug, ink, bg (hex без #), px — пикселей на единицу карточки, lw — толщина линий (px).
+// Снимок — shot.mjs (ждёт title "done"); размер окна берётся из title "size:WxH" — см. board-shots.mjs.
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+const q = new URLSearchParams(location.search);
+const slug = q.get("slug"), mode = q.get("mode") || "elev";
+const ink = new THREE.Color("#" + q.get("ink")), bg = new THREE.Color("#" + q.get("bg")), white = new THREE.Color("#fff");
+const C = (a, b, t) => a.clone().lerp(b, t);
+const PX = +(q.get("px") || 1200);
+const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder);
+const gltf = await l.loadAsync(`/public/projects/${slug}/model.glb`);
+const group = gltf.scene;
+const scene = new THREE.Scene(); scene.add(group);
+group.updateMatrixWorld(true);
+const box = new THREE.Box3().setFromObject(group);
+const az = +(q.get("az") || 0), polar = mode === "elev" ? Math.PI / 2 : +(q.get("polar") || 1.0);
+const dir = new THREE.Vector3().setFromSpherical(new THREE.Spherical(1, polar, az));
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
+const center = box.getCenter(new THREE.Vector3());
+cam.position.copy(center).addScaledVector(dir, 8); cam.up.set(0, 1, 0); cam.lookAt(center); cam.updateMatrixWorld();
+// Габарит в осях камеры
+let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+  const v = new THREE.Vector3(x, y, z).applyMatrix4(cam.matrixWorldInverse);
+  x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+}
+const pad = 0.01;
+Object.assign(cam, { left: x0 - pad, right: x1 + pad, top: y1 + pad, bottom: y0 - pad }); cam.updateProjectionMatrix();
+const W = Math.round((x1 - x0 + 2 * pad) * PX), H = Math.round((y1 - y0 + 2 * pad) * PX);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setSize(W, H); renderer.setClearColor(0x000000, 0);
+document.body.appendChild(renderer.domElement);
+const lw = +(q.get("lw") || 1.2);
+const fat = (geo, color, opacity) => {
+  const g = new LineSegmentsGeometry().setPositions(geo.attributes.position.array.length ? toPositions(geo) : []);
+  const m = new LineMaterial({ color, linewidth: lw, transparent: opacity < 1, opacity, worldUnits: false });
+  m.resolution.set(W, H);
+  return new LineSegments2(g, m);
+};
+function toPositions(geo) {
+  const p = geo.attributes.position, idx = geo.index;
+  const out = new Float32Array((idx ? idx.count : p.count) * 3);
+  for (let i = 0; i < (idx ? idx.count : p.count); i++) { const k = idx ? idx.getX(i) : i; out[i * 3] = p.getX(k); out[i * 3 + 1] = p.getY(k); out[i * 3 + 2] = p.getZ(k); }
+  return out;
+}
+const lines = [];
+group.traverse((o) => { if (o.isLineSegments) lines.push(o); });
+if (mode === "elev") {
+  const fill = new THREE.MeshBasicMaterial({ color: bg, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: THREE.DoubleSide });
+  group.traverse((o) => { if (o.isMesh) o.material = fill; });
+  for (const ls of lines) { const f = fat(ls.geometry, ink, 1); f.applyMatrix4(ls.matrixWorld); scene.add(f); ls.visible = false; }
+} else {
+  // Тона для светлой плашки (plate — светлая краска проекта): светлые кассеты чуть светлее плашки, остальное темнее
+  const plate = new THREE.Color("#" + (q.get("plate") || q.get("ink")));
+  const shade = {
+    white: C(plate, white, 0.35), panel: C(plate, white, 0.2), wall: C(plate, bg, 0.15), frame: C(plate, white, 0.1),
+    metal: C(plate, bg, 0.6), dark: C(plate, bg, 0.75), glass: C(plate, bg, 0.5), slab: C(plate, bg, 0.4),
+    stair: C(plate, bg, 0.3), wood: C(plate, bg, 0.3),
+  };
+  group.traverse((o) => {
+    if (!o.isMesh) return;
+    const k = o.material?.name;
+    o.material = new THREE.MeshLambertMaterial({ color: shade[k] || C(bg, ink, 0.5), side: THREE.DoubleSide, flatShading: true,
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  });
+  scene.add(new THREE.AmbientLight(0xffffff, 1.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-0.6, 2.0, 1.4); scene.add(sun);
+  for (const ls of lines) { const f = fat(ls.geometry, bg, +(q.get("lo") || 0.45)); f.applyMatrix4(ls.matrixWorld); scene.add(f); ls.visible = false; }
+}
+renderer.render(scene, cam);
+document.title = `size:${W}x${H}`;
+await new Promise((r) => setTimeout(r, 300));
+renderer.render(scene, cam);
+document.title = "done";
+</script></body></html>
