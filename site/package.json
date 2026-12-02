@@ -13,6 +13,7 @@
     "models:school": "python scripts/make-school-ifc.py",
     "models:tower": "python scripts/make-tower-ifc.py",
     "models:datacentr": "python scripts/make-datacentr-ifc.py",
+    "models:nukus": "python scripts/make-nukus-ifc.py",
     "models:school:pdf": "python scripts/extract-school.py && node scripts/make-school-model.mjs",
     "typecheck": "tsc --noEmit",
     "perf": "node scripts/perf/prof.mjs && node scripts/perf/report.mjs",
