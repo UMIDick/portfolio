@@ -181,6 +181,8 @@ export interface ModelScene {
   buildMs: number;
   /** Точки кровли для вписывания камеры. */
   roofOutline: [number, number][];
+  /** Весь контур кровли (без прореживания). */
+  roofRing: [number, number][];
   setLabels: (opacity: number) => void;
   setPlate: (opacity: number) => void;
   /** Тонкие линии детального макета: на маленькой карточке тише. */
@@ -953,6 +955,10 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
             [bx0, bz1],
             [bx1, bz1],
           ];
+  // Весь контур, без прореживания: по нему проверяется, что крыша при вращении не заходит
+  // на ссылку «← Портфолио» (у Nukus в контуре 4 точки — прореженный оставлял две)
+  const roofRing: [number, number][] =
+    data.format === 2 ? data.outline.flat() : data.slab.length ? data.slab.flatMap((p) => p.outer) : roofOutline;
 
   const setShadowStrength = (k: number) => {
     shadowCatcher.material.opacity = SHADOW_OPACITY * clamp01(k);
@@ -1035,6 +1041,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
     baseH: data.format === 2 ? (data.base ?? 0) : 0,
     buildMs: data.format === 2 ? data.buildMs : Math.min(1500 + data.floors * 150, 4000),
     roofOutline,
+    roofRing,
     setLabels,
     setPlate,
     setLineDetail,

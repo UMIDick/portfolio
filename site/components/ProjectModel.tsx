@@ -47,6 +47,20 @@ const FINAL_AZIMUTH = -0.62;
     карточки (inset −52 %), его верх у первого экрана уходит за край окна: крыша высоких зданий
     (Nukus, высота 1,7 стороны карточки) обрезалась — камера отъезжает, пока крыша не войдёт. */
 const PAGE_TOP_PAD = 16;
+/** Шапка страницы лежит поверх холста: в полосе ссылки «← Портфолио» по горизонтали крыша —
+    не выше низа ссылки плюс этот зазор, px (у Datacentr крыша заходила на ссылку). Ограничение
+    только под ссылкой: здания, которые поднимаются выше в стороне от неё (Nukus), не уменьшаются. */
+const LINK_GAP = 6;
+/** Положение элемента на странице по раскладке (цепочка offsetLeft/offsetTop), без учёта transform. */
+const layoutOffset = (el: HTMLElement) => {
+  let x = 0;
+  let y = 0;
+  for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) {
+    x += e.offsetLeft;
+    y += e.offsetTop;
+  }
+  return { x, y };
+};
 
 /** Если видеокарта не успевает, на время вращения и приближения кадр рисуется
     в этой доле разрешения, потом — обратно. На быстрых машинах не применяется:
@@ -217,7 +231,7 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
       const { THREE, OrbitControls } = mod;
       const { Vector3, Spherical } = THREE;
       const { renderer, canvas } = mod.getRenderer();
-      const { scene, building, clip, scan, scanMat, totalH, baseH, roofOutline, setLabels, setPlate, setLineDetail, setLineFade, setShadowStrength, setCutaway } = model;
+      const { scene, building, clip, scan, scanMat, totalH, baseH, roofOutline, roofRing, setLabels, setPlate, setLineDetail, setLineFade, setShadowStrength, setCutaway } = model;
       model.reset();
       canvas.className = styles.canvas;
       root.appendChild(canvas);
@@ -249,6 +263,7 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
       type Pose = { radius: number; polar: number; azimuth: number };
       /** Центр и сторона карточки на холсте, px. */
       type Frame = { cx: number; cy: number; size: number };
+      type LinkBand = { x0: number; x1: number; y: number };
       const origin = new Vector3(0, 0, 0);
       /** Точка, вокруг которой вращается камера: центр карточки, в полноэкранном
           просмотре её сдвигает перемещение с зажатым колесиком (панорама). */
@@ -306,8 +321,9 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
 
       // В конце: тот же масштаб карточки; камера отходит, только если здание не влезает
       // Верх здания для вписывания: контур перекрытия (точнее габаритов плана)
-      // hidden — сколько пикселей сверху холста не видно (за верхом страницы, см. PAGE_TOP_PAD)
-      const fitRadius = (w: number, h: number, f: Frame, margin: number, hidden = 0) => {
+      // hidden — сколько пикселей сверху холста не видно (за верхом страницы, см. PAGE_TOP_PAD);
+      // link — полоса ссылки «← Портфолио» в координатах холста −1…1 (см. LINK_GAP)
+      const fitRadius = (w: number, h: number, f: Frame, margin: number, hidden = 0, link?: LinkBand) => {
         const yTop = 1 - (2 * hidden) / h;
         const pts = [
           ...[
@@ -317,23 +333,43 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
             [0.5, 0, 0.5],
             [-0.5, -mod.CARD_DEPTH, 0.5],
             [0.5, -mod.CARD_DEPTH, 0.5],
-          ].map(([x, y, z]) => ({ p: new Vector3(x, y, z), lim: 0.99 * margin })),
-          ...roofOutline.map(([x, z]) => ({ p: new Vector3(x, totalH, z), lim: 0.95 * margin })),
+          ].map(([x, y, z]) => ({ p: new Vector3(x, y, z), lim: 0.99 * margin, roof: false })),
+          ...roofOutline.map(([x, z]) => ({ p: new Vector3(x, totalH, z), lim: 0.95 * margin, roof: true })),
           // Здание после переезда в центр тоже должно влезать
           ...(bbox.isEmpty() ? [] : [[bbox.min.x, bbox.min.z], [bbox.max.x, bbox.min.z], [bbox.min.x, bbox.max.z], [bbox.max.x, bbox.max.z]]).map(
-            ([x, z]) => ({ p: new Vector3(x, totalH, z).add(centerShift), lim: 0.95 * margin }),
+            ([x, z]) => ({ p: new Vector3(x, totalH, z).add(centerShift), lim: 0.95 * margin, roof: false }),
           ),
         ];
         const probe = new THREE.PerspectiveCamera(FOV, w / h, NEAR, FAR);
         applyOffset(probe, w, h, f);
+        // Готовое здание (уже в центре карточки) медленно вращается: под ссылку крыша
+        // не должна заходить ни при каком повороте — проверяем через каждые 15° по всему
+        // контуру кровли (углы габаритов у веерного плана башни далеко за кровлей — макет
+        // уменьшался бы зря)
+        const spin = link ? roofRing.map(([x, z]) => new Vector3(x, totalH, z).add(centerShift)) : [];
+        const sp = new Vector3();
+        const clearOfLink = (radius: number) => {
+          if (!link) return true;
+          for (let k = 0; k < 24; k++) {
+            placeCamera(probe, { radius, polar: FINAL_POLAR, azimuth: FINAL_AZIMUTH + (k * Math.PI) / 12 }, origin);
+            probe.updateMatrixWorld();
+            for (const p of spin) {
+              sp.copy(p).project(probe);
+              if (sp.x >= link.x0 && sp.x <= link.x1 && sp.y > link.y) return false;
+            }
+          }
+          return true;
+        };
         const fits = (radius: number) => {
           placeCamera(probe, { radius, polar: FINAL_POLAR, azimuth: FINAL_AZIMUTH }, origin);
           probe.updateMatrixWorld();
-          return pts.every(({ p, lim }) => {
+          const ok = pts.every(({ p, lim, roof }) => {
             const v = p.clone().project(probe);
             // Точка за камерой проецируется «внутрь» — такое положение не подходит
-            return v.z > -1 && v.z < 1 && Math.abs(v.x) <= lim && Math.abs(v.y) <= lim && v.y <= yTop;
+            if (!(v.z > -1 && v.z < 1 && Math.abs(v.x) <= lim && Math.abs(v.y) <= lim && v.y <= yTop)) return false;
+            return !(roof && link && v.x >= link.x0 && v.x <= link.x1 && v.y > link.y);
           });
+          return ok && clearOfLink(radius);
         };
         let lo = topRadius(h, f);
         if (fits(lo)) return lo;
@@ -350,6 +386,22 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
       // ── Где стоит холст: на странице (root) или в полноэкранном просмотре ──
       /** Сколько пикселей сверху холста на странице лежит выше верха страницы + PAGE_TOP_PAD. */
       const hiddenTop = () => Math.max(0, PAGE_TOP_PAD - (root.getBoundingClientRect().top + window.scrollY));
+      /** Полоса ссылки «← Портфолио» над холстом на странице, в координатах холста −1…1. */
+      const linkBand = (): LinkBand | undefined => {
+        const a = root.closest("[data-screen]")?.querySelector<HTMLElement>('a[data-nav="proj-close"]');
+        const w = root.clientWidth;
+        const h = root.clientHeight;
+        if (!a || !w || !h) return undefined;
+        // По раскладке, без transform: в каскаде перехода к соседнему проекту шапка и карточка
+        // въезжают сбоку с разной задержкой — getBoundingClientRect дал бы сдвинутую полосу
+        const l = layoutOffset(a);
+        const c = layoutOffset(root);
+        return {
+          x0: ((l.x - LINK_GAP - c.x) / w) * 2 - 1,
+          x1: ((l.x + a.offsetWidth + LINK_GAP - c.x) / w) * 2 - 1,
+          y: 1 - ((l.y + a.offsetHeight + LINK_GAP - c.y) / h) * 2,
+        };
+      };
       let host: HTMLElement = root;
       const isFull = () => host === fullHost;
       const inlineFrame = (): Frame => ({
@@ -440,7 +492,7 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
         setFrame(isFull() ? fullFrame(cw, ch) : inlineFrame());
         topPose = { radius: topRadius(ch, frame), polar: 0.0005, azimuth: 0 };
         finalPose = {
-          radius: isFull() ? fitRadius(cw, ch, frame, FULL_MARGIN) : fitRadius(cw, ch, frame, 1, hiddenTop()),
+          radius: isFull() ? fitRadius(cw, ch, frame, FULL_MARGIN) : fitRadius(cw, ch, frame, 1, hiddenTop(), linkBand()),
           polar: FINAL_POLAR,
           azimuth: FINAL_AZIMUTH,
         };
@@ -550,7 +602,7 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
         closing = (async () => {
           // Куда вернуться: карточка на странице и её расстояние в масштабе полноэкранного холста
           const inlineH = Math.max(1, root.clientHeight);
-          const rInline = fitRadius(Math.max(1, root.clientWidth), inlineH, inlineFrame(), 1, hiddenTop());
+          const rInline = fitRadius(Math.max(1, root.clientWidth), inlineH, inlineFrame(), 1, hiddenTop(), linkBand());
           morph = null;
           await startMorph(stageRect(), (rInline * ch) / inlineH, true);
           // Буфер холста остаётся полноэкранным ещё LAND_HOLD (холст растянут по месту,
