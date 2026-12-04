@@ -83,8 +83,9 @@ export default function ProjectCards({ projects, heading, lead, warm = false }: 
           <p className="lead">{lead}</p>
         </div>
 
-        {/* Карточки выходят по центру ряда и разъезжаются по местам: сначала крайние,
-            затем соседние с центром, центральная остаётся (см. ProjectCards.module.css). */}
+        {/* «Олимпийские кольца»: три сверху, две снизу в промежутках. Карточки выходят в центре
+            раскладки и разъезжаются по местам: верхние крайние, нижние, верхняя средняя последней
+            (см. ProjectCards.module.css). */}
         <div className={styles.grid}>
           {projects.map((p) => (
             <Link

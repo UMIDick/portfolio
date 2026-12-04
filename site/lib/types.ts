@@ -56,7 +56,13 @@ export interface Site {
   resume: Resume;
   contacts: Contacts;
   /** Тексты блока «Проекты» на главной. */
-  projectsIntro: { heading: string; lead: string };
+  projectsIntro: {
+    heading: string;
+    lead: string;
+    /** Порядок карточек на главной (слаги): первые три — верхний ряд «олимпийской» раскладки,
+        остальные — нижний, в промежутках. Без поля — порядок projects.json (он же — соседи по кругу). */
+    order?: string[];
+  };
 }
 
 export interface Sheet {

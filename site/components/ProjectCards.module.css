@@ -69,63 +69,105 @@
   animation: pop-in 0.8s var(--ease-out) backwards;
 }
 
-/* Пять карточек в один ряд. Ряд шире колонки текста (1160 px): в ней карточки вышли бы
-   мельче 200 px и название на иконке не читалось бы. Неполный ряд (планшет) — по центру. */
+/* Пять карточек «как олимпийские кольца» (просьба владельца, 04.12): три в верхнем ряду,
+   две в нижнем — в промежутках между верхними (сдвиг на половину карточки), ряды ближе,
+   чем карточки в ряду. Сдвиг даёт сама раскладка: ширина ряда — ровно три карточки,
+   неполный нижний ряд встаёт по центру. Порядок карточек — projectsIntro.order в site.json.
+   Размер карточки: не больше 300 px; три в ряд по ширине окна; по высоте — шапка раздела и
+   два ряда влезают в экран (ScreenPager листает экранами; --chrome — всё, кроме карточек:
+   отступы раздела, шапка, зазор под ней и запас). */
 .grid {
-  --cols: 5;
   --gap: 28px;
+  --row-gap: 16px;
+  --chrome: 210px;
+  --card: min(300px, (100vw - 64px - 2 * var(--gap)) / 3, (100svh - var(--chrome) - var(--row-gap)) / 2);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--gap);
+  gap: var(--row-gap) var(--gap);
   align-self: center;
-  width: min(1400px, calc(100vw - 64px));
+  /* +1px: три карточки встают в ряд и при дробных размерах */
+  width: calc(3 * var(--card) + 2 * var(--gap) + 1px);
 }
 
-@media (max-width: 1000px) {
+/* Низкие окна (постраничной прокрутки нет) — размер только по ширине. */
+@media (max-height: 559px) {
   .grid {
-    --cols: 3;
-    width: 100%;
+    --card: min(300px, (100vw - 64px - 2 * var(--gap)) / 3);
   }
 }
 
-@media (max-width: 640px) {
+/* Узкие окна: 2 + 2 + 1 (последняя по центру), на телефоне — одна колонка. */
+@media (max-width: 760px) {
   .grid {
-    --cols: 1;
+    --gap: 20px;
+    --row-gap: 20px;
+    --card: min(300px, (100vw - 64px - var(--gap)) / 2);
+    width: calc(2 * var(--card) + var(--gap) + 1px);
+  }
+}
+
+@media (max-width: 600px) {
+  .grid {
+    --card: min(300px, (100vw - 40px - var(--gap)) / 2);
+  }
+}
+
+@media (max-width: 480px) {
+  .grid {
+    --card: min(360px, 100vw - 40px);
+    width: calc(var(--card) + 1px);
   }
 }
 
 .card {
-  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
-  max-width: 420px;
+  flex: 0 0 var(--card);
   display: block;
   text-decoration: none;
   color: var(--color-text);
   border-radius: 14px;
-  outline-offset: 6px;
+  /* Рамка фокуса — снаружи карточки, увеличенной под фокусом (scale 1.06 ≈ +9 px с каждой стороны):
+     при 6 px её закрывала сама карточка, видны были только углы. */
+  outline-offset: 12px;
+  /* Карточка под курсором — поверх соседей (её тень ложится на нижний ряд); на место уходит,
+     когда доиграло уменьшение (0,5 с, как у .icon). */
+  z-index: 0;
+  transition: z-index 0s 0.5s;
+  --dx: 0px;
+  --dy: 0px;
 }
 
-/* Появление: каждая карточка «выскакивает» по центру ряда, чуть держится
-   и уезжает на своё место. --from — сдвиг от своего места до центра
-   (ширины карточек + зазоры). Порядок: крайние, затем соседние с центром, центральная последней. */
+.card:hover,
+.card:focus-visible {
+  z-index: 1;
+  transition-delay: 0s;
+}
+
+/* Появление: каждая карточка «выскакивает» в центре раскладки (между рядами), чуть держится
+   и уезжает на своё место. --dx/--dy — сдвиг от своего места до центра (в долях своей
+   ширины/высоты + зазоры). Порядок — от краёв к центру: верхние крайние, нижние,
+   верхняя средняя последней. --z: новая карточка выходит поверх той, что ещё стоит в центре
+   (только на время анимации). */
 @keyframes card-arrive {
   0% {
     opacity: 0;
-    transform: translateX(var(--from)) scale(0.84);
+    transform: translate(var(--dx), var(--dy)) scale(0.84);
+    z-index: var(--z);
   }
   35% {
     opacity: 1;
-    transform: translateX(var(--from)) scale(1.03);
+    transform: translate(var(--dx), var(--dy)) scale(1.03);
   }
   45% {
-    transform: translateX(var(--from)) scale(1);
+    transform: translate(var(--dx), var(--dy)) scale(1);
   }
   62% {
-    transform: translateX(var(--from)) scale(1);
+    transform: translate(var(--dx), var(--dy)) scale(1);
   }
   100% {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translate(0, 0) scale(1);
+    z-index: var(--z);
   }
 }
 
@@ -134,38 +176,50 @@
 }
 
 .reveal[data-reveal="in"] .card {
+  --z: 1;
   animation: card-arrive 1.7s var(--ease-out) backwards;
   animation-delay: var(--head-done);
 }
 
+/* Верхний ряд: 1 | 2 | 3; нижний: 4, 5 — по центру под промежутками. */
 .reveal[data-reveal="in"] .card:nth-child(1) {
-  --from: calc(200% + 2 * var(--gap));
-}
-
-.reveal[data-reveal="in"] .card:nth-child(5) {
-  --from: calc(-200% - 2 * var(--gap));
-  animation-delay: calc(var(--head-done) + var(--card-step));
-}
-
-.reveal[data-reveal="in"] .card:nth-child(2) {
-  --from: calc(100% + var(--gap));
-  animation-delay: calc(var(--head-done) + 2 * var(--card-step));
-}
-
-.reveal[data-reveal="in"] .card:nth-child(4) {
-  --from: calc(-100% - var(--gap));
-  animation-delay: calc(var(--head-done) + 3 * var(--card-step));
+  --dx: calc(100% + var(--gap));
+  --dy: calc(50% + var(--row-gap) / 2);
 }
 
 .reveal[data-reveal="in"] .card:nth-child(3) {
-  --from: 0px;
+  --z: 2;
+  --dx: calc(-100% - var(--gap));
+  --dy: calc(50% + var(--row-gap) / 2);
+  animation-delay: calc(var(--head-done) + var(--card-step));
+}
+
+.reveal[data-reveal="in"] .card:nth-child(4) {
+  --z: 3;
+  --dx: calc(50% + var(--gap) / 2);
+  --dy: calc(-50% - var(--row-gap) / 2);
+  animation-delay: calc(var(--head-done) + 2 * var(--card-step));
+}
+
+.reveal[data-reveal="in"] .card:nth-child(5) {
+  --z: 4;
+  --dx: calc(-50% - var(--gap) / 2);
+  --dy: calc(-50% - var(--row-gap) / 2);
+  animation-delay: calc(var(--head-done) + 3 * var(--card-step));
+}
+
+.reveal[data-reveal="in"] .card:nth-child(2) {
+  --z: 5;
+  --dx: 0px;
+  --dy: calc(50% + var(--row-gap) / 2);
   animation-delay: calc(var(--head-done) + 4 * var(--card-step));
 }
 
-/* Не в один ряд — центра ряда нет: карточки просто выскакивают по очереди. */
-@media (max-width: 1000px) {
+/* 2 + 2 + 1 и одна колонка — общего центра нет: карточки просто выскакивают по очереди. */
+@media (max-width: 760px) {
   .reveal[data-reveal="in"] .card {
-    --from: 0px !important;
+    --dx: 0px !important;
+    --dy: 0px !important;
   }
   .reveal[data-reveal="in"] .card:nth-child(2) {
     animation-delay: calc(var(--head-done) + var(--card-step));
