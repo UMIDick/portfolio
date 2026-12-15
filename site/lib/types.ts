@@ -89,6 +89,9 @@ export interface Project {
   palette: { bg: string; ink: string };
   /** Диапазон номеров листов, как в ТЗ заказчика. */
   sheetRange: [number, number];
+  /** Номера листов на значке (внизу иконки, например «26–40») — подпись под 3D-макетом на главной;
+      нет — берётся sheetRange. */
+  cardSheets?: string;
   /** Чертежи ещё не готовы: лента листов размыта и не открывается, поверх — «still under construction». */
   underConstruction?: boolean;
   sheets: Sheet[];

@@ -225,6 +225,12 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
       // в простое сборка чуть дольше, зато под пальцем ничего не замирает
       const model = await mod.prepareModel(src, { urgent: finePointer });
       if (disposed) return;
+      // С главной холст приходит другого размера (3D-макеты карточек, ProjectOrbit): пересоздание
+      // его буфера — пауза до 100 мс; посреди перехода её не делаем — ждём, пока он доиграет
+      if (isRecentArrival("proj-open") && !reduced) {
+        while (isBusy() && !disposed) await new Promise((r) => setTimeout(r, 50));
+        if (disposed) return;
+      }
       // Сборка могла занять время — анимация начинается с начала, а не с середины
       startAt = Math.max(startAt, performance.now() + 30);
 

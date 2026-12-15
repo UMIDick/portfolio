@@ -1,0 +1,26 @@
+{
+  "viewport": "1920×1080@1",
+  "cards": 5,
+  "liveAfterMs": 8847,
+  "loadMs": {
+    "school": 6843,
+    "tower": 82,
+    "flat": 649,
+    "datacentr": 247,
+    "nukus": 286
+  },
+  "fps": {
+    "frames": 1104,
+    "fps": 137.9,
+    "p50": 6.9,
+    "p95": 7.1,
+    "max": 55.5,
+    "over25": 1,
+    "draws": 570,
+    "drawsPerSec": 71.2,
+    "drawMsAvg": 2.16
+  },
+  "dprScale": 1,
+  "stage": "done",
+  "errors": []
+}

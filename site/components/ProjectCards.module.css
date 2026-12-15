@@ -293,3 +293,96 @@
     transition: none;
   }
 }
+
+/* ── 3D-макеты на месте карточек (вариант 2, ProjectOrbit) ──
+   Один холст под карточками (z-index −1 внутри сетки): ссылки, наведение и фокус —
+   у самих карточек, холст клики не ловит. Квадрат отрисовки карточки шире её на поле
+   (тень, подъём под курсором) — холст выходит за сетку на это поле (inset ставит ProjectOrbit). */
+.grid {
+  position: relative;
+  isolation: isolate;
+}
+
+.card {
+  position: relative;
+}
+
+.orbit {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.orbitCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Живой 3D-макет: плоский значок невидим (остаётся в раскладке и для перехода — ProjectIcon),
+   смена «значок ↔ 3D» мгновенная: в этот момент 3D-плита совпадает с картинкой 1:1. */
+.card[data-live] .icon,
+.card[data-fold] .icon {
+  transition: none !important;
+}
+.card[data-live] .icon {
+  opacity: 0 !important;
+}
+/* Под курсором значок не увеличивается и не светлеет: после обратной анимации (data-fold) он
+   должен совпасть с плоской 3D-плитой — тёмный и того же размера, — и таким улетает на страницу проекта. */
+.card[data-live] .icon,
+.card[data-fold] .icon {
+  transform: none !important;
+  box-shadow: none !important;
+}
+.card[data-fold] .light {
+  opacity: 0 !important;
+}
+
+/* Подписи 3D-макета — на тех же местах, что на значке: название в верхней полосе, номера листов
+   внизу. Не на самой плите: на вращающейся плите текст половину оборота стоял бы вверх ногами. */
+.cap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(var(--card) * 0.066) 4% calc(var(--card) * 0.047);
+  font-size: calc(var(--card) * 0.054);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--cap-ink);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    color 0.35s ease;
+}
+
+.card[data-live] .cap {
+  opacity: 1;
+  transition:
+    opacity 0.5s ease 0.55s,
+    color 0.35s ease;
+}
+
+.card[data-fold] .cap {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.card[data-live]:hover .cap,
+.card[data-live]:focus-visible .cap {
+  color: color-mix(in srgb, var(--cap-ink) 55%, #e9e9ed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cap,
+  .card[data-live] .cap {
+    transition: none;
+  }
+}

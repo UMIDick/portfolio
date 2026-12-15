@@ -219,8 +219,9 @@ const urgentPause: Pause = async () => {
   await framePause();
 };
 
-/** Срочность идущих сборок: фоновая сборка ускоряется, когда страница проекта её ждёт. */
-const urgency = new Map<string, { urgent: boolean }>();
+/** Срочность идущих сборок: фоновая сборка ускоряется, когда страница проекта её ждёт.
+    wake — прервать уже начатое ожидание простоя (иначе первый «срочный» шаг ждал бы его до конца). */
+const urgency = new Map<string, { urgent: boolean; wake: (() => void) | null }>();
 
 /**
  * Готовая сцена проекта (из кэша или собранная). urgent — страница проекта ждёт
@@ -231,12 +232,20 @@ export function prepareModel(src: ModelSource, { urgent = false } = {}): Promise
   let p = cache.get(src.slug);
   if (p && urgent) {
     const u = urgency.get(src.slug);
-    if (u) u.urgent = true;
+    if (u) {
+      u.urgent = true;
+      u.wake?.();
+    }
   }
   if (!p) {
-    const u = { urgent };
+    const u: { urgent: boolean; wake: (() => void) | null } = { urgent, wake: null };
     urgency.set(src.slug, u);
-    p = build(src, () => (u.urgent ? urgentPause() : idlePause({ calm: true })), !urgent);
+    const idleStep = () =>
+      new Promise<void>((resolve) => {
+        u.wake = resolve;
+        void idlePause({ calm: true }).then(resolve);
+      }).finally(() => (u.wake = null));
+    p = build(src, () => (u.urgent ? urgentPause() : idleStep()), !urgent);
     cache.set(src.slug, p);
     p.finally(() => urgency.delete(src.slug)).catch(() => {});
     p.then(

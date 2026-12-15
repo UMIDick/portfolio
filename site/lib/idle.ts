@@ -66,10 +66,15 @@ export function idlePause({ quiet = false, calm = false } = {}): Promise<void> {
       setTimeout(retry, 50);
       return;
     }
+    // Таймаут считаем от начала ожидания: при непрерывной перерисовке (3D-макеты на главной,
+    // монитор 144 Гц) короткие простои по 4–5 мс будят колбэк каждый кадр, и didTimeout
+    // не наступал никогда — шаг подготовки ждал бесконечно
+    const start = performance.now();
     const wait = () =>
       requestIdleCallback(
         (d) => {
-          if ((d.timeRemaining() >= IDLE_MS && ok()) || (d.didTimeout && isQuiet())) resolve();
+          const late = d.didTimeout || performance.now() - start >= TIMEOUT_MS;
+          if ((d.timeRemaining() >= IDLE_MS && ok()) || (late && isQuiet())) resolve();
           else wait();
         },
         { timeout: TIMEOUT_MS },

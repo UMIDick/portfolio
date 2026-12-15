@@ -22,6 +22,7 @@
     "perf:resume": "node scripts/perf/resume.mjs && node scripts/perf/report.mjs .perf/first.json",
     "perf:cards": "node scripts/perf/cards.mjs && node scripts/perf/report.mjs .perf/first.json",
     "perf:full": "node scripts/perf/full.mjs",
+    "perf:orbit": "node scripts/perf/orbit.mjs",
     "check:nav": "node scripts/perf/nav.mjs",
     "perf:reload": "node scripts/perf/reload.mjs && node scripts/perf/report.mjs .perf/first.json"
   },

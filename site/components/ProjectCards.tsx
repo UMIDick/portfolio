@@ -1,9 +1,11 @@
+import type { CSSProperties } from "react";
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import type { Project } from "@/lib/types";
 import { CAROUSEL_SIZES, EAGER_SLIDES, isUnoptimized } from "@/lib/sheet-image";
 import Stagger from "./Stagger";
 import ModelPreload from "./ModelPreload";
+import ProjectOrbit from "./ProjectOrbit";
 import { NAV, ProjectIcon } from "./SheetTransition";
 import styles from "./ProjectCards.module.css";
 
@@ -95,10 +97,18 @@ export default function ProjectCards({ projects, heading, lead, warm = false }: 
               data-nav="proj-open"
               className={styles.card}
               aria-label={p.title}
+              style={{ "--cap-ink": p.palette.ink } as CSSProperties}
             >
               <ProjectIcon slug={p.slug}>{icons(p)}</ProjectIcon>
+              {/* Подписи 3D-макета (ProjectOrbit): название и номера листов — там же, где на значке */}
+              <span className={styles.cap} aria-hidden="true">
+                <span>{p.title}</span>
+                <span>{p.cardSheets ?? p.sheetRange.join("–")}</span>
+              </span>
             </Link>
           ))}
+          {/* Один WebGL-холст на все карточки: 3D-макеты вместо плоских значков (≤760 px — значки) */}
+          <ProjectOrbit models={projects.map(({ slug, icon, palette }) => ({ slug, icon: icon.dark, ink: palette.ink, bg: palette.bg }))} />
         </div>
 
         {/* 3D-макеты и первые листы проектов готовятся заранее — переход к проекту без задержек */}
