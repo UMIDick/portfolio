@@ -39,14 +39,12 @@ const NEAR = 0.05;
 const FAR = 20;
 /** Наклон камеры (от вертикали) — как у готового макета на странице проекта (FINAL_POLAR). */
 const POLAR = 0.95;
+/** Угол, с которого начинается вращение (у первой ожившей карточки). */
 const AZIMUTH = -0.62;
-/** Сдвиг фазы и скорости вращения по порядку карточек: не синхронно. */
-const PHASES = [0, 1.05, -1.1, 0.5, -0.45, 0.85];
-const SPEEDS = [1, 0.93, 1.07, 0.96, 1.04, 0.98];
-/** Оборот, мс (★ 52 с: на странице проекта автоповорот — 52–67 с). */
+/** Оборот, мс (★ 52 с: на странице проекта автоповорот — 52–67 с). Все карточки вращаются
+ *  синхронно (правка владельца 16.12): один общий угол spin, одна скорость, без сдвига фазы. */
 const TURN_MS = 52000;
-/** Вращение после «укладки» набирает скорость плавно, мс. */
-const SPIN_RAMP = 1600;
+const SPIN_SPEED = (2 * Math.PI) / TURN_MS;
 
 /** Поле вокруг квадрата карточки, в котором ещё можно рисовать (тень, подъём), — доля карточки. */
 const PAD = 0.12;
@@ -126,9 +124,10 @@ interface Card {
   contact: T.Mesh | null;
   mode: Mode;
   t0: number;
-  /** Текущий угол поворота (накапливается). */
+  /** Текущий угол поворота (у живой — общий spin). */
   az: number;
-  spinFrom: number;
+  /** Угол плоского значка (кратный обороту), с которого карточка ложится к общему углу. */
+  topAz: number;
   hover: number;
   hoverTarget: boolean;
   dim: number;
@@ -165,6 +164,8 @@ declare global {
       load: Record<string, number>;
       /** Масштаб здания на общей плите, по слагу. */
       scale?: Record<string, number>;
+      /** Углы поворота карточек (у живых — число, иначе режим). */
+      angles?: () => (number | string)[];
       unfold: Record<string, number>;
       dpr: number;
       /** Где сейчас загрузка (для отладки замеров). */
@@ -201,6 +202,8 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
     let leaving = false;
     let raf = 0;
     let lastNow = 0;
+    /** Общий угол вращения всех карточек: идёт, пока на экране есть живые макеты. */
+    let spin = AZIMUTH;
     let drawnFrame = -1;
     let shadowTurn = 0;
     let dirty = true;
@@ -233,8 +236,8 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
           contact: null,
           mode: "flat" as Mode,
           t0: 0,
-          az: AZIMUTH + PHASES[index % PHASES.length],
-          spinFrom: 0,
+          az: AZIMUTH,
+          topAz: 0,
           hover: 0,
           hoverTarget: false,
           dim: 0,
@@ -253,6 +256,8 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
         },
       ];
     });
+    // Для замеров (scripts/perf): углы карточек сейчас — у живых должны совпадать
+    stats.angles = () => cards.map((c) => (c.mode === "live" ? +c.az.toFixed(5) : c.mode));
 
     // ── Раскладка: холст покрывает сетку с полем PAD вокруг каждой карточки ──
     const layout = () => {
@@ -574,11 +579,15 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       m.setCutaway(false);
       setCenter(c, 1);
       setContact(c, 1);
-      c.spinFrom = reduced ? 0 : now;
     };
 
     const startUnfold = (c: Card, now: number) => {
       const m = c.model!;
+      // Первая оживающая карточка (никто не крутится — первый вход или возврат со страницы проекта)
+      // задаёт общий угол заново: все ложатся к нему с небольшим поворотом, как раньше
+      if (!cards.some((o) => o !== c && (o.mode === "live" || o.mode === "unfold"))) spin = AZIMUTH;
+      // Плоский значок — с надписями прямо: ближайший целый оборот к углу, где плита ляжет
+      c.topAz = Math.round((spin + (reduced ? 0 : SPIN_SPEED * LIE_TIME)) / (2 * Math.PI)) * 2 * Math.PI;
       m.reset();
       c.centerK = 0;
       c.hModel = 0;
@@ -598,10 +607,10 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       const m = c.model!;
       const t = now - c.t0;
       const lie = easeInOut(clamp01(t / LIE_TIME));
-      const top = { ...topPose(c), az: 0 };
-      const end = AZIMUTH + PHASES[c.index % PHASES.length];
-      applyPose(c, mix(top, { ...livePose(c), az: end }, lie));
-      c.az = end;
+      // Ложится прямо к общему углу (он идёт и во время укладки): к концу укладки скорость поворота
+      // та же, что у остальных, — без разгона и без догоняния
+      c.az = spin;
+      applyPose(c, mix({ ...topPose(c), az: c.topAz }, livePose(c), lie));
       // Надписи значка гаснут в первой половине укладки (их место занимают HTML-подписи)
       m.setLabels(1 - easeInOut(clamp01(t / (LIE_TIME * 0.45))));
       const b = clamp01((t - PRINT_START) / PRINT_TIME);
@@ -636,7 +645,7 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
     const currentPose = (c: Card): Pose => {
       const t = performance.now() - c.t0;
       const lie = easeInOut(clamp01(t / LIE_TIME));
-      return mix({ ...topPose(c), az: 0 }, { ...livePose(c), az: AZIMUTH + PHASES[c.index % PHASES.length] }, lie);
+      return mix({ ...topPose(c), az: c.topAz }, { ...livePose(c), az: spin }, lie);
     };
 
     const stepFold = (c: Card, now: number) => {
@@ -743,6 +752,8 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       const dt = Math.min(rawDt, 64);
       lastNow = now;
       let moving = false;
+      // Общий угол — один раз за кадр для всех карточек
+      if (!reduced && cards.some((c) => c.mode === "live" || c.mode === "unfold")) spin += dt * SPIN_SPEED;
       const anyHover = cards.some((c) => c.hoverTarget && (c.mode === "live" || c.mode === "unfold"));
       for (const c of cards) {
         if (c.mode === "flat") {
@@ -771,12 +782,8 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
           stepUnfold(c, now);
           moving = true;
         } else if (c.mode === "live") {
-          if (!reduced) {
-            const ramp = c.spinFrom ? easeInOut(clamp01((now - c.spinFrom) / SPIN_RAMP)) : 1;
-            if (ramp >= 1) c.spinFrom = 0;
-            c.az += ((dt * 2 * Math.PI) / TURN_MS) * SPEEDS[c.index % SPEEDS.length] * ramp;
-            moving = true;
-          }
+          c.az = spin;
+          if (!reduced) moving = true;
           applyPose(c, livePose(c));
           setContact(c, 1);
         } else if (c.mode === "fold") {
