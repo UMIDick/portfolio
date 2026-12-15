@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { idlePause } from "@/lib/idle";
 
 /** Совпадает с медиазапросом content-visibility для экранов в globals.css. */
-const MOBILE = "(max-width: 760px), (max-height: 559px)";
+const MOBILE = "(max-width: 760px), (max-height: 499px)";
 
 /**
  * На телефоне экраны за пределами окна скрыты content-visibility (globals.css):

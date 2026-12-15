@@ -109,7 +109,7 @@ html {
    на каждом кадре. Заглушка размера — экран; показанной секции браузер
    запоминает настоящую высоту (auto). Каскады Stagger не страдают: браузер
    разворачивает содержимое раньше, чем секция пересечёт порог появления. */
-@media (max-width: 760px), (max-height: 559px) {
+@media (max-width: 760px), (max-height: 499px) {
   [data-screen] {
     content-visibility: auto;
     contain-intrinsic-size: auto 100svh;

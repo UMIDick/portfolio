@@ -91,7 +91,7 @@
 }
 
 /* Низкие окна (постраничной прокрутки нет) — размер только по ширине. */
-@media (max-height: 559px) {
+@media (max-height: 499px) {
   .grid {
     --card: min(300px, (100vw - 64px - 2 * var(--gap)) / 3);
   }

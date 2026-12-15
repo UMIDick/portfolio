@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import ScreenPager from "@/components/ScreenPager";
+import FitScreens from "@/components/FitScreens";
 import ViewTransitionScroll from "@/components/ViewTransitionScroll";
 import { getSite } from "@/lib/content";
 import "./globals.css";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {children}
         <ScreenPager />
+        <FitScreens />
         <ViewTransitionScroll />
         {/* Перехват кнопки «Назад» раньше роутера Next: слушатель должен быть
             зарегистрирован первым (см. ProjectModel — обратная анимация макета) */}

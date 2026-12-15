@@ -12,6 +12,7 @@ export default function Resume({ resume, warm = false }: { resume: ResumeData; w
       className={`${styles.section} page`}
       aria-labelledby={warm ? undefined : "resume-title"}
       data-screen={warm ? undefined : ""}
+      data-fit={warm ? undefined : ""}
     >
       <Stagger className={styles.reveal} once={warm ? undefined : "resume"}>
         {/* Шапка: имя | Резюме — по центру, «выскакивает» первой. */}

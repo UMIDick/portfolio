@@ -56,7 +56,7 @@
   width: 100%;
 }
 
-@media (min-width: 761px) and (min-height: 560px) {
+@media (min-width: 761px) and (min-height: 500px) {
   .screen {
     box-sizing: border-box;
     height: 100svh;
@@ -246,10 +246,57 @@
   flex-direction: column;
   gap: var(--g);
 }
-@media (min-width: 761px) and (min-height: 560px) {
+@media (min-width: 761px) and (min-height: 500px) {
   .board {
-    /* + 64px — боковые поля .container */
-    width: min(100%, calc((100svh - 3 * var(--g) - var(--nav-h)) * var(--cover-ratio, 1.414) + 64px));
+    /* + 64px — боковые поля .container. Не уже 760 px: иначе на низких окнах
+       карточки соседей становились узкими, названия переносились в 3–4 строки,
+       блок вырастал выше --nav-h, и планшет уезжал вверх за экран. */
+    width: max(min(100%, 760px), min(100%, calc((100svh - 3 * var(--g) - var(--nav-h)) * var(--cover-ratio, 1.414) + 64px)));
+    height: calc(100svh - 2 * var(--g));
+  }
+  /* Планшет занимает всё, что осталось над соседями, и вписывается в это место
+     по высоте (контейнерный запрос), — целиком на экране при любой высоте блока соседей. */
+  .posterWrap {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .posterWrap > .poster {
+    width: min(100%, 100cqh * var(--cover-ratio, 1.414));
+  }
+  .neighbours {
+    flex: none;
+  }
+}
+
+/* Невысокие окна (ноутбуки с масштабом 125–150 %): блок соседей компактнее. */
+@media (min-width: 761px) and (max-height: 760px) {
+  .screen2 {
+    --nav-h: 92px;
+  }
+  .neighbour {
+    padding: 12px 20px;
+    row-gap: 4px;
+  }
+  .neighbourKicker {
+    font-size: 12px;
+  }
+  .neighbourTitle {
+    font-size: 19px;
+  }
+  .neighbourKind {
+    font-size: 14px;
+  }
+}
+
+/* Окна уже ~1244 px: плавающая кнопка (Cta) не помещается справа от содержимого —
+   под ней оставляем место внизу первого экрана, чтобы она не закрывала ленту листов. */
+@media (min-width: 761px) and (max-width: 1243px) and (min-height: 500px) {
+  .screen1 {
+    padding-bottom: 74px;
   }
 }
 

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { markBusy } from "@/lib/idle";
 
 /** Совпадает с медиазапросом полноэкранной раскладки в globals.css. */
-const DESKTOP = "(min-width: 761px) and (min-height: 560px)";
+const DESKTOP = "(min-width: 761px) and (min-height: 500px)";
 const DURATION = 1000;
 /** Пауза в прокрутке колесом, после которой можно листать дальше. */
 const QUIET = 180;
