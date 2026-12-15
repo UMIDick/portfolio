@@ -135,6 +135,9 @@ interface Card {
 
 /** Модуль сцены (three.js) — общий для всех монтирований главной: при возврате не ждём простоя. */
 let sceneModule: typeof import("./modelScene") | null = null;
+/** Вписывание и сдвиг к центру плиты — по слагу: от размера карточки не зависят, при возврате
+ *  на главную их не пересчитываем (пять вписываний — десятки миллисекунд). */
+const fitCache = new Map<string, { fit: Fit; shift: [number, number, number] }>();
 
 declare global {
   interface Window {
@@ -364,14 +367,21 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       if (!mod || c.model) return;
       const THREE = mod.THREE;
       c.model = model;
-      // Сдвиг, ставящий здание центром в центр плиты (как setCenter на странице проекта)
       model.building.position.set(0, 0, 0);
-      model.building.updateMatrixWorld(true);
-      const bbox = new THREE.Box3().setFromObject(model.building);
-      c.centerShift = bbox.isEmpty()
-        ? new THREE.Vector3()
-        : new THREE.Vector3(-(bbox.min.x + bbox.max.x) / 2, 0, -(bbox.min.z + bbox.max.z) / 2);
-      c.fit = computeFit(THREE, model, c.centerShift);
+      const known = fitCache.get(c.src.slug);
+      if (known) {
+        c.centerShift = new THREE.Vector3(...known.shift);
+        c.fit = known.fit;
+      } else {
+        // Сдвиг, ставящий здание центром в центр плиты (как setCenter на странице проекта)
+        model.building.updateMatrixWorld(true);
+        const bbox = new THREE.Box3().setFromObject(model.building);
+        c.centerShift = bbox.isEmpty()
+          ? new THREE.Vector3()
+          : new THREE.Vector3(-(bbox.min.x + bbox.max.x) / 2, 0, -(bbox.min.z + bbox.max.z) / 2);
+        c.fit = computeFit(THREE, model, c.centerShift);
+        fitCache.set(c.src.slug, { fit: c.fit, shift: [c.centerShift.x, c.centerShift.y, c.centerShift.z] });
+      }
       c.cam = new THREE.PerspectiveCamera(FOV, 1, NEAR, FAR);
       c.lights = [];
       model.scene.traverse((o) => {
@@ -737,8 +747,18 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
         if (!visible && !sceneModule) await Promise.race([idlePause({ quiet: true, calm: true }), shown]);
         if (disposed) return;
         stats.stage = "import";
-        mod ??= sceneModule ??= await import("./modelScene");
+        const loaded = (sceneModule ??= await import("./modelScene"));
         if (disposed || !wide.matches) return;
+        // Возврат со страницы проекта: холст и макеты ставим, когда доиграл перелёт иконки
+        // (ViewTransitionScroll держит markBusy) — смена буфера холста и подготовка пяти карточек
+        // давали задачу ~150 мс посреди перехода. Карточки и так оживают только через RETURN_HOLD.
+        // mod — только после ожидания: по нему и layout() (ResizeObserver) меняет буфер холста
+        if (holdUntil && !mod) {
+          stats.stage = "return";
+          await idlePause({ calm: true });
+          if (disposed || !wide.matches) return;
+        }
+        mod ??= loaded;
         const { canvas } = mod.getRenderer();
         canvas.className = styles.orbitCanvas;
         host.appendChild(canvas);

@@ -5,6 +5,7 @@
  *   SECS — сколько мерить кадры, с (8); HOVER=1 — во время замера навести на карточку;
  *   VIDEO=<папка> — кадры видео (jpeg + frames.json), FFMPEG=<exe> — сразу собрать <папка>.mp4;
  *   NAV=1 — нажать на карточку, дождаться страницы проекта, вернуться «← Портфолио» (кадры перехода);
+ *   CARD — номер карточки для NAV (0 — первая; порядок — site.json → projectsIntro.order);
  *   FLAT=1 — без 3D (плоские карточки варианта 1, для сравнения); STAY — сколько пробыть на резюме, мс (1600);
  *   REDUCED=1 — prefers-reduced-motion; COLD=1 — чистый профиль; BASE — адрес (http://localhost:3001).
  * Окно — обычный Chrome (не headless): WebGL на видеокарте. Итог — в консоль и .perf/orbit.json.
@@ -131,7 +132,7 @@ const result = {
 
 // ── Переход: карточка → проект → «← Портфолио» ──
 if (process.env.NAV) {
-  const c = await center(0);
+  const c = await center(Number(process.env.CARD ?? 0));
   await d.move(c.x, c.y);
   await sleep(400);
   await d.evaluate(`(() => { window.__nav = []; let last = performance.now();

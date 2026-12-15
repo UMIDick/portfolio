@@ -109,11 +109,21 @@ interface Shared {
   redraw: (() => void) | null;
 }
 let shared: Shared | null = null;
+/** Контекст WebGL не создался (нет WebGL, отключён в браузере) — больше не пробуем: каждая попытка —
+ *  синхронный запрос к процессу GPU, а звали бы на каждый макет главной и каждое наведение. */
+let unavailable: unknown = null;
 
 export function getRenderer(): Shared {
   if (shared) return shared;
+  if (unavailable) throw unavailable;
   const canvas = document.createElement("canvas");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  let renderer: T.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  } catch (err) {
+    unavailable = err;
+    throw err;
+  }
   // Проверка ошибок шейдеров ждёт окончания компиляции синхронно — в продакшене не нужна
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.setClearColor(0x000000, 0);
