@@ -80,6 +80,8 @@ export interface ModelSource {
 
 /** Скругление углов карточки — как в PNG иконки (дуга радиусом 199/1189). */
 export const CARD_RADIUS = 0.1674;
+/** Рамка значка на plate.png — у края, в пределах 1 % размера; маска рисунка (uPlateCut) отступает от края на столько. */
+const PLATE_RIM_INSET = 0.014;
 export const CARD_DEPTH = 0.028;
 /** Белый обложки (#e9e9ed): обводка границы земли и торец плиты карточки. */
 const CARD_RIM = 0xe9e9ed;
@@ -195,6 +197,8 @@ export interface ModelScene {
   roofRing: [number, number][];
   setLabels: (opacity: number) => void;
   setPlate: (opacity: number) => void;
+  /** Масштаб и сдвиг рисунка плана (главная: здание уменьшено под общую плиту). */
+  setPlateTransform: (sc: number, dx: number, dz: number) => void;
   /** Тонкие линии детального макета: на маленькой карточке тише. */
   setLineDetail: (cardPx: number) => void;
   /** Проявление всех линий (рёбра, переплёты, край карточки), 0…1. */
@@ -442,13 +446,47 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
   scene.add(ground);
 
   const plateMat = track(new THREE.MeshBasicMaterial({ map: plateTexture, transparent: true, depthWrite: false }));
-  const plate = new Mesh(cardTopGeo, plateMat);
+  // Рисунок — на скруглённой плите (UV 0…1, как у квадрата): главная масштабирует рисунок вместе
+  // со зданием (setPlateTransform), и при увеличении его углы не выходят за скругление карточки
+  const plateGeo = track(new THREE.ShapeGeometry(roundedRect(), 48));
+  const plateUv = plateGeo.getAttribute("uv");
+  for (let i = 0; i < plateUv.count; i++) plateUv.setXY(i, plateUv.getX(i) + 0.5, plateUv.getY(i) + 0.5);
+  plateGeo.rotateX(-Math.PI / 2);
+  // Пока рисунок уменьшен/сдвинут вместе со зданием (главная), его рамка значка и всё за краем картинки
+  // (при ClampToEdge там тянулись крайние пиксели рамки — «крест» по плите) скрыты маской скруглённого
+  // квадрата внутри рамки; uPlateCut = 0 — рисунок ровно как значок (страница проекта, начало укладки)
+  const plateCut = { value: 0 };
+  plateMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uPlateCut = plateCut;
+    sh.fragmentShader = sh.fragmentShader
+      .replace("void main() {", "uniform float uPlateCut;\nvoid main() {")
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        {
+          vec2 q = abs(vMapUv - 0.5) - vec2(${(0.5 - CARD_RADIUS).toFixed(4)});
+          float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - ${(CARD_RADIUS - PLATE_RIM_INSET).toFixed(4)};
+          diffuseColor.a *= 1.0 - uPlateCut * smoothstep(-0.004, 0.0, d);
+        }`,
+      );
+  };
+  plateMat.customProgramCacheKey = () => "plate-cut";
+  const plate = new Mesh(plateGeo, plateMat);
   plate.renderOrder = 1;
   scene.add(plate);
   /** Рисунок плана на карточке: гаснет, когда начинается «печать» (земля остаётся). */
   const setPlate = (opacity: number) => {
     plateMat.opacity = opacity;
     plate.visible = opacity > 0.001;
+  };
+  /** Рисунок плана в том же масштабе и сдвиге, что здание (building.scale, building.position):
+      мир = sc · рисунок + (dx, dz). Рамка значка и всё за краем картинки при этом скрыты (uPlateCut). */
+  const setPlateTransform = (sc: number, dx: number, dz: number) => {
+    // Рамка значка уходит в первые проценты изменения — сам рисунок к этому времени почти не сдвинулся
+    plateCut.value = Math.min(1, Math.max(Math.abs(sc - 1), Math.abs(dx), Math.abs(dz)) * 40);
+    plateTexture.center.set(0, 0);
+    plateTexture.repeat.set(1 / sc, 1 / sc);
+    plateTexture.offset.set(0.5 - (0.5 + dx) / sc, 0.5 - (0.5 - dz) / sc);
   };
   const labelsMat = track(new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }));
   const labels = new Mesh(cardTopGeo, labelsMat);
@@ -988,8 +1026,12 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
   };
   const reset = () => {
     building.position.set(0, 0, 0);
+    // Главная масштабирует здание под общую плиту (ProjectOrbit) — на странице проекта масштаб 1
+    building.scale.setScalar(1);
     clip.constant = -0.001;
-    scan.position.y = 0;
+    scan.position.set(0, 0, 0);
+    scan.scale.setScalar(1);
+    setPlateTransform(1, 0, 0);
     scanMat.opacity = 0;
     setLabels(1);
     setPlate(1);
@@ -1063,6 +1105,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
     roofRing,
     setLabels,
     setPlate,
+    setPlateTransform,
     setLineDetail,
     setLineFade,
     setShadowStrength,

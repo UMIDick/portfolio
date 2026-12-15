@@ -54,6 +54,12 @@ const PAD = 0.12;
 const BAND_TOP = 0.15;
 const BAND_BOTTOM = 0.15;
 const SIDE = 0.03;
+/** Одна плита для всех макетов (просьба владельца 15.12): камера общая — плита стоит в каждой
+ *  карточке одинаково, а здание масштабируется под неё. Общий кадр рассчитан на плиту и
+ *  «условное здание» высотой FRAME_H (в сторонах плиты) с основанием FOOT. */
+const FRAME_H = 0.5;
+/** Наибольший размер плана здания на плите (доля стороны): одинаковое поле по краю. */
+const FOOT = 0.7;
 
 /** Наведение: карточка поднимается на LIFT (в сторонах карточки), чуть приближается и светлеет. */
 const LIFT = 0.07;
@@ -67,13 +73,17 @@ const HOVER_EASE = 140;
 const LIE_TIME = 1100;
 const PRINT_START = 350;
 const PRINT_TIME = 1700;
-/** Здание переезжает в центр плиты, пока печатается (план к этому времени погас). */
-const CENTER_START = PRINT_START + PRINT_TIME * 0.25;
-const CENTER_TIME = PRINT_TIME * 0.9;
+/** Пока плита ложится, рисунок плана вместе со зданием уменьшается под общую плиту и переезжает
+ *  в её центр; «печать» идёт уже из уменьшенного плана. */
+const CENTER_START = 0;
+const CENTER_TIME = LIE_TIME * 0.6;
 /** Обратная анимация перед переходом на страницу проекта. */
 const FOLD_UNBUILD = 450;
 const FOLD_CAMERA = 600;
 const FOLD_TOTAL = 750;
+/** …рисунок плана возвращается к масштабу значка (1:1), пока камера уходит наверх. */
+const FOLD_RESCALE_START = 200;
+const FOLD_RESCALE = 500;
 
 /** Плотность контактной тени под плитой. */
 const CONTACT_OPACITY = 0.55;
@@ -107,6 +117,10 @@ interface Card {
   cam: T.PerspectiveCamera | null;
   fit: Fit | null;
   centerShift: T.Vector3 | null;
+  /** Масштаб здания на плите (у готового макета): план — до FOOT, высокие — до подписи сверху. */
+  scale: number;
+  /** Высота «печати» в единицах здания (до масштаба). */
+  hModel: number;
   lights: { light: T.Light; base: number }[];
   contact: T.Mesh | null;
   mode: Mode;
@@ -135,9 +149,11 @@ interface Card {
 
 /** Модуль сцены (three.js) — общий для всех монтирований главной: при возврате не ждём простоя. */
 let sceneModule: typeof import("./modelScene") | null = null;
-/** Вписывание и сдвиг к центру плиты — по слагу: от размера карточки не зависят, при возврате
+/** Масштаб здания и сдвиг к центру плиты — по слагу: от размера карточки не зависят, при возврате
  *  на главную их не пересчитываем (пять вписываний — десятки миллисекунд). */
-const fitCache = new Map<string, { fit: Fit; shift: [number, number, number] }>();
+const fitCache = new Map<string, { scale: number; shift: [number, number, number] }>();
+/** Общий кадр (камера) всех карточек: от макетов не зависит. */
+let commonFit: Fit | null = null;
 
 declare global {
   interface Window {
@@ -146,6 +162,8 @@ declare global {
       frames: number;
       drawMs: number;
       load: Record<string, number>;
+      /** Масштаб здания на общей плите, по слагу. */
+      scale?: Record<string, number>;
       unfold: Record<string, number>;
       dpr: number;
       /** Где сейчас загрузка (для отладки замеров). */
@@ -208,6 +226,8 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
           cam: null,
           fit: null,
           centerShift: null,
+          scale: 1,
+          hModel: 0,
           lights: [],
           contact: null,
           mode: "flat" as Mode,
@@ -255,13 +275,14 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       dirty = true;
     };
 
-    // ── Вписывание макета в карточку (в долях стороны карточки, от размера не зависит) ──
-    const computeFit = (THREE: typeof import("three"), model: ModelScene, shift: T.Vector3): Fit => {
-      const W = 1 + 2 * PAD;
-      const tanHalf = Math.tan((FOV * Math.PI) / 360);
-      // Сверху плита (1) занимает ровно карточку (1 из W)
-      const rTop = W / (2 * tanHalf);
-      const V = THREE.Vector3;
+    // ── Вписывание (в долях стороны карточки, от размера не зависит) ──
+    // Кадр общий для всех карточек: плита одна и та же (размер, место, наклон камеры).
+    // Каждое здание масштабируется под эту плиту — buildingScale.
+    const W = 1 + 2 * PAD;
+    const tanHalf = Math.tan((FOV * Math.PI) / 360);
+    const availW = 1 - 2 * SIDE;
+    const availH = 1 - BAND_TOP - BAND_BOTTOM;
+    const platePoints = (THREE: typeof import("three")) => {
       const pts: T.Vector3[] = [];
       const h = 0.5;
       const rr = mod!.CARD_RADIUS;
@@ -275,48 +296,51 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
           const a = (k / 6) * (Math.PI / 2);
           const x = sx * (h - rr + rr * Math.cos(a));
           const z = sz * (h - rr + rr * Math.sin(a));
-          pts.push(new V(x, 0, z), new V(x, -mod!.CARD_DEPTH, z));
+          pts.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, -mod!.CARD_DEPTH, z));
         }
       }
-      const ring = model.roofRing;
-      const step = Math.max(1, Math.ceil(ring.length / 160));
-      for (let i = 0; i < ring.length; i += step) pts.push(new V(ring[i][0] + shift.x, model.totalH, ring[i][1] + shift.z));
+      return pts;
+    };
+    /** Габариты точек на экране при любом повороте (12 углов) и «под курсором», в долях карточки. */
+    const extents = (THREE: typeof import("three"), pts: T.Vector3[], radius: number) => {
       const probe = new THREE.PerspectiveCamera(FOV, 1, NEAR, FAR);
       probe.updateProjectionMatrix();
       const sph = new THREE.Spherical();
-      const v = new V();
-      const extents = (radius: number) => {
-        let x0 = Infinity;
-        let x1 = -Infinity;
-        let y0 = Infinity;
-        let y1 = -Infinity;
-        // Обычное положение и «под курсором» (ближе и выше)
-        for (const [r, py] of [
-          [radius, 0],
-          [radius / (1 + HOVER_ZOOM), -LIFT],
-        ]) {
-          for (let k = 0; k < 12; k++) {
-            sph.set(r, POLAR, (k * Math.PI) / 6);
-            probe.position.setFromSpherical(sph);
-            probe.position.y += py;
-            probe.lookAt(0, py, 0);
-            probe.updateMatrixWorld();
-            for (const p of pts) {
-              v.copy(p).project(probe);
-              if (v.x < x0) x0 = v.x;
-              if (v.x > x1) x1 = v.x;
-              if (v.y < y0) y0 = v.y;
-              if (v.y > y1) y1 = v.y;
-            }
+      const v = new THREE.Vector3();
+      let x0 = Infinity;
+      let x1 = -Infinity;
+      let y0 = Infinity;
+      let y1 = -Infinity;
+      for (const [r, py] of [
+        [radius, 0],
+        [radius / (1 + HOVER_ZOOM), -LIFT],
+      ]) {
+        for (let k = 0; k < 12; k++) {
+          sph.set(r, POLAR, (k * Math.PI) / 6);
+          probe.position.setFromSpherical(sph);
+          probe.position.y += py;
+          probe.lookAt(0, py, 0);
+          probe.updateMatrixWorld();
+          for (const p of pts) {
+            v.copy(p).project(probe);
+            if (v.x < x0) x0 = v.x;
+            if (v.x > x1) x1 = v.x;
+            if (v.y < y0) y0 = v.y;
+            if (v.y > y1) y1 = v.y;
           }
         }
-        // В долях карточки, y вниз, от левого верха квадрата отрисовки
-        return { x0: ((x0 + 1) / 2) * W, x1: ((x1 + 1) / 2) * W, y0: ((1 - y1) / 2) * W, y1: ((1 - y0) / 2) * W };
-      };
-      const availW = 1 - 2 * SIDE;
-      const availH = 1 - BAND_TOP - BAND_BOTTOM;
+      }
+      // y вниз, от левого верха квадрата отрисовки
+      return { x0: ((x0 + 1) / 2) * W, x1: ((x1 + 1) / 2) * W, y0: ((1 - y1) / 2) * W, y1: ((1 - y0) / 2) * W };
+    };
+    /** Общий кадр: плита и условное здание FRAME_H × FOOT целиком между подписями. */
+    const frameFit = (THREE: typeof import("three")): Fit => {
+      if (commonFit) return commonFit;
+      const rTop = W / (2 * tanHalf);
+      const pts = platePoints(THREE);
+      for (const x of [-FOOT / 2, FOOT / 2]) for (const z of [-FOOT / 2, FOOT / 2]) pts.push(new THREE.Vector3(x, FRAME_H, z));
       const fits = (r: number) => {
-        const e = extents(r);
+        const e = extents(THREE, pts, r);
         return e.x1 - e.x0 <= availW && e.y1 - e.y0 <= availH;
       };
       let r = rTop;
@@ -331,11 +355,44 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
         }
         r = hi;
       }
-      const e = extents(r);
+      const e = extents(THREE, pts, r);
       // Центр габаритов — в центр свободного места между подписями
       const cx = W / 2 + (W / 2 - (e.x0 + e.x1) / 2);
       const cy = W / 2 + (PAD + BAND_TOP + availH / 2 - (e.y0 + e.y1) / 2);
-      return { r, cx, cy, rTop, W };
+      commonFit = { r, cx, cy, rTop, W };
+      return commonFit;
+    };
+    /** Масштаб здания на общей плите: план — до FOOT (одинаковое поле по краю); если так здание
+     *  не помещается между подписями (высокие башни), — меньше, пока не поместится. */
+    const buildingScale = (THREE: typeof import("three"), model: ModelScene, shift: T.Vector3, bbox: T.Box3, fit: Fit) => {
+      const ext = bbox.isEmpty() ? 1 : Math.max(bbox.max.x - bbox.min.x, bbox.max.z - bbox.min.z, 1e-3);
+      const sFoot = FOOT / ext;
+      const plate = platePoints(THREE);
+      const ring = model.roofRing;
+      const step = Math.max(1, Math.ceil(ring.length / 160));
+      const roof: [number, number][] = [];
+      for (let i = 0; i < ring.length; i += step) roof.push([ring[i][0] + shift.x, ring[i][1] + shift.z]);
+      const dx = fit.cx - W / 2;
+      const dy = fit.cy - W / 2;
+      const fits = (sc: number) => {
+        const pts = plate.concat(roof.map(([x, z]) => new THREE.Vector3(x * sc, model.totalH * sc, z * sc)));
+        const e = extents(THREE, pts, fit.r);
+        return (
+          e.x0 + dx >= PAD + SIDE - 1e-4 &&
+          e.x1 + dx <= PAD + 1 - SIDE + 1e-4 &&
+          e.y0 + dy >= PAD + BAND_TOP - 1e-4 &&
+          e.y1 + dy <= PAD + 1 - BAND_BOTTOM + 1e-4
+        );
+      };
+      if (fits(sFoot)) return sFoot;
+      let lo = 0;
+      let hi = sFoot;
+      for (let i = 0; i < 16; i++) {
+        const mid = (lo + hi) / 2;
+        if (fits(mid)) lo = mid;
+        else hi = mid;
+      }
+      return lo;
     };
 
     /** Мягкая тень под плитой: размытый скруглённый квадрат (видна при наклоне и подъёме). */
@@ -368,10 +425,12 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       const THREE = mod.THREE;
       c.model = model;
       model.building.position.set(0, 0, 0);
+      model.building.scale.setScalar(1);
+      c.fit = frameFit(THREE);
       const known = fitCache.get(c.src.slug);
       if (known) {
         c.centerShift = new THREE.Vector3(...known.shift);
-        c.fit = known.fit;
+        c.scale = known.scale;
       } else {
         // Сдвиг, ставящий здание центром в центр плиты (как setCenter на странице проекта)
         model.building.updateMatrixWorld(true);
@@ -379,9 +438,11 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
         c.centerShift = bbox.isEmpty()
           ? new THREE.Vector3()
           : new THREE.Vector3(-(bbox.min.x + bbox.max.x) / 2, 0, -(bbox.min.z + bbox.max.z) / 2);
-        c.fit = computeFit(THREE, model, c.centerShift);
-        fitCache.set(c.src.slug, { fit: c.fit, shift: [c.centerShift.x, c.centerShift.y, c.centerShift.z] });
+        c.scale = buildingScale(THREE, model, c.centerShift, bbox, c.fit);
+        fitCache.set(c.src.slug, { scale: c.scale, shift: [c.centerShift.x, c.centerShift.y, c.centerShift.z] });
       }
+      stats.scale ??= {};
+      stats.scale[c.src.slug] = +c.scale.toFixed(3);
       c.cam = new THREE.PerspectiveCamera(FOV, 1, NEAR, FAR);
       c.lights = [];
       model.scene.traverse((o) => {
@@ -404,6 +465,9 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
         (c.contact.material as T.Material).dispose();
       }
       m.building.position.set(0, 0, 0);
+      m.building.scale.setScalar(1);
+      m.scan.position.set(0, 0, 0);
+      m.scan.scale.setScalar(1);
       m.reset();
       c.model = null;
       c.contact = null;
@@ -458,16 +522,31 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       if (c.contact) c.contact.position.y = -mod!.CARD_DEPTH - 0.006 + p.py;
     };
 
+    /** Масштаб здания при переезде к центру: 1 у плоской иконки (план 1:1), c.scale у готового. */
+    const scaleAt = (c: Card) => lerp(1, c.scale, c.centerK);
     const setCenter = (c: Card, k: number) => {
       c.centerK = k;
-      c.model!.building.position.copy(c.centerShift!).multiplyScalar(k);
+      const m = c.model!;
+      const sc = scaleAt(c);
+      // Центр плана остаётся в центре плиты и при масштабе
+      m.building.scale.setScalar(sc);
+      m.building.position.copy(c.centerShift!).multiplyScalar(k * sc);
+      // Светящийся контур «печати» — вместе со зданием
+      m.scan.scale.set(sc, 1, sc);
+      m.scan.position.x = m.building.position.x;
+      m.scan.position.z = m.building.position.z;
+      m.setPlateTransform(sc, m.building.position.x, m.building.position.z);
+      setBuild(c, c.hModel, m.scanMat.opacity / GLOW);
     };
+    /** h — высота «печати» в единицах здания; плоскость среза — в мировых (здание масштабировано). */
     const setBuild = (c: Card, h: number, glow: number) => {
       const m = c.model!;
-      m.clip.constant = h <= 0 ? -0.001 : h + 0.0005;
+      c.hModel = h;
+      const hw = h * scaleAt(c);
+      m.clip.constant = h <= 0 ? -0.001 : hw + 0.0005;
       const low = h < m.totalH * SHADOW_RAMP;
       if (h <= 0 || (!low && (++c.shadowTick % 3 === 0 || h >= m.totalH))) c.shadowDirty = true;
-      m.scan.position.y = Math.max(0, Math.min(h, m.totalH));
+      m.scan.position.y = Math.max(0, Math.min(hw, m.totalH * scaleAt(c)));
       m.setShadowStrength(h / (m.totalH * SHADOW_RAMP));
       m.scanMat.opacity = glow * GLOW;
     };
@@ -498,6 +577,10 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       const m = c.model!;
       m.reset();
       c.centerK = 0;
+      c.hModel = 0;
+      m.building.scale.setScalar(1);
+      m.scan.position.set(0, 0, 0);
+      m.scan.scale.setScalar(1);
       c.mode = "unfold";
       c.t0 = now;
       c.el.dataset.live = "";
@@ -535,7 +618,7 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       new Promise<void>((done) => {
         const m = c.model!;
         c.from = c.mode === "live" ? livePose(c) : currentPose(c);
-        c.h0 = c.mode === "unfold" ? Math.max(0, m.clip.constant) : m.totalH;
+        c.h0 = c.mode === "unfold" ? Math.max(0, c.hModel) : m.totalH;
         c.c0 = c.centerK;
         c.mode = "fold";
         c.t0 = now;
@@ -558,7 +641,7 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       const u = clamp01(t / FOLD_UNBUILD);
       const glow = u < 1 ? Math.min(1, u * 6) * (1 - easeOut(Math.max(0, (u - 0.75) / 0.25))) : 0;
       setBuild(c, (1 - easeInOut(u)) * c.h0, glow);
-      if (c.centerK > 0) setCenter(c, c.c0 * (1 - easeInOut(clamp01(t / (FOLD_UNBUILD * 0.8)))));
+      if (c.centerK > 0) setCenter(c, c.c0 * (1 - easeInOut(clamp01((t - FOLD_RESCALE_START) / FOLD_RESCALE))));
       m.setPlate(easeInOut(clamp01((u - 0.5) / 0.4)));
       m.setLineFade(1 - easeInOut(clamp01(t / (FOLD_TOTAL * 0.7))));
       const k = easeInOut(clamp01((t - (FOLD_TOTAL - FOLD_CAMERA)) / FOLD_CAMERA));
