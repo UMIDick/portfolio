@@ -61,9 +61,10 @@ const FRAME_H = 0.5;
 /** Наибольший размер плана здания на плите (доля стороны): одинаковое поле по краю. */
 const FOOT = 0.7;
 
-/** Наведение: карточка поднимается на LIFT (в сторонах карточки), чуть приближается и светлеет. */
-const LIFT = 0.07;
-const HOVER_ZOOM = 0.04;
+/** Наведение (правка владельца 15.12): плита и камера стоят на месте, само здание становится крупнее
+ *  на HOVER_GROW (от основания) и приподнимается над плитой на HOVER_RISE (в сторонах плиты); сцена светлеет. */
+const HOVER_GROW = 0.08;
+const HOVER_RISE = 0.03;
 const HOVER_LIGHT = 0.22;
 /** Соседние макеты при наведении на один — чуть темнее (как прежнее «отступание» карточек). */
 const DIM_LIGHT = 0.16;
@@ -105,7 +106,7 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const clamp01 = (t: number) => Math.min(Math.max(t, 0), 1);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-type Pose = { r: number; polar: number; az: number; cx: number; cy: number; py: number };
+type Pose = { r: number; polar: number; az: number; cx: number; cy: number };
 type Fit = { r: number; cx: number; cy: number; rTop: number; W: number };
 type Mode = "flat" | "unfold" | "live" | "fold";
 
@@ -311,23 +312,18 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       let x1 = -Infinity;
       let y0 = Infinity;
       let y1 = -Infinity;
-      for (const [r, py] of [
-        [radius, 0],
-        [radius / (1 + HOVER_ZOOM), -LIFT],
-      ]) {
-        for (let k = 0; k < 12; k++) {
-          sph.set(r, POLAR, (k * Math.PI) / 6);
-          probe.position.setFromSpherical(sph);
-          probe.position.y += py;
-          probe.lookAt(0, py, 0);
-          probe.updateMatrixWorld();
-          for (const p of pts) {
-            v.copy(p).project(probe);
-            if (v.x < x0) x0 = v.x;
-            if (v.x > x1) x1 = v.x;
-            if (v.y < y0) y0 = v.y;
-            if (v.y > y1) y1 = v.y;
-          }
+      // Камера при наведении не двигается — наведённое здание проверяется своими точками (hoverRoof)
+      for (let k = 0; k < 12; k++) {
+        sph.set(radius, POLAR, (k * Math.PI) / 6);
+        probe.position.setFromSpherical(sph);
+        probe.lookAt(0, 0, 0);
+        probe.updateMatrixWorld();
+        for (const p of pts) {
+          v.copy(p).project(probe);
+          if (v.x < x0) x0 = v.x;
+          if (v.x > x1) x1 = v.x;
+          if (v.y < y0) y0 = v.y;
+          if (v.y > y1) y1 = v.y;
         }
       }
       // y вниз, от левого верха квадрата отрисовки
@@ -338,7 +334,10 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       if (commonFit) return commonFit;
       const rTop = W / (2 * tanHalf);
       const pts = platePoints(THREE);
-      for (const x of [-FOOT / 2, FOOT / 2]) for (const z of [-FOOT / 2, FOOT / 2]) pts.push(new THREE.Vector3(x, FRAME_H, z));
+      // Условное здание — как под курсором (крупнее и приподнято): наведение не заходит на подписи
+      const g = 1 + HOVER_GROW;
+      for (const x of [-FOOT / 2, FOOT / 2])
+        for (const z of [-FOOT / 2, FOOT / 2]) pts.push(new THREE.Vector3(x * g, FRAME_H * g + HOVER_RISE, z * g));
       const fits = (r: number) => {
         const e = extents(THREE, pts, r);
         return e.x1 - e.x0 <= availW && e.y1 - e.y0 <= availH;
@@ -375,7 +374,9 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       const dx = fit.cx - W / 2;
       const dy = fit.cy - W / 2;
       const fits = (sc: number) => {
-        const pts = plate.concat(roof.map(([x, z]) => new THREE.Vector3(x * sc, model.totalH * sc, z * sc)));
+        // Крыша — как под курсором (крупнее на HOVER_GROW и выше на HOVER_RISE): так она выше всего
+        const s = sc * (1 + HOVER_GROW);
+        const pts = plate.concat(roof.map(([x, z]) => new THREE.Vector3(x * s, model.totalH * s + HOVER_RISE, z * s)));
         const e = extents(THREE, pts, fit.r);
         return (
           e.x0 + dx >= PAD + SIDE - 1e-4 &&
@@ -417,6 +418,7 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
         new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, depthWrite: false, opacity: 0 }),
       );
       m.renderOrder = -1;
+      m.position.y = -mod!.CARD_DEPTH - 0.006;
       return m;
     };
 
@@ -487,15 +489,13 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       az: Math.round(az / (2 * Math.PI)) * 2 * Math.PI,
       cx: c.fit!.W / 2,
       cy: c.fit!.W / 2,
-      py: 0,
     });
     const livePose = (c: Card): Pose => ({
-      r: c.fit!.r / (1 + HOVER_ZOOM * c.hover),
+      r: c.fit!.r,
       polar: POLAR,
       az: c.az,
       cx: c.fit!.cx,
       cy: c.fit!.cy,
-      py: -LIFT * c.hover,
     });
     const mix = (a: Pose, b: Pose, t: number): Pose => ({
       // Размер на экране ∝ 1/расстояние — ведём его линейно
@@ -504,7 +504,6 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       az: lerp(a.az, b.az, t),
       cx: lerp(a.cx, b.cx, t),
       cy: lerp(a.cy, b.cy, t),
-      py: lerp(a.py, b.py, t),
     });
     let sph: T.Spherical | null = null;
     const applyPose = (c: Card, p: Pose) => {
@@ -516,46 +515,51 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       sph ??= new mod!.THREE.Spherical();
       sph.set(p.r, p.polar, p.az);
       cam.position.setFromSpherical(sph);
-      cam.position.y += p.py;
-      cam.lookAt(0, p.py, 0);
-      // Тень остаётся на месте, плита поднимается над ней
-      if (c.contact) c.contact.position.y = -mod!.CARD_DEPTH - 0.006 + p.py;
+      cam.lookAt(0, 0, 0);
     };
 
     /** Масштаб здания при переезде к центру: 1 у плоской иконки (план 1:1), c.scale у готового. */
     const scaleAt = (c: Card) => lerp(1, c.scale, c.centerK);
+    /** Масштаб и подъём здания с наведением (плита и рисунок плана на ней не меняются). */
+    const buildScale = (c: Card) => scaleAt(c) * (1 + HOVER_GROW * c.hover);
+    const buildRise = (c: Card) => HOVER_RISE * c.hover;
     const setCenter = (c: Card, k: number) => {
       c.centerK = k;
       const m = c.model!;
       const sc = scaleAt(c);
+      const s = buildScale(c);
       // Центр плана остаётся в центре плиты и при масштабе
-      m.building.scale.setScalar(sc);
-      m.building.position.copy(c.centerShift!).multiplyScalar(k * sc);
+      m.building.scale.setScalar(s);
+      m.building.position.copy(c.centerShift!).multiplyScalar(k * s);
+      m.building.position.y = buildRise(c);
       // Светящийся контур «печати» — вместе со зданием
-      m.scan.scale.set(sc, 1, sc);
+      m.scan.scale.set(s, 1, s);
       m.scan.position.x = m.building.position.x;
       m.scan.position.z = m.building.position.z;
-      m.setPlateTransform(sc, m.building.position.x, m.building.position.z);
+      // Рисунок плана — часть плиты: наведение его не трогает
+      m.setPlateTransform(sc, c.centerShift!.x * k * sc, c.centerShift!.z * k * sc);
       setBuild(c, c.hModel, m.scanMat.opacity / GLOW);
     };
     /** h — высота «печати» в единицах здания; плоскость среза — в мировых (здание масштабировано). */
     const setBuild = (c: Card, h: number, glow: number) => {
       const m = c.model!;
       c.hModel = h;
-      const hw = h * scaleAt(c);
+      const s = buildScale(c);
+      const rise = buildRise(c);
+      const hw = h * s + rise;
       m.clip.constant = h <= 0 ? -0.001 : hw + 0.0005;
       const low = h < m.totalH * SHADOW_RAMP;
       if (h <= 0 || (!low && (++c.shadowTick % 3 === 0 || h >= m.totalH))) c.shadowDirty = true;
-      m.scan.position.y = Math.max(0, Math.min(hw, m.totalH * scaleAt(c)));
+      m.scan.position.y = Math.max(rise, Math.min(hw, m.totalH * s + rise));
       m.setShadowStrength(h / (m.totalH * SHADOW_RAMP));
       m.scanMat.opacity = glow * GLOW;
     };
+    /** Мягкая тень под плитой — плита при наведении не двигается, тень тоже. */
     const setContact = (c: Card, k: number) => {
       if (!c.contact) return;
       const mat = c.contact.material as T.MeshBasicMaterial;
-      mat.opacity = CONTACT_OPACITY * k * (1 - 0.3 * c.hover);
+      mat.opacity = CONTACT_OPACITY * k;
       c.contact.visible = mat.opacity > 0.002;
-      c.contact.scale.setScalar(1 + 0.25 * c.hover);
     };
 
     const goLive = (c: Card, now: number) => {
@@ -751,9 +755,16 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
         const dtg = anyHover && !c.hoverTarget ? 1 : 0;
         const ke = reduced ? 1 : 1 - Math.exp(-dt / HOVER_EASE);
         if (Math.abs(ht - c.hover) > 0.001 || Math.abs(dtg - c.dim) > 0.001) {
+          const was = c.hover;
           c.hover += (ht - c.hover) * ke;
           c.dim += (dtg - c.dim) * ke;
           if (reduced) c.hover = 0; // без подъёма — только свет
+          // Здание растёт/опускается — и его тень на плите вместе с ним (карта теней — раз в 3 кадра
+          // и последний раз, когда наведение доехало: отставание тени на кадр-два не видно)
+          if (c.hover !== was && c.model) {
+            setCenter(c, c.centerK);
+            if (++c.shadowTick % 3 === 0 || Math.abs(ht - c.hover) <= 0.001) c.shadowDirty = true;
+          }
           moving = true;
         }
         if (c.mode === "unfold") {
