@@ -41,7 +41,7 @@ PROJECTS = {
 # canopy — навес-«корона» на кровле: рамка-пергола (высота над кровлей,
 # отступ от края и ширина рамки, px).
 # detailed — у проекта детальный макет (model.json, model.glb и plate.png с планом
-# 1-го этажа пишут scripts/make-school-ifc.py, make-flat-ifc.py и make-tower-ifc.py): здесь только plate.png для ручного
+# 1-го этажа пишут scripts/make-*-ifc.py): здесь только plate.png для ручного
 # макета (make-school-model.mjs) — make-school-ifc.py его перезаписывает.
 # Параметры школы остаются — по ним extract-school.py разбирает иконку.
     # Квартира — макет из IFC (scripts/make-flat-ifc.py), здесь только plate.png
@@ -58,10 +58,9 @@ PROJECTS = {
         # Концертный зал на фасадах глухой, облицован вертикальными панелями
         "blank": [[(225, 640), (560, 640), (560, 990), (225, 990)]],
     },
-    # Квартира Nurafshon (интерьер XONADON) — пока простой макет из значка: стены, остекление в проёмах
-    # наружной стены (подоконник 0.85 м из 2.85), без потолка. Высота 2.95 м = 0.15 стороны карточки (60.5 px/м).
-    # Когда будет IFC из Revit — свой скрипт и "detailed": True, как у квартиры.
-    "nurafshon": {"floors": 1, "floor_h": 0.15, "slab_close": 0, "roof": False, "thin_kernel": 9, "rim": 25, "rail": 0.3},
+    # Квартира Nurafshon (интерьер XONADON) — макет из IFC (scripts/make-nurafshon-ifc.py), здесь только plate.png.
+    # Без IFC (detailed убрать) — простой макет из значка: стены, остекление в проёмах наружной стены, без потолка.
+    "nurafshon": {"detailed": True, "floors": 1, "floor_h": 0.15, "slab_close": 0, "roof": False, "thin_kernel": 9, "rim": 25, "rail": 0.3},
     # Башня — макет из IFC (scripts/make-tower-ifc.py), здесь только plate.png
     "tower": {
         "detailed": True,

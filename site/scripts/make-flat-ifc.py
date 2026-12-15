@@ -452,12 +452,13 @@ def seam_filter(v, t, e, surf, eps=0.008, tol=0.004):
     return e[~seam]
 
 
-def hide_behind_facades(parts, gap=0.04, tol=0.02):
+def hide_behind_facades(parts, gap=0.04, tol=0.02, key="фасады универсальные"):
     """Грани корпусов шкафов, закрытые дверями («Фасады универсальные»): дверь в 1–2 см
-    перед корпусом, при таком масштабе поверхности мерцали полосами — грань убираем."""
+    перед корпусом, при таком масштабе поверхности мерцали полосами — грань убираем.
+    key — часть названия типа дверей (у Nurafshon — «nf фасад», make-nurafshon-ifc.py)."""
     rects = []  # (ось, плоскость спереди, знак нормали наружу, мин, макс)
     for cls, name, mat, v, tri in parts:
-        if "фасады универсальные" not in name.lower():
+        if key not in name.lower():
             continue
         p = v[np.unique(tri)]
         lo, hi = p.min(0), p.max(0)
@@ -467,7 +468,7 @@ def hide_behind_facades(parts, gap=0.04, tol=0.02):
         return parts, 0
     out, removed = [], 0
     for cls, name, mat, v, tri in parts:
-        if cls != "IfcFurnishingElement" or "фасады универсальные" in name.lower() or mat == "screen":
+        if cls != "IfcFurnishingElement" or key in name.lower() or mat == "screen":
             out.append((cls, name, mat, v, tri))
             continue
         t = v[tri]
