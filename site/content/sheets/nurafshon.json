@@ -1,0 +1,268 @@
+[
+  {
+    "number": 1,
+    "title": "0.0 Обложка",
+    "src": "/projects/nurafshon/sheets/01.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 2,
+    "title": "0.1 Ведомость чертежей",
+    "src": "/projects/nurafshon/sheets/02.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 3,
+    "title": "1.2 Обмерный план",
+    "src": "/projects/nurafshon/sheets/03.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 4,
+    "title": "1.4 План монтажа и демонтажа",
+    "src": "/projects/nurafshon/sheets/04.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 5,
+    "title": "2.1 План розеток и электроприборов",
+    "src": "/projects/nurafshon/sheets/05.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 6,
+    "title": "2.3 План потолков и освещения",
+    "src": "/projects/nurafshon/sheets/06.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 7,
+    "title": "3.1 План сантехники и выводов",
+    "src": "/projects/nurafshon/sheets/07.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 8,
+    "title": "5.4 План напольных покрытий",
+    "src": "/projects/nurafshon/sheets/08.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 9,
+    "title": "6.1 План расстановки мебели",
+    "src": "/projects/nurafshon/sheets/09.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 10,
+    "title": "7.0 План видовых точек (карта развёрток)",
+    "src": "/projects/nurafshon/sheets/10.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 11,
+    "title": "7.1 Развёртки. Студия (1)",
+    "src": "/projects/nurafshon/sheets/11.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 12,
+    "title": "7.2 Развёртки. Студия (2)",
+    "src": "/projects/nurafshon/sheets/12.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 13,
+    "title": "7.3 Развёртки. Спальня",
+    "src": "/projects/nurafshon/sheets/13.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 14,
+    "title": "7.4 Развёртки. Детская",
+    "src": "/projects/nurafshon/sheets/14.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 15,
+    "title": "7.5 Развёртки. Санузел",
+    "src": "/projects/nurafshon/sheets/15.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 16,
+    "title": "7.6 Развёртки. Кухня — марки изделий",
+    "src": "/projects/nurafshon/sheets/16.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 17,
+    "title": "7.7 Кухня — план и изделия",
+    "src": "/projects/nurafshon/sheets/17.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 18,
+    "title": "7.8 Развёртки. ТВ-зона, коридор, прихожая — марки изделий",
+    "src": "/projects/nurafshon/sheets/18.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 19,
+    "title": "7.9 ТВ-зона, коридор, прихожая — план и изделия",
+    "src": "/projects/nurafshon/sheets/19.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 20,
+    "title": "7.10 Развёртки. Спальня — марки изделий",
+    "src": "/projects/nurafshon/sheets/20.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 21,
+    "title": "7.11 Спальня — план и изделия",
+    "src": "/projects/nurafshon/sheets/21.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 22,
+    "title": "7.12 Развёртки. Детская — марки изделий",
+    "src": "/projects/nurafshon/sheets/22.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 23,
+    "title": "7.13 Детская — план и изделия",
+    "src": "/projects/nurafshon/sheets/23.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 24,
+    "title": "7.14 Развёртки. Санузел — марки изделий",
+    "src": "/projects/nurafshon/sheets/24.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 25,
+    "title": "7.15 Санузел — план и изделия",
+    "src": "/projects/nurafshon/sheets/25.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 26,
+    "title": "10.1 3D-виды квартиры",
+    "src": "/projects/nurafshon/sheets/26.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 27,
+    "title": "10.2 3D-виды. Студия и спальня",
+    "src": "/projects/nurafshon/sheets/27.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 28,
+    "title": "10.3 3D-виды. Детская и санузел",
+    "src": "/projects/nurafshon/sheets/28.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 29,
+    "title": "11.1 Изделия. Кухня — нижние модули",
+    "src": "/projects/nurafshon/sheets/29.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 30,
+    "title": "11.2 Изделия. Кухня — верхние шкафы",
+    "src": "/projects/nurafshon/sheets/30.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 31,
+    "title": "11.3 Изделия. Кухня — колонны и пенал",
+    "src": "/projects/nurafshon/sheets/31.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 32,
+    "title": "11.4 Изделия. ТВ-зона",
+    "src": "/projects/nurafshon/sheets/32.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 33,
+    "title": "11.5 Изделия. Прихожая и коридор (1)",
+    "src": "/projects/nurafshon/sheets/33.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 34,
+    "title": "11.6 Изделия. Прихожая и коридор (2)",
+    "src": "/projects/nurafshon/sheets/34.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 35,
+    "title": "11.7 Изделия. Спальня",
+    "src": "/projects/nurafshon/sheets/35.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 36,
+    "title": "11.8 Изделия. Детская — кровать, столик",
+    "src": "/projects/nurafshon/sheets/36.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 37,
+    "title": "11.9 Изделия. Детская — шкаф, стол",
+    "src": "/projects/nurafshon/sheets/37.jpg",
+    "width": 3000,
+    "height": 2125
+  },
+  {
+    "number": 38,
+    "title": "11.10 Изделия. Санузел",
+    "src": "/projects/nurafshon/sheets/38.jpg",
+    "width": 3000,
+    "height": 2125
+  }
+]

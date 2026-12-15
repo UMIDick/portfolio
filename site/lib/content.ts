@@ -34,7 +34,7 @@ async function readSheets(slug: string): Promise<Sheet[]> {
 }
 
 export async function getProjects(): Promise<Project[]> {
-  const records = await readJson<ProjectRecord[]>("projects.json");
+  const records = (await readJson<ProjectRecord[]>("projects.json")).filter((p) => !p.hidden);
   return Promise.all(
     records.map(async (p) => ({ ...p, sheets: await readSheets(p.slug) })),
   );

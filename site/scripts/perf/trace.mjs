@@ -31,7 +31,7 @@ if (which.includes("A")) {
 
 if (which.includes("B")) {
   await sleep(1500);
-  const card = await d.rect('a[href="/projects/flat"]');
+  const card = await d.rect('a[href="/projects/nurafshon"]');
   await d.move(card.x, card.y);
   await sleep(1500);
   await d.traceStart();

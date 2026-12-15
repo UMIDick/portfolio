@@ -10,8 +10,10 @@
 центр карточки — (0, 0), z растёт вниз по картинке.
 
 Запуск: python scripts/make-models.py   (нужны numpy и opencv-python-headless)
+Один проект: python scripts/make-models.py nurafshon
 """
 import json
+import sys
 from pathlib import Path
 
 import cv2
@@ -56,6 +58,10 @@ PROJECTS = {
         # Концертный зал на фасадах глухой, облицован вертикальными панелями
         "blank": [[(225, 640), (560, 640), (560, 990), (225, 990)]],
     },
+    # Квартира Nurafshon (интерьер XONADON) — пока простой макет из значка: стены, остекление в проёмах
+    # наружной стены (подоконник 0.85 м из 2.85), без потолка. Высота 2.95 м = 0.15 стороны карточки (60.5 px/м).
+    # Когда будет IFC из Revit — свой скрипт и "detailed": True, как у квартиры.
+    "nurafshon": {"floors": 1, "floor_h": 0.15, "slab_close": 0, "roof": False, "thin_kernel": 9, "rim": 25, "rail": 0.3},
     # Башня — макет из IFC (scripts/make-tower-ifc.py), здесь только plate.png
     "tower": {
         "detailed": True,
@@ -261,7 +267,10 @@ def lifted_legs(region_mask, size):
 def main():
     palette = load_palette()
     ellipse = lambda d: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (d, d))
+    only = sys.argv[1:]
     for slug, cfg in PROJECTS.items():
+        if only and slug not in only:
+            continue
         img = cv2.imread(str(ROOT / f"public/icons/{slug}-dark.png"), cv2.IMREAD_UNCHANGED)
         size = img.shape[1]
         ink = hex_to_bgr(palette[slug]["ink"])

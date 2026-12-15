@@ -128,7 +128,7 @@ const back = await swipeTo('a[data-nav="proj-close"]', 8, -1);
 await step("← Портфолио: разборка + переход", () => tap(back.x, back.y), 3500, 3500);
 console.log("  →", await evaluate("location.pathname"));
 
-const card2 = await swipeTo('a[href="/projects/tower"], a[href="/projects/flat"]');
+const card2 = await swipeTo('a[href="/projects/tower"], a[href="/projects/nurafshon"]');
 await sleep(600);
 await step("открытие ещё одного проекта", () => tap(card2.x, card2.y), 1500);
 await step("его сборка", async () => {}, 4500, 4500);

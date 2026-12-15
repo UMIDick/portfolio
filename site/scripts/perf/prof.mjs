@@ -23,8 +23,8 @@ await wheel(W / 2, H / 2, 120); await sleep(1600); await mark("home: → кон�
 await wheel(W / 2, H / 2, -120); await sleep(1600); await mark("home: ← проекты");
 await sleep(1500);
 
-const card = await rect('a[href="/projects/flat"]');
-await move(card.x, card.y); await sleep(1200); await mark("hover flat");
+const card = await rect('a[href="/projects/nurafshon"]');
+await move(card.x, card.y); await sleep(1200); await mark("hover nurafshon");
 await click(card.x, card.y);
 await sleep(1500); await mark("proj-open: переход (1.5с)");
 await sleep(4500); await mark("proj-open: макет построен");

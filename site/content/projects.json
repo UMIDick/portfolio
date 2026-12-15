@@ -45,6 +45,17 @@
     "underConstruction": true
   },
   {
+    "slug": "nurafshon",
+    "title": "Квартира Nurafshon",
+    "kind": "Интерьер квартиры · XONADON, 2026",
+    "description": "Интерьер квартиры 67 кв. м: студия, спальня, детская, санузел. Рабочие чертежи из модели Revit: обмерный и монтажный планы, электрика, потолки и свет, сантехника, полы, расстановка мебели, развёртки всех комнат, 3D-виды и чертежи изделий мебели.",
+    "icon": { "dark": "/icons/nurafshon-head.png", "light": "/icons/nurafshon-full.png" },
+    "cover": { "src": "/projects/nurafshon/cover.jpg", "width": 2560, "height": 1811 },
+    "palette": { "bg": "#3a2f2c", "ink": "#b39373" },
+    "cardSheets": "1–38",
+    "sheetRange": [1, 38]
+  },
+  {
     "slug": "flat",
     "title": "Двухкомнатная квартира",
     "kind": "Жилой интерьер",
@@ -53,6 +64,7 @@
     "cover": { "src": "/projects/flat/cover.jpg", "width": 2560, "height": 1811 },
     "palette": { "bg": "#3a2f2c", "ink": "#b39373" },
     "cardSheets": "2–25",
-    "sheetRange": [1, 30]
+    "sheetRange": [1, 30],
+    "hidden": true
   }
 ]

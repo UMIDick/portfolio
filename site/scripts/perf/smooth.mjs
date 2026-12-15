@@ -116,7 +116,7 @@ await step("соседний: сборка макета", async () => {}, 4500, 
 console.log("  →", await evaluate("location.pathname"));
 await step("← Портфолио: разборка + переход", () => clickVisible('a[data-nav="proj-close"]'), 3500, 3500);
 
-const card2 = await rect('a[href="/projects/tower"], a[href="/projects/flat"]');
+const card2 = await rect('a[href="/projects/tower"], a[href="/projects/nurafshon"]');
 await move(card2.x, card2.y);
 await sleep(600);
 await step("открытие ещё одного проекта", () => click(card2.x, card2.y), 1500);

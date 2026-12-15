@@ -6,8 +6,15 @@
 в `content/sheets/<slug>.json`.
 
 Запуск: `npm run sheets` (нужен `pymupdf`). PDF — в `assets/working drawings/`.
+Один проект: `python scripts/make-sheets.py nurafshon`.
+
+Nurafshon (XONADON, интерьер) — PDF рабочих чертежей из папки проекта, где его выпускает Revit
+(`NURAFSHON_PDF` или по умолчанию ниже, в git не кладём), названия — его ведомость `sheets.txt`
+рядом с PDF, строки «код название» как есть (код — номер листа XONADON в штампе, например «7.1»).
 """
 import json
+import os
+import sys
 from pathlib import Path
 
 import pymupdf
@@ -17,8 +24,14 @@ SRC = SITE.parent / "assets" / "working drawings"
 WIDTH = 3000  # px по длинной стороне: хватает для полноэкранного просмотра с приближением
 QUALITY = 82
 
+NURAFSHON_PDF = Path(os.environ.get(
+    "NURAFSHON_PDF",
+    r"C:\Claude\work\projects\Интерьер 06.12.2026\Промпты\Итоги\Чертежи\NURAFSHON — рабочие чертежи XONADON.pdf",
+))
+
 # Названия — по ведомости рабочих чертежей в начале каждого альбома.
 PROJECTS = {
+    "nurafshon": {"pdf": NURAFSHON_PDF, "titles_file": NURAFSHON_PDF.with_name("sheets.txt")},
     "flat": {
         "pdf": "Рабочие_чертежи_2х_комнатной_квартиры.pdf",
         "titles": [
@@ -78,9 +91,14 @@ PROJECTS = {
 
 
 def main() -> None:
+    only = sys.argv[1:]
     for slug, cfg in PROJECTS.items():
+        if only and slug not in only:
+            continue
         doc = pymupdf.open(SRC / cfg["pdf"])
-        titles = cfg["titles"]
+        titles = cfg.get("titles") or [
+            line.strip() for line in Path(cfg["titles_file"]).read_text(encoding="utf-8").splitlines() if line.strip()
+        ]
         assert doc.page_count == len(titles), f"{slug}: {doc.page_count} страниц, {len(titles)} названий"
         out = SITE / "public" / "projects" / slug / "sheets"
         out.mkdir(parents=True, exist_ok=True)

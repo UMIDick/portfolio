@@ -94,5 +94,7 @@ export interface Project {
   cardSheets?: string;
   /** Чертежи ещё не готовы: лента листов размыта и не открывается, поверх — «still under construction». */
   underConstruction?: boolean;
+  /** Проект снят с сайта (нет на главной, у соседей и своей страницы), файлы остаются: вернуть — убрать поле. */
+  hidden?: boolean;
   sheets: Sheet[];
 }

@@ -32,7 +32,7 @@ console.log("  экран", await d.evaluate("scrollY / innerHeight"), "кноп
 await d.key("PageUp", "PageUp", 33);
 await sleep(1500);
 console.log("каскады до ухода:", await reveals());
-await d.clickSel('a[href="/projects/flat"]');
+await d.clickSel('a[href="/projects/nurafshon"]');
 await sleep(4000);
 await d.clickSel('a[data-nav="proj-close"]');
 await sleep(4000);
