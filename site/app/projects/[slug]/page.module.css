@@ -57,6 +57,9 @@
 }
 
 @media (min-width: 761px) and (min-height: 500px) {
+  /* Высота ровно в окно (не min-height): ширину листов задаёт контейнерный запрос
+     по высоте ленты (100cqh), а при высоте экрана «по содержимому» лента
+     получала 0 и листы схлопывались в полоски. */
   .screen {
     box-sizing: border-box;
     height: 100svh;
@@ -148,6 +151,22 @@
 .meta dd {
   margin: 0;
   font-size: 21px;
+}
+
+/* Невысокие окна (ноутбук 1280×548 при масштабе 150 %, 1024×640): текст шапки плотнее. Иначе
+   у проекта с длинным описанием (Nurafshon — три-четыре строки) ленте листов оставалось меньше
+   её 150 px, и листы с подписями обрезались по низу панели. */
+@media (min-width: 761px) and (max-height: 680px) {
+  .heroText {
+    gap: 8px;
+  }
+  .heroText :global(.lead) {
+    font-size: 18px;
+    line-height: 1.45;
+  }
+  .meta {
+    margin-top: 6px;
+  }
 }
 
 /* Карусель листов — в скруглённой стеклянной панели, как виджет.
@@ -297,6 +316,16 @@
 @media (min-width: 761px) and (max-width: 1243px) and (min-height: 500px) {
   .screen1 {
     padding-bottom: 74px;
+  }
+}
+/* Узкие и к тому же невысокие окна (900×520): 74 px снизу лента не может отдать — её листы
+   обрезались по низу панели. Панель идёт до низа экрана, а под кнопку место справа (панель уже). */
+@media (min-width: 761px) and (max-width: 1243px) and (min-height: 500px) and (max-height: 620px) {
+  .screen1 {
+    padding-bottom: 0;
+  }
+  .firstScreen .sheetsSection {
+    margin-right: 48px;
   }
 }
 

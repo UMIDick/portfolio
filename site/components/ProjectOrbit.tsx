@@ -765,6 +765,11 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
         mod.setRedraw(() => draw());
         layout();
         startLoop();
+        // Готовые сцены (возврат на главную) приходят сразу, и без пауз холст и все пять карточек
+        // ставились одной задачей — до ~140 мс через 1,2 с после «Назад». Между карточками
+        // отдаём управление браузеру (новая задача, кадр успевает пройти).
+        const yieldTask = () => new Promise<void>((r) => setTimeout(r, 0));
+        await yieldTask();
         for (const c of cards) {
           if (disposed) return;
           if (c.model) continue;
@@ -776,6 +781,7 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
           attach(c, m);
           dirty = true;
           wake();
+          await yieldTask();
         }
         current = null;
         stats.stage = "done";
