@@ -1,0 +1,422 @@
+[
+ {
+  "name": "1920 А",
+  "vw": 1920,
+  "vh": 1080,
+  "card": 300,
+  "cards": [
+   {
+    "slug": "school",
+    "x": 482,
+    "y": 292,
+    "w": 300
+   },
+   {
+    "slug": "tower",
+    "x": 810,
+    "y": 292,
+    "w": 300
+   },
+   {
+    "slug": "flat",
+    "x": 1138,
+    "y": 292,
+    "w": 300
+   },
+   {
+    "slug": "datacentr",
+    "x": 646,
+    "y": 608,
+    "w": 300
+   },
+   {
+    "slug": "nukus",
+    "x": 974,
+    "y": 608,
+    "w": 300
+   }
+  ],
+  "headTop": 172,
+  "gridBottom": 908,
+  "fits": true,
+  "sectionH": 1080
+ },
+ {
+  "name": "1920 Б",
+  "vw": 1920,
+  "vh": 1080,
+  "card": 300,
+  "cards": [
+   {
+    "slug": "school",
+    "x": 482,
+    "y": 292,
+    "w": 300
+   },
+   {
+    "slug": "datacentr",
+    "x": 810,
+    "y": 292,
+    "w": 300
+   },
+   {
+    "slug": "nukus",
+    "x": 1138,
+    "y": 292,
+    "w": 300
+   },
+   {
+    "slug": "tower",
+    "x": 646,
+    "y": 608,
+    "w": 300
+   },
+   {
+    "slug": "flat",
+    "x": 974,
+    "y": 608,
+    "w": 300
+   }
+  ],
+  "headTop": 172,
+  "gridBottom": 908,
+  "fits": true,
+  "sectionH": 1080
+ },
+ {
+  "name": "1920 В",
+  "vw": 1920,
+  "vh": 1080,
+  "card": 300,
+  "cards": [
+   {
+    "slug": "school",
+    "x": 482,
+    "y": 312,
+    "w": 300
+   },
+   {
+    "slug": "tower",
+    "x": 810,
+    "y": 312,
+    "w": 300
+   },
+   {
+    "slug": "flat",
+    "x": 1138,
+    "y": 312,
+    "w": 300
+   },
+   {
+    "slug": "datacentr",
+    "x": 646,
+    "y": 588,
+    "w": 300
+   },
+   {
+    "slug": "nukus",
+    "x": 974,
+    "y": 588,
+    "w": 300
+   }
+  ],
+  "headTop": 192,
+  "gridBottom": 888,
+  "fits": true,
+  "sectionH": 1080
+ },
+ {
+  "name": "1366 А",
+  "vw": 1366,
+  "vh": 768,
+  "card": 271,
+  "cards": [
+   {
+    "slug": "school",
+    "x": 249,
+    "y": 165,
+    "w": 271
+   },
+   {
+    "slug": "tower",
+    "x": 548,
+    "y": 165,
+    "w": 271
+   },
+   {
+    "slug": "flat",
+    "x": 847,
+    "y": 165,
+    "w": 271
+   },
+   {
+    "slug": "datacentr",
+    "x": 398,
+    "y": 452,
+    "w": 271
+   },
+   {
+    "slug": "nukus",
+    "x": 697,
+    "y": 452,
+    "w": 271
+   }
+  ],
+  "headTop": 45,
+  "gridBottom": 723,
+  "fits": true,
+  "sectionH": 768
+ },
+ {
+  "name": "1366 Б",
+  "vw": 1366,
+  "vh": 768,
+  "card": 271,
+  "cards": [
+   {
+    "slug": "school",
+    "x": 249,
+    "y": 165,
+    "w": 271
+   },
+   {
+    "slug": "datacentr",
+    "x": 548,
+    "y": 165,
+    "w": 271
+   },
+   {
+    "slug": "nukus",
+    "x": 847,
+    "y": 165,
+    "w": 271
+   },
+   {
+    "slug": "tower",
+    "x": 398,
+    "y": 452,
+    "w": 271
+   },
+   {
+    "slug": "flat",
+    "x": 697,
+    "y": 452,
+    "w": 271
+   }
+  ],
+  "headTop": 45,
+  "gridBottom": 723,
+  "fits": true,
+  "sectionH": 768
+ },
+ {
+  "name": "1366 В",
+  "vw": 1366,
+  "vh": 768,
+  "card": 271,
+  "cards": [
+   {
+    "slug": "school",
+    "x": 249,
+    "y": 183,
+    "w": 271
+   },
+   {
+    "slug": "tower",
+    "x": 548,
+    "y": 183,
+    "w": 271
+   },
+   {
+    "slug": "flat",
+    "x": 847,
+    "y": 183,
+    "w": 271
+   },
+   {
+    "slug": "datacentr",
+    "x": 398,
+    "y": 433,
+    "w": 271
+   },
+   {
+    "slug": "nukus",
+    "x": 697,
+    "y": 433,
+    "w": 271
+   }
+  ],
+  "headTop": 64,
+  "gridBottom": 704,
+  "fits": true,
+  "sectionH": 768
+ },
+ {
+  "name": "1366x641 А",
+  "vw": 1366,
+  "vh": 641,
+  "card": 208,
+  "cards": [
+   {
+    "slug": "school",
+    "x": 344,
+    "y": 165,
+    "w": 208
+   },
+   {
+    "slug": "tower",
+    "x": 579,
+    "y": 165,
+    "w": 208
+   },
+   {
+    "slug": "flat",
+    "x": 815,
+    "y": 165,
+    "w": 208
+   },
+   {
+    "slug": "datacentr",
+    "x": 462,
+    "y": 388,
+    "w": 208
+   },
+   {
+    "slug": "nukus",
+    "x": 697,
+    "y": 388,
+    "w": 208
+   }
+  ],
+  "headTop": 45,
+  "gridBottom": 596,
+  "fits": true,
+  "sectionH": 641
+ },
+ {
+  "name": "768 А",
+  "vw": 768,
+  "vh": 1024,
+  "card": 216,
+  "cards": [
+   {
+    "slug": "school",
+    "x": 32,
+    "y": 339,
+    "w": 216
+   },
+   {
+    "slug": "tower",
+    "x": 276,
+    "y": 339,
+    "w": 216
+   },
+   {
+    "slug": "flat",
+    "x": 520,
+    "y": 339,
+    "w": 216
+   },
+   {
+    "slug": "datacentr",
+    "x": 154,
+    "y": 571,
+    "w": 216
+   },
+   {
+    "slug": "nukus",
+    "x": 398,
+    "y": 571,
+    "w": 216
+   }
+  ],
+  "headTop": 238,
+  "gridBottom": 787,
+  "fits": true,
+  "sectionH": 1024
+ },
+ {
+  "name": "600 А",
+  "vw": 600,
+  "vh": 960,
+  "card": 270,
+  "cards": [
+   {
+    "slug": "school",
+    "x": 20,
+    "y": 142,
+    "w": 270
+   },
+   {
+    "slug": "tower",
+    "x": 310,
+    "y": 142,
+    "w": 270
+   },
+   {
+    "slug": "flat",
+    "x": 20,
+    "y": 432,
+    "w": 270
+   },
+   {
+    "slug": "datacentr",
+    "x": 310,
+    "y": 432,
+    "w": 270
+   },
+   {
+    "slug": "nukus",
+    "x": 165,
+    "y": 722,
+    "w": 270
+   }
+  ],
+  "headTop": 40,
+  "gridBottom": 992,
+  "fits": false,
+  "sectionH": 1031
+ },
+ {
+  "name": "390 А",
+  "vw": 390,
+  "vh": 844,
+  "card": 350,
+  "cards": [
+   {
+    "slug": "school",
+    "x": 20,
+    "y": 141,
+    "w": 350
+   },
+   {
+    "slug": "tower",
+    "x": 20,
+    "y": 511,
+    "w": 350
+   },
+   {
+    "slug": "flat",
+    "x": 20,
+    "y": 881,
+    "w": 350
+   },
+   {
+    "slug": "datacentr",
+    "x": 20,
+    "y": 1251,
+    "w": 350
+   },
+   {
+    "slug": "nukus",
+    "x": 20,
+    "y": 1621,
+    "w": 350
+   }
+  ],
+  "headTop": 40,
+  "gridBottom": 1971,
+  "fits": false,
+  "sectionH": 2011
+ }
+]

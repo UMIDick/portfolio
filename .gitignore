@@ -36,3 +36,15 @@ __pycache__/
 
 # Portfolio research screenshots (step 1 of «Datacentr в портфолио»)
 research/
+
+# Снимки и видео отчётов эстафет (docs\Промпты): лежат в проекте, но не в git — сотни МБ
+docs/**/*.png
+docs/**/*.jpg
+docs/**/*.jpeg
+docs/**/*.mp4
+docs/**/*.webm
+docs/**/*.gif
+
+# Временные файлы Syncthing
+~syncthing~*
+.stversions/

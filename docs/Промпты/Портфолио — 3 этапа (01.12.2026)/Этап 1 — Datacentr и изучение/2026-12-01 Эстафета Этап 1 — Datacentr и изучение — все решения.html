@@ -1,0 +1,100 @@
+<!doctype html><html lang='ru'><head><meta charset='utf-8'><title>Эстафета «Этап 1 — Datacentr и изучение» — решения</title><style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1d2433; }
+.slide { width: 1280px; height: 720px; padding: 52px 68px; position: relative; page-break-after: always;
+         overflow: hidden; background: #fbfaf7; }
+.slide:last-child { page-break-after: auto; }
+.num { position: absolute; right: 44px; bottom: 28px; color: #9aa1ad; font-size: 17px; }
+.kicker { color: #b4541a; font-size: 19px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+h1 { font-size: 50px; margin: 10px 0 18px; line-height: 1.12; }
+h2 { font-size: 36px; margin: 6px 0 16px; line-height: 1.15; }
+p { font-size: 23px; line-height: 1.38; margin: 0 0 10px; }
+.small p { font-size: 20px; }
+.lead { font-size: 27px; color: #3b4456; }
+.note { background: #fff3e6; border-left: 6px solid #d9772b; padding: 16px 22px; border-radius: 8px; font-size: 24px;
+        margin-top: 24px; }
+.ctx { color: #4a5368; margin-bottom: 14px; }
+.chosen { background: #e9f5ec; border: 2px solid #3d9a5b; border-radius: 12px; padding: 14px 20px; margin-bottom: 12px; }
+.chosen b.tag { color: #2f7d48; }
+.opt { border: 1px solid #d9dce2; border-radius: 12px; padding: 10px 20px; margin-bottom: 10px; background: #fff; }
+.chosen p, .opt p { margin: 0; }
+.cols { display: flex; gap: 28px; }
+.cols .text { flex: 1.25; min-width: 0; }
+.cols .pic { flex: 1; display: flex; align-items: flex-start; justify-content: center; }
+.cols .pic img { max-width: 100%; max-height: 520px; border: 1px solid #d9dce2; border-radius: 8px; background: #fff; }
+table { border-collapse: collapse; width: 100%; font-size: 21px; }
+td { padding: 7px 12px; border-bottom: 1px solid #e1e4ea; vertical-align: top; }
+td.n { width: 70px; font-weight: 700; color: #b4541a; }
+td.s { width: 110px; color: #4a5368; }
+</style></head><body>
+<section class="slide">
+  <div class="kicker">Эстафета «Этап 1 — Datacentr и изучение» · шаг 3 · Список</div><h2>Все решения</h2>
+  <table><tr><td class='n'>1</td><td class='s'>шаг 3</td><td>Фото со стройки — какой фасад — ★ А</td></tr><tr><td class='n'>2</td><td class='s'>шаг 3</td><td>Откуда брать кадры — ★ А</td></tr><tr><td class='n'>3</td><td class='s'>шаг 3</td><td>Логотип заказчика на листе R-01 — ★ А</td></tr><tr><td class='n'>4</td><td class='s'>шаг 3</td><td>Пара 2D → 3D — ★ А</td></tr><tr><td class='n'>5</td><td class='s'>шаг 3</td><td>Узел K-33 — какой файл — ★ А</td></tr><tr><td class='n'>6</td><td class='s'>шаг 3</td><td>Маленькие исходники — ★ А</td></tr><tr><td class='n'>7</td><td class='s'>шаг 3</td><td>Окно плагина «Кассеты» — ★ А</td></tr><tr><td class='n'>8</td><td class='s'>шаг 3</td><td>Как хранить пары — ★ А</td></tr><tr><td class='n'>9</td><td class='s'>шаг 3</td><td>Плашка на виде генплана сверху — ★ А</td></tr><tr><td class='n'>10</td><td class='s'>шаг 3</td><td>Что коммитить — ★ А</td></tr></table>
+  <div class="num">1 / 11</div>
+</section>
+<section class="slide">
+  <div class="kicker">Решение 1 · шаг 3</div>
+  <h2>1. Фото со стройки — какой фасад</h2>
+  <div class='cols'><div class='text'><p class='ctx'>На фото видна только часть «платы», фасад не подписан.</p><div class='chosen'><p><b class='tag'>★ А (выбрано).</b> Фасад A, низ центральной белой зоны: сверил 4 площадки «платы» (Ø1200 с двумя трассами, Ø1200 с прямой, Ø900 вверх-вправо, Ø1200 ниже) и колонну G в 4 кассеты.<br><b>Что изменилось:</b> Кадры 42–44 в C:\Claude\portfolio\projects\Datacentr\_portfolio\кадры. Рамка на чертеже — PDF фасадов стр. 1, точки (1200,1020)–(1870,1720); другой участок — поменять CLIP43 в tool\frames.py и пересобрать 43 и 44.</p></div><div class='opt'><p><b>Б.</b> Фасад C — похож колонной G, но трассы у площадок идут в другую сторону.</p></div><div class='opt'><p><b>В.</b> Оставить фото без пары с чертежом.</p></div></div><div class='pic'><img src='file:///C:/Claude/portfolio/docs/%D0%9F%D1%80%D0%BE%D0%BC%D0%BF%D1%82%D1%8B/%D0%9F%D0%BE%D1%80%D1%82%D1%84%D0%BE%D0%BB%D0%B8%D0%BE%20%E2%80%94%203%20%D1%8D%D1%82%D0%B0%D0%BF%D0%B0%20%2801.12.2026%29/%D0%AD%D1%82%D0%B0%D0%BF%201%20%E2%80%94%20Datacentr%20%D0%B8%20%D0%B8%D0%B7%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5/%D0%98%D1%82%D0%BE%D0%B3%D0%B8/Step%2003%20%E2%80%94%20%D1%84%D0%BE%D1%82%D0%BE/04%20%D0%A7%D0%B5%D1%80%D1%82%D1%91%D0%B6%20%E2%86%92%20%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5%20%E2%80%94%20%D1%84%D0%B0%D1%81%D0%B0%D0%B4%20A%20%D0%B8%20%D1%84%D0%BE%D1%82%D0%BE%20%D1%81%D0%BE%20%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B8.jpg'></div></div>
+  <div class="num">2 / 11</div>
+</section>
+<section class="slide">
+  <div class="kicker">Решение 2 · шаг 3</div>
+  <h2>2. Откуда брать кадры</h2>
+  <div class=''><p class='ctx'>Промпт разрешал DWG только для того, чего нет в PDF.</p><div class='chosen'><p><b class='tag'>★ А (выбрано).</b> Всё — из векторных PDF (PyMuPDF) и готовых картинок; AutoCAD и DWG не открывал.<br><b>Что изменилось:</b> DWG не трогал. Если нужен кадр из DWG — печать копии в _export на MSI (AutoCAD 2026).</p></div><div class='opt'><p><b>Б.</b> Печать нужных видов из DWG на MSI — 7–9 минут на открытие каждого большого файла.</p></div></div>
+  <div class="num">3 / 11</div>
+</section>
+<section class="slide">
+  <div class="kicker">Решение 3 · шаг 3</div>
+  <h2>3. Логотип заказчика на листе R-01</h2>
+  <div class=''><p class='ctx'>На фасаде листа R-01 нарисована вывеска DATAVOLT (левая колонна G, вверху).</p><div class='chosen'><p><b class='tag'>★ А (выбрано).</b> Срезал верх фасада по ряду кассет под жалюзи — логотипа нет, ширина фасада целиком.<br><b>Что изменилось:</b> Кадр 11 в C:\Claude\portfolio\projects\Datacentr\_portfolio\кадры; кроп — 0.2199 высоты в f11 (tool\frames.py).</p></div><div class='opt'><p><b>Б.</b> Срезать левую колонну с вывеской — фасад без левого края, верх с жалюзи остаётся.</p></div><div class='opt'><p><b>В.</b> Не брать лист R-01 в кадры.</p></div></div>
+  <div class="num">4 / 11</div>
+</section>
+<section class="slide">
+  <div class="kicker">Решение 4 · шаг 3</div>
+  <h2>4. Пара 2D → 3D</h2>
+  <div class=''><p class='ctx'>Готовая 3D-картинка 235-W мала (1760×990), а сама кассета 990×80 — на листе почти пусто.</p><div class='chosen'><p><b class='tag'>★ А (выбрано).</b> Угловая 153-W: лист раскроя (PDF «все 1376») рядом с той же кассетой в Revit с отгибами (1927×3208).<br><b>Что изменилось:</b> Кадр 36 в C:\Claude\portfolio\projects\Datacentr\_portfolio\кадры; вторая пара — 107-G (кадр 37).</p></div><div class='opt'><p><b>Б.</b> 235-W: лист раскроя + KASSETA3D (как в съёмочном листе) — кадр бледный и мелкий.</p></div><div class='opt'><p><b>В.</b> 113-W / 243-W — на картинках красные пометки проверки «замечаний 1».</p></div></div>
+  <div class="num">5 / 11</div>
+</section>
+<section class="slide">
+  <div class="kicker">Решение 5 · шаг 3</div>
+  <h2>5. Узел K-33 — какой файл</h2>
+  <div class=''><p class='ctx'>DWG узла — 04.11 17:44; векторные PDF печати — 04.11 15:18.</p><div class='chosen'><p><b class='tag'>★ А (выбрано).</b> Векторный c_k33.pdf (04.11), штамп с логотипами срезан кропом.<br><b>Что изменилось:</b> Кадры 34, 35; источник — C:\Claude\autocad\mcp for autocad\work\c_k33.pdf.</p></div><div class='opt'><p><b>Б.</b> Открыть DWG узла в AutoCAD 2026 и напечатать заново — ради возможных поздних правок.</p></div></div>
+  <div class="num">6 / 11</div>
+</section>
+<section class="slide">
+  <div class="kicker">Решение 6 · шаг 3</div>
+  <h2>6. Маленькие исходники</h2>
+  <div class=''><p class='ctx'>Часть готовых картинок меньше 3000 px (Revit до/после, покраска до/после, таблица плагина, фото).</p><div class='chosen'><p><b class='tag'>★ А (выбрано).</b> Оставил в исходном размере, в кадры.md пометка ⚠.<br><b>Что изменилось:</b> Кадры 9, 10, 19, 20, 33, 42 (⚠ в кадры.md). Крупнее — только переснять в этапе 3.</p></div><div class='opt'><p><b>Б.</b> Увеличить программно до 3000 px — будет мыло.</p></div><div class='opt'><p><b>В.</b> Не брать эти кадры.</p></div></div>
+  <div class="num">7 / 11</div>
+</section>
+<section class="slide">
+  <div class="kicker">Решение 7 · шаг 3</div>
+  <h2>7. Окно плагина «Кассеты»</h2>
+  <div class=''><p class='ctx'>Снимка окна плагина нет ни в одном отчёте.</p><div class='chosen'><p><b class='tag'>★ А (выбрано).</b> Взял результат плагина: таблицу «ОБРАЗЦЫ U-МАРОК» (кадр 33) и Revit до/после расстановки (9–10); окно — в «чего не хватило».<br><b>Что изменилось:</b> Кадры 9, 10, 33. Снимок окна — сделать владельцу или в этапе 3 (нужен открытый AutoCAD).</p></div><div class='opt'><p><b>Б.</b> Запустить AutoCAD с плагином и снять экран сейчас.</p></div></div>
+  <div class="num">8 / 11</div>
+</section>
+<section class="slide">
+  <div class="kicker">Решение 8 · шаг 3</div>
+  <h2>8. Как хранить пары</h2>
+  <div class=''><p class='ctx'>Съёмочный лист: пары в одном масштабе и одной рамке.</p><div class='chosen'><p><b class='tag'>★ А (выбрано).</b> До/после — два файла одного размера (9/10, 19/20); 2D→3D и чертёж→здание — один файл «рядом» (+ оба исходника для чертёж→здание).<br><b>Что изменилось:</b> Файлы в C:\Claude\portfolio\projects\Datacentr\_portfolio\кадры; пары — в столбце «Пара» кадры.md.</p></div><div class='opt'><p><b>Б.</b> Все пары — только отдельными файлами, «рядом» собирает этап 3.</p></div></div>
+  <div class="num">9 / 11</div>
+</section>
+<section class="slide">
+  <div class="kicker">Решение 9 · шаг 3</div>
+  <h2>9. Плашка на виде генплана сверху</h2>
+  <div class=''><p class='ctx'>На картинке Revit вверху плашка с подписью и площадью участка (этого числа нет в «Цифрах для сайта»).</p><div class='chosen'><p><b class='tag'>★ А (выбрано).</b> Срезал верхние 340 px с плашкой.<br><b>Что изменилось:</b> Кадр 38 в C:\Claude\portfolio\projects\Datacentr\_portfolio\кадры.</p></div><div class='opt'><p><b>Б.</b> Оставить картинку как есть.</p></div></div>
+  <div class="num">10 / 11</div>
+</section>
+<section class="slide">
+  <div class="kicker">Решение 10 · шаг 3</div>
+  <h2>10. Что коммитить</h2>
+  <div class=''><p class='ctx'>Кадры лежат в projects (не в git).</p><div class='chosen'><p><b class='tag'>★ А (выбрано).</b> В git — только docs: итог шага, фото альбома, решения.<br><b>Что изменилось:</b> Коммит в C:\Claude\portfolio; projects\Datacentr\_portfolio (≈45 МБ PNG) — вне git.</p></div><div class='opt'><p><b>Б.</b> Положить кадры в git — +≈45 МБ PNG в репозиторий.</p></div></div>
+  <div class="num">11 / 11</div>
+</section>
+<script>
+const q = new URLSearchParams(location.search), f = +q.get("from") || 0, n = +q.get("n") || 1e9;
+document.querySelectorAll(".slide").forEach((s, i) => { if (i < f || i >= f + n) s.style.display = "none"; });
+</script>
+</body></html>
