@@ -14,7 +14,7 @@ import { launch, sleep, MW, MH, out } from "./driver.mjs";
 
 process.env.MOBILE ??= "1";
 const BASE = process.env.BASE ?? "http://localhost:3000";
-const SLUG = process.env.SLUG ?? "school";
+const SLUG = process.env.SLUG ?? "nurafshon";
 const d = await launch();
 const { tap, tapSel, swipe, pinch, twoFingerPan, rect, key, evaluate } = d;
 

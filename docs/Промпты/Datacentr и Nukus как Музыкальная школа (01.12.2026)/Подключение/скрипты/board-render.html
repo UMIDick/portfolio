@@ -25,6 +25,10 @@ const group = gltf.scene;
 const scene = new THREE.Scene(); scene.add(group);
 group.updateMatrixWorld(true);
 const box = new THREE.Box3().setFromObject(group);
+// ground=<y> — срез по уровню земли: подземная часть (сваи, подвал, рельеф) не рисуется
+const ground = q.has("ground") ? +q.get("ground") : null;
+if (ground !== null) box.min.y = ground;
+console.log("box", JSON.stringify(box));
 const az = +(q.get("az") || 0), polar = mode === "elev" ? Math.PI / 2 : +(q.get("polar") || 1.0);
 const dir = new THREE.Vector3().setFromSpherical(new THREE.Spherical(1, polar, az));
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
@@ -37,11 +41,12 @@ for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) 
   x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
 }
 const pad = 0.01;
-Object.assign(cam, { left: x0 - pad, right: x1 + pad, top: y1 + pad, bottom: y0 - pad }); cam.updateProjectionMatrix();
-const W = Math.round((x1 - x0 + 2 * pad) * PX), H = Math.round((y1 - y0 + 2 * pad) * PX);
+Object.assign(cam, { left: x0 - pad, right: x1 + pad, top: y1 + pad, bottom: mode === "elev" && ground !== null ? y0 : y0 - pad }); cam.updateProjectionMatrix();
+const W = Math.round((x1 - x0 + 2 * pad) * PX), H = Math.round((cam.top - cam.bottom) * PX);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setSize(W, H); renderer.setClearColor(0x000000, 0);
 document.body.appendChild(renderer.domElement);
+if (ground !== null) renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -ground)];
 const lw = +(q.get("lw") || 1.2);
 const fat = (geo, color, opacity) => {
   const g = new LineSegmentsGeometry().setPositions(geo.attributes.position.array.length ? toPositions(geo) : []);

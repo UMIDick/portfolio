@@ -21,8 +21,6 @@ export interface Tool {
   name: string;
   /** Уровень владения, 1–5 — закрашенные точки на карточке. */
   level: number;
-  /** Для каких задач используется; если есть — карточка раскрывается по клику. */
-  description?: string;
 }
 
 export interface Language {
@@ -58,7 +56,8 @@ export interface Site {
   /** Тексты блока «Проекты» на главной. */
   projectsIntro: {
     heading: string;
-    lead: string;
+    /** Подзаголовок под «Рабочие чертежи»; нет — строки нет. */
+    lead?: string;
     /** Порядок карточек на главной (слаги): первые три — верхний ряд «олимпийской» раскладки,
         остальные — нижний, в промежутках. Без поля — порядок projects.json (он же — соседи по кругу). */
     order?: string[];
@@ -75,12 +74,23 @@ export interface Sheet {
   height: number;
 }
 
+export interface Walk {
+  title: string;
+  /** Комнаты строкой под названием. */
+  rooms: string;
+  cover: string;
+  /** Адрес копии прогулки в public/ (scripts/copy-walk.mjs). */
+  href: string;
+}
+
 export interface Project {
   slug: string;
   title: string;
   /** Короткая подпись типа объекта, например «Жилой интерьер». */
   kind: string;
   description: string;
+  /** Строка под описанием на странице проекта, например «Выполнено в рамках программы университета.» */
+  note?: string;
   /** Иконки-обложки в двух темах (квадратные). */
   icon: { dark: string; light: string };
   /** Презентационный лист проекта (А3, альбомная) — показывается в начале страницы. */
@@ -89,12 +99,13 @@ export interface Project {
   palette: { bg: string; ink: string };
   /** Диапазон номеров листов, как в ТЗ заказчика. */
   sheetRange: [number, number];
-  /** Номера листов на значке (внизу иконки, например «26–40») — подпись под 3D-макетом на главной;
-      нет — берётся sheetRange. */
-  cardSheets?: string;
   /** Чертежи ещё не готовы: лента листов размыта и не открывается, поверх — «still under construction». */
   underConstruction?: boolean;
   /** Проект снят с сайта (нет на главной, у соседей и своей страницы), файлы остаются: вернуть — убрать поле. */
   hidden?: boolean;
+  /** 3D-прогулка: на втором экране вместо планшета. */
+  walk?: Walk;
   sheets: Sheet[];
+  /** Рендеры для карусели под прогулкой (content/renders/<slug>.json). */
+  renders: Sheet[];
 }

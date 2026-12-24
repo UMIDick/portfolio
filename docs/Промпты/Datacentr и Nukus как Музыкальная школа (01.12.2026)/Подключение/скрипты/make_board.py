@@ -25,7 +25,7 @@ PROJECTS = {
         callouts_r=["Кровля: экраны чиллеров и шахты ДГУ", "Жалюзи, узел K-33", "Витражи"],
     ),
     "nukus": dict(
-        body="#3c2827", light="#bd9f83", hdrl="#634743", plate="#c7ab91", callout="#bd9f83", dark="#2e1f1e",
+        body="#311b27", light="#c793aa", hdrl="#624855", plate="#c793aa", callout="#c7759b", dark="#26131d",
         title="ЖИЛОЙ КОМПЛЕКС NUKUS", subtitle="НАВЕСНОЙ ВЕНТИЛИРУЕМЫЙ ФАСАД ЖИЛОЙ БАШНИ",
         layout="tall",
         elevs=[("nukus-elev-s.png", "ФАСАД ЮЖНЫЙ"), ("nukus-elev-e.png", "ФАСАД ВОСТОЧНЫЙ")],
@@ -41,12 +41,9 @@ def size(p):
     return Image.open(p).size
 
 
-def arrow(x0, y0, x1, y1, bend, color):
-    """Пунктирная S-кривая от (x0, y0) к (x1, y1) со «шевроном» на конце."""
-    dx = x1 - x0
-    c1 = (x0 + dx * 0.35, y0 + bend)
-    c2 = (x1 - dx * 0.35, y1 - bend)
-    return (f'<path d="M{x0:.0f},{y0:.0f} C{c1[0]:.0f},{c1[1]:.0f} {c2[0]:.0f},{c2[1]:.0f} {x1:.0f},{y1:.0f}" '
+def arrow(x0, x1, y, color):
+    """Прямая пунктирная стрелка от плашки с макетом (x0) к подписи (x1) со «шевроном» на конце."""
+    return (f'<path d="M{x0:.0f},{y:.0f} H{x1:.0f}" '
             f'fill="none" stroke="{color}" stroke-width="6.5" stroke-dasharray="26 17" stroke-linecap="round" '
             f'marker-end="url(#chev)"/>')
 
@@ -83,11 +80,9 @@ def build(slug, src: Path):
             for i, (text, y) in enumerate(zip(items, ys)):
                 x = 150 if side == "l" else W - 150 - cw
                 parts.append(f'<div class="call" style="left:{x}px;top:{y - chh / 2:.0f}px;width:{cw}px;height:{chh}px">{text}</div>')
-                sx = px0 - 10 if side == "l" else px0 + pw + 10
-                sy = area_top + ph * (0.3 + 0.2 * i)
+                sx = px0 - 24 if side == "l" else px0 + pw + 24
                 ex = x + cw + 34 if side == "l" else x - 34
-                ey = y + (36 if i == 0 else -36 if i == 2 else 0)
-                svg.append(arrow(sx, sy, ex, ey, (-1) ** i * 130, c["light"]))
+                svg.append(arrow(sx, ex, y, c["light"]))
     else:
         # Высокое здание: фасады слева на светлой полосе, справа — плашка с аксонометрией, плашки столбцом
         k = 1.0
@@ -116,8 +111,7 @@ def build(slug, src: Path):
         for i, text in enumerate(items):
             y = y0 + (y1 - y0) * i / (len(items) - 1)
             parts.append(f'<div class="call" style="left:{cx0:.0f}px;top:{y - chh / 2:.0f}px;width:{cw}px;height:{chh}px">{text}</div>')
-            sy = ptop + ph * (0.18 + 0.64 * i / (len(items) - 1))
-            svg.append(arrow(px0 - 12, sy, cx0 + cw + 34, y, (-1) ** i * 60, c["light"]))
+            svg.append(arrow(px0 - 24, cx0 + cw + 34, y, c["light"]))
         parts.append(f'<div class="cap" style="left:{left_w:.0f}px;width:{W - left_w:.0f}px;top:{bar_y + 2:.0f}px">{c["caption"]}</div>')
 
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>board</title><style>

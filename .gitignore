@@ -48,3 +48,14 @@ docs/**/*.gif
 # Временные файлы Syncthing
 ~syncthing~*
 .stversions/
+
+# Альбом Nurafshon для сайта (16 МБ, из него make-sheets.py)
+/assets/working drawings/NURAFSHON*.pdf
+
+# Копия прогулки XONADON (85 МБ): node scripts/copy-walk.mjs
+/site/public/c/
+/site/public/assets/
+/site/public/env/
+/site/public/things/
+/site/public/person/
+/site/public/decors/

@@ -26,12 +26,14 @@ QUALITY = 82
 
 NURAFSHON_PDF = Path(os.environ.get(
     "NURAFSHON_PDF",
-    r"C:\Claude\work\projects\Интерьер 06.12.2026\Промпты\Итоги\Чертежи\NURAFSHON — рабочие чертежи XONADON.pdf",
+    SRC / "NURAFSHON — рабочие чертежи XONADON (24.07.2025).pdf",  # дата проекта в штампе (просьба владельца, 24.12)
 ))
+
+NURAFSHON_TITLES = Path(r"C:\Claude\work\projects\Интерьер 06.12.2026\Промпты\Итоги\Чертежи\sheets.txt")
 
 # Названия — по ведомости рабочих чертежей в начале каждого альбома.
 PROJECTS = {
-    "nurafshon": {"pdf": NURAFSHON_PDF, "titles_file": NURAFSHON_PDF.with_name("sheets.txt")},
+    "nurafshon": {"pdf": NURAFSHON_PDF, "titles_file": NURAFSHON_TITLES},
     "flat": {
         "pdf": "Рабочие_чертежи_2х_комнатной_квартиры.pdf",
         "titles": [

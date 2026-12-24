@@ -1,58 +1,64 @@
 [
   {
     "slug": "school",
+    "hidden": true,
+    "note": "Выполнено в рамках программы университета.",
     "title": "Музыкальная школа",
     "kind": "Общественное здание",
     "description": "Рабочие чертежи здания музыкальной школы: генплан, поэтажные планы, фасады, разрезы, план кровли и характерные узлы.",
     "icon": { "dark": "/icons/school-dark.png", "light": "/icons/school-light.png" },
     "cover": { "src": "/projects/school/cover.jpg", "width": 2560, "height": 1811 },
     "palette": { "bg": "#3f2d3b", "ink": "#c08aa5" },
-    "cardSheets": "26–40",
     "sheetRange": [1, 15]
   },
   {
     "slug": "datacentr",
+    "note": "Строительство объекта ещё продолжается",
     "title": "Центр обработки данных",
     "kind": "Навесной фасад из кассет АКП",
     "description": "Рабочие чертежи навесного вентилируемого фасада из кассет АКП: генплан, раскладка кассет по фасадам и планам, узел жалюзи, листы раскроя кассет и фасады из модели Revit.",
-    "icon": { "dark": "/icons/datacentr-head.png", "light": "/icons/datacentr-full.png" },
-    "cover": { "src": "/projects/datacentr/cover.jpg", "width": 2560, "height": 1811 },
+    "icon": { "dark": "/icons/datacentr-head-2.png", "light": "/icons/datacentr-full-2.png" },
+    "cover": { "src": "/projects/datacentr/cover-2.jpg", "width": 2560, "height": 1811 },
     "palette": { "bg": "#1e2a3e", "ink": "#7d95bf" },
-    "cardSheets": "1–24",
     "sheetRange": [1, 24]
   },
   {
     "slug": "nukus",
+    "note": "Строительство объекта ещё продолжается",
     "title": "Жилой комплекс Nukus",
     "kind": "Навесной фасад жилой башни",
     "description": "Рабочие чертежи навесного вентилируемого фасада 25-этажной жилой башни: 3D-виды модели Revit, планы и разрезы по фасаду, узлы подсистемы, раскладка утеплителя и раскрой металлокассет.",
-    "icon": { "dark": "/icons/nukus-head.png", "light": "/icons/nukus-full.png" },
-    "cover": { "src": "/projects/nukus/cover.jpg", "width": 2560, "height": 1811 },
-    "palette": { "bg": "#3a2f2c", "ink": "#b39373" },
-    "cardSheets": "1–30",
+    "icon": { "dark": "/icons/nukus-head-2.png", "light": "/icons/nukus-full-2.png" },
+    "cover": { "src": "/projects/nukus/cover-2.jpg", "width": 2560, "height": 1811 },
+    "palette": { "bg": "#3f2d3b", "ink": "#c08aa5" },
     "sheetRange": [1, 30]
   },
   {
     "slug": "tower",
+    "hidden": true,
     "title": "Дом повышенной этажности",
     "kind": "Многоквартирный жилой дом",
     "description": "Рабочие чертежи многоэтажного жилого дома: планы типового и первого этажей, фасады, разрезы, схема расположения элементов и узлы.",
     "icon": { "dark": "/icons/tower-dark.png", "light": "/icons/tower-light.png" },
     "cover": { "src": "/projects/tower/cover-v2.jpg", "width": 2560, "height": 1811 },
     "palette": { "bg": "#1e2a3e", "ink": "#7d95bf" },
-    "cardSheets": "41–50",
     "sheetRange": [41, 50],
     "underConstruction": true
   },
   {
     "slug": "nurafshon",
+    "walk": {
+      "title": "Прогулка по квартире",
+      "rooms": "студия · спальня · детская · санузел",
+      "cover": "/projects/nurafshon/renders/01.jpg",
+      "href": "/c/nurafshon-walk00"
+    },
     "title": "Квартира Nurafshon",
-    "kind": "Интерьер квартиры · XONADON, 2026",
+    "kind": "Интерьер квартиры · XONADON, 2025",
     "description": "Интерьер квартиры 67 кв. м: студия, спальня, детская, санузел. Рабочие чертежи из модели Revit: обмерный и монтажный планы, электрика, потолки и свет, сантехника, полы, расстановка мебели, развёртки всех комнат, 3D-виды и чертежи изделий мебели.",
-    "icon": { "dark": "/icons/nurafshon-head.png", "light": "/icons/nurafshon-full.png" },
+    "icon": { "dark": "/icons/nurafshon-head-2.png", "light": "/icons/nurafshon-full-2.png" },
     "cover": { "src": "/projects/nurafshon/cover.jpg", "width": 2560, "height": 1811 },
     "palette": { "bg": "#3a2f2c", "ink": "#b39373" },
-    "cardSheets": "1–38",
     "sheetRange": [1, 38]
   },
   {
@@ -63,7 +69,6 @@
     "icon": { "dark": "/icons/flat-dark.png", "light": "/icons/flat-light.png" },
     "cover": { "src": "/projects/flat/cover.jpg", "width": 2560, "height": 1811 },
     "palette": { "bg": "#3a2f2c", "ink": "#b39373" },
-    "cardSheets": "2–25",
     "sheetRange": [1, 30],
     "hidden": true
   }

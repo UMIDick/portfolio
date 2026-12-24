@@ -1,76 +1,69 @@
 {
-  "title": "Умид Шамсиддинов — архитектор-проектировщик",
-  "description": "Портфолио младшего архитектора-проектировщика из Ташкента: рабочие чертежи — музыкальная школа, дом повышенной этажности, центр обработки данных, жилой комплекс Nukus и интерьер квартиры Nurafshon.",
+  "title": "Умид Шамсиддинов — архитектор-проектировщик и дизайнер интерьеров",
+  "description": "Портфолио архитектора-проектировщика и дизайнера интерьеров из Ташкента: рабочие чертежи — центр обработки данных, жилой комплекс Nukus и интерьер квартиры Nurafshon.",
   "year": 2026,
   "resume": {
     "name": "Умид Шамсиддинов",
-    "tagline": "Младший архитектор-проектировщик, Ташкент. Рабочие чертежи.",
+    "tagline": "Архитектор-проектировщик и дизайнер интерьеров, Ташкент",
     "education": {
       "degree": "Бакалавр архитектуры и градостроительства",
       "university": "Kimyo International University",
       "gpa": "GPA 4.07"
     },
     "experience": [
+      { "role": "Инженер по фасадам", "company": "ARCHIVISTA" },
       { "role": "Стажёр-архитектор", "company": "GEPARD MCHJ" },
       { "role": "Стажёр-визуализатор интерьеров", "company": "CORNER MCHJ" }
     ],
     "tools": [
       {
         "name": "AutoCAD",
-        "level": 4,
-        "description": "Рабочие чертежи: планы, разрезы, фасады и узлы по ГОСТ."
+        "level": 4
       },
       {
         "name": "Revit",
-        "level": 4,
-        "description": "BIM-модель здания: планы, разрезы и спецификации из единой модели."
+        "level": 4
       },
       {
         "name": "3DsMax",
-        "level": 3,
-        "description": "Детальные 3D-модели интерьеров и фасадов для визуализаций."
+        "level": 3
       },
       {
         "name": "Enscape",
-        "level": 3,
-        "description": "Быстрые рендеры и прогулки по модели прямо из Revit."
+        "level": 3
       },
       {
         "name": "Lumion",
-        "level": 4,
-        "description": "Визуализация экстерьеров: окружение, зелень и свет."
+        "level": 4
       },
       {
         "name": "Illustrator",
-        "level": 4,
-        "description": "Схемы, пиктограммы и графика для подачи проектов."
+        "level": 4
       },
       {
         "name": "Photoshop",
-        "level": 3,
-        "description": "Постобработка рендеров, коллажи и подача планов."
+        "level": 3
       },
       {
         "name": "D5",
-        "level": 3,
-        "description": "Реалистичные рендеры и анимации в реальном времени."
+        "level": 3
       }
     ],
     "languages": [
+      { "name": "Узбекский", "level": "родной" },
       { "name": "Русский", "level": "C1" },
       { "name": "Английский", "level": "B2" }
     ]
   },
   "contacts": {
     "telegram": {
-      "handle": "@su_working",
-      "url": "https://t.me/su_working"
+      "handle": "@xonadon_studio",
+      "url": "https://t.me/xonadon_studio"
     },
     "email": "umidshamsiddinov1404@gmail.com"
   },
   "projectsIntro": {
     "heading": "Рабочие чертежи",
-    "lead": "Выполнено в рамках программы университета.",
-    "order": ["school", "tower", "nurafshon", "datacentr", "nukus"]
+    "order": ["nurafshon", "datacentr", "nukus"]
   }
 }

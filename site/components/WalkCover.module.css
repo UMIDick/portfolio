@@ -1,0 +1,93 @@
+.cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid var(--glass-border-hover);
+  border-radius: 18px;
+  overflow: hidden;
+  font: inherit;
+  color: #fff;
+  background: var(--p-bg);
+  box-shadow: var(--glass-shadow-hover);
+  cursor: pointer;
+}
+.cover img {
+  object-fit: cover;
+  transition: transform 1.2s var(--ease-out);
+}
+.cover:hover img {
+  transform: scale(1.03);
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 14, 26, 0.08), rgba(15, 14, 26, 0.05) 40%, rgba(15, 14, 26, 0.82));
+}
+.text {
+  position: absolute;
+  inset: auto 0 clamp(14px, 3svh, 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.title {
+  font-size: clamp(22px, 3.6svh, 32px);
+  line-height: 1.2;
+}
+.sub {
+  margin: 2px 0 12px;
+  font-size: 17px;
+  color: var(--color-neutral-300);
+}
+.enter {
+  padding: 8px 32px;
+  border-radius: 99px;
+  font-size: 19px;
+  background: rgba(121, 108, 191, 0.94);
+  transition: background 0.3s ease;
+}
+.cover:hover .enter {
+  background: var(--color-accent);
+}
+
+.dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #f6f1ea;
+}
+.frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* Верх и середина низа заняты панелями прогулки: на ПК — левый нижний угол, на телефоне — середина края */
+.close {
+  position: absolute;
+  left: 16px;
+  bottom: 20px;
+  padding: 10px 18px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(22, 24, 38, 0.86);
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .close {
+    bottom: auto;
+    top: 50%;
+    left: 8px;
+    padding: 8px 12px;
+  }
+}

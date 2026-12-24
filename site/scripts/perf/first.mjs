@@ -11,7 +11,7 @@
 import { launch, sleep, W, H } from "./driver.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
-const SLUG = process.env.SLUG ?? "school";
+const SLUG = process.env.SLUG ?? "nurafshon";
 const WAIT = Number(process.env.WAIT ?? 900);
 const HOVER = Number(process.env.HOVER ?? 0);
 const d = await launch();

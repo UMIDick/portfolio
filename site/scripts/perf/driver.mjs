@@ -71,6 +71,8 @@ export async function launch({ port = 9333, cpu = Number(process.env.CPU ?? (MOB
       `--user-data-dir=${dir}`,
       `--window-size=${W},${H}`,
       "--window-position=0,0",
+      // без окна на экране (видеокарта та же)
+      ...(process.env.HEADLESS ? ["--headless=new"] : []),
       "--no-first-run",
       "--no-default-browser-check",
       "--disable-extensions",

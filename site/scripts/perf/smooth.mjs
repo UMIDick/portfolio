@@ -12,7 +12,7 @@ import { writeFileSync } from "node:fs";
 import { launch, sleep, W, H, out } from "./driver.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
-const SLUG = process.env.SLUG ?? "school";
+const SLUG = process.env.SLUG ?? "nurafshon";
 const FAST = !!process.env.FAST;
 const d = await launch();
 const { wheel, move, click, rect, clickSel, key, evaluate } = d;

@@ -1,0 +1,282 @@
+[
+  {
+    "number": 1,
+    "title": "Студия",
+    "src": "/projects/nurafshon/renders/01.jpg",
+    "width": 3400,
+    "height": 2408
+  },
+  {
+    "number": 2,
+    "title": "Студия",
+    "src": "/projects/nurafshon/renders/02.jpg",
+    "width": 3400,
+    "height": 2408
+  },
+  {
+    "number": 3,
+    "title": "Студия",
+    "src": "/projects/nurafshon/renders/03.jpg",
+    "width": 3400,
+    "height": 2408
+  },
+  {
+    "number": 4,
+    "title": "Студия",
+    "src": "/projects/nurafshon/renders/04.jpg",
+    "width": 3400,
+    "height": 2408
+  },
+  {
+    "number": 5,
+    "title": "Студия",
+    "src": "/projects/nurafshon/renders/05.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 6,
+    "title": "Студия",
+    "src": "/projects/nurafshon/renders/06.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 7,
+    "title": "Студия",
+    "src": "/projects/nurafshon/renders/07.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 8,
+    "title": "Студия",
+    "src": "/projects/nurafshon/renders/08.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 9,
+    "title": "Студия",
+    "src": "/projects/nurafshon/renders/09.jpg",
+    "width": 3400,
+    "height": 2408
+  },
+  {
+    "number": 10,
+    "title": "Студия",
+    "src": "/projects/nurafshon/renders/10.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 11,
+    "title": "Студия",
+    "src": "/projects/nurafshon/renders/11.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 12,
+    "title": "Студия",
+    "src": "/projects/nurafshon/renders/12.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 13,
+    "title": "Спальня",
+    "src": "/projects/nurafshon/renders/13.jpg",
+    "width": 3400,
+    "height": 2408
+  },
+  {
+    "number": 14,
+    "title": "Спальня",
+    "src": "/projects/nurafshon/renders/14.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 15,
+    "title": "Спальня",
+    "src": "/projects/nurafshon/renders/15.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 16,
+    "title": "Спальня",
+    "src": "/projects/nurafshon/renders/16.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 17,
+    "title": "Детская",
+    "src": "/projects/nurafshon/renders/17.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 18,
+    "title": "Детская",
+    "src": "/projects/nurafshon/renders/18.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 19,
+    "title": "Детская",
+    "src": "/projects/nurafshon/renders/19.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 20,
+    "title": "Детская",
+    "src": "/projects/nurafshon/renders/20.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 21,
+    "title": "Санузел",
+    "src": "/projects/nurafshon/renders/21.jpg",
+    "width": 1700,
+    "height": 2400
+  },
+  {
+    "number": 22,
+    "title": "Санузел",
+    "src": "/projects/nurafshon/renders/22.jpg",
+    "width": 1700,
+    "height": 2400
+  },
+  {
+    "number": 23,
+    "title": "Санузел",
+    "src": "/projects/nurafshon/renders/23.jpg",
+    "width": 1700,
+    "height": 2400
+  },
+  {
+    "number": 24,
+    "title": "Санузел",
+    "src": "/projects/nurafshon/renders/24.jpg",
+    "width": 1700,
+    "height": 2400
+  },
+  {
+    "number": 25,
+    "title": "Санузел",
+    "src": "/projects/nurafshon/renders/25.jpg",
+    "width": 1700,
+    "height": 2400
+  },
+  {
+    "number": 26,
+    "title": "Санузел",
+    "src": "/projects/nurafshon/renders/26.jpg",
+    "width": 1700,
+    "height": 2400
+  },
+  {
+    "number": 27,
+    "title": "Санузел",
+    "src": "/projects/nurafshon/renders/27.jpg",
+    "width": 1700,
+    "height": 2400
+  },
+  {
+    "number": 28,
+    "title": "Санузел",
+    "src": "/projects/nurafshon/renders/28.jpg",
+    "width": 1700,
+    "height": 2400
+  },
+  {
+    "number": 29,
+    "title": "Санузел",
+    "src": "/projects/nurafshon/renders/29.jpg",
+    "width": 1700,
+    "height": 2400
+  },
+  {
+    "number": 30,
+    "title": "Прихожая и коридор",
+    "src": "/projects/nurafshon/renders/30.jpg",
+    "width": 3400,
+    "height": 2408
+  },
+  {
+    "number": 31,
+    "title": "Прихожая и коридор",
+    "src": "/projects/nurafshon/renders/31.jpg",
+    "width": 3400,
+    "height": 2408
+  },
+  {
+    "number": 32,
+    "title": "Прихожая и коридор",
+    "src": "/projects/nurafshon/renders/32.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 33,
+    "title": "Прихожая и коридор",
+    "src": "/projects/nurafshon/renders/33.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 34,
+    "title": "Прихожая и коридор",
+    "src": "/projects/nurafshon/renders/34.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 35,
+    "title": "Прихожая и коридор",
+    "src": "/projects/nurafshon/renders/35.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 36,
+    "title": "Прихожая и коридор",
+    "src": "/projects/nurafshon/renders/36.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 37,
+    "title": "Прихожая и коридор",
+    "src": "/projects/nurafshon/renders/37.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 38,
+    "title": "Прихожая и коридор",
+    "src": "/projects/nurafshon/renders/38.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 39,
+    "title": "Прихожая и коридор",
+    "src": "/projects/nurafshon/renders/39.jpg",
+    "width": 2408,
+    "height": 3400
+  },
+  {
+    "number": 40,
+    "title": "Прихожая и коридор",
+    "src": "/projects/nurafshon/renders/40.jpg",
+    "width": 3400,
+    "height": 2408
+  }
+]

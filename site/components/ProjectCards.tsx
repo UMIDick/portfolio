@@ -12,7 +12,7 @@ import styles from "./ProjectCards.module.css";
 interface Props {
   projects: Project[];
   heading: string;
-  lead: string;
+  lead?: string;
   /** Копия «вхолостую» для прогрева видеокарты (GpuWarmup): без id, ссылок, имён перехода и подготовки макетов. */
   warm?: boolean;
 }
@@ -40,6 +40,8 @@ function preloadSource(p: Project) {
 }
 
 export default function ProjectCards({ projects, heading, lead, warm = false }: Props) {
+  // До трёх проектов — один ряд, карточки крупнее (см. .grid[data-row])
+  const row = projects.length <= 3 ? "" : undefined;
   const icons = (p: Project) => (
     <div className={styles.icon}>
       <Image src={p.icon.dark} alt="" fill sizes="(max-width: 700px) 100vw, 360px" />
@@ -56,9 +58,9 @@ export default function ProjectCards({ projects, heading, lead, warm = false }: 
               <span className={styles.bar} aria-hidden="true" />
               <div className="kicker">Проекты</div>
             </div>
-            <p className="lead">{lead}</p>
+            {lead && <p className="lead">{lead}</p>}
           </div>
-          <div className={styles.grid}>
+          <div className={styles.grid} data-row={row}>
             {projects.map((p) => (
               <div key={p.slug} className={styles.card}>
                 {icons(p)}
@@ -82,13 +84,13 @@ export default function ProjectCards({ projects, heading, lead, warm = false }: 
             <span className={styles.bar} aria-hidden="true" />
             <div className="kicker">Проекты</div>
           </div>
-          <p className="lead">{lead}</p>
+          {lead && <p className="lead">{lead}</p>}
         </div>
 
         {/* «Олимпийские кольца»: три сверху, две снизу в промежутках. Карточки выходят в центре
             раскладки и разъезжаются по местам: верхние крайние, нижние, верхняя средняя последней
             (см. ProjectCards.module.css). */}
-        <div className={styles.grid}>
+        <div className={styles.grid} data-row={row}>
           {projects.map((p) => (
             <Link
               key={p.slug}
@@ -100,10 +102,9 @@ export default function ProjectCards({ projects, heading, lead, warm = false }: 
               style={{ "--cap-ink": p.palette.ink } as CSSProperties}
             >
               <ProjectIcon slug={p.slug}>{icons(p)}</ProjectIcon>
-              {/* Подписи 3D-макета (ProjectOrbit): название и номера листов — там же, где на значке */}
+              {/* Подписи 3D-макета (ProjectOrbit): название — там же, где на значке */}
               <span className={styles.cap} aria-hidden="true">
                 <span>{p.title}</span>
-                <span>{p.cardSheets ?? p.sheetRange.join("–")}</span>
               </span>
             </Link>
           ))}

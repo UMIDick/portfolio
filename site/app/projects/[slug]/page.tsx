@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProjectCover from "@/components/ProjectCover";
+import RenderStrip from "@/components/RenderStrip";
+import WalkCover from "@/components/WalkCover";
 import ProjectModel from "@/components/ProjectModel";
 import SheetGallery from "@/components/SheetGallery";
 import NeighbourCascade from "@/components/NeighbourCascade";
@@ -53,6 +55,28 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
     ["--p-ink" as string]: project.palette.ink,
   };
 
+  // Кнопка соседнего проекта: под планшетом, а у проекта с прогулкой — по бокам от неё
+  const neighbour = (p: typeof prev, dir: "prev" | "next") =>
+    p ? (
+      <Link
+        href={`/projects/${p.slug}`}
+        transitionTypes={NAV[dir]}
+        data-nav={`proj-${dir}`}
+        className={`${styles.neighbour} rise`}
+      >
+        <span className={styles.neighbourKicker}>{dir === "prev" ? "← Предыдущий проект" : "Следующий проект →"}</span>
+        <span className={styles.neighbourTitle}>{p.title}</span>
+        <span className={styles.neighbourKind}>{p.kind}</span>
+      </Link>
+    ) : (
+      <span />
+    );
+  const copy = (
+    <p className={styles.copy}>
+      © {site.year} {site.resume.name}
+    </p>
+  );
+
   return (
     <PageSheet kind="project">
       <main className={styles.page} style={palette}>
@@ -98,6 +122,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 <div className="kicker">Проект · {project.kind}</div>
                 <h1 className="h1">{project.title}</h1>
                 <p className="lead">{project.description}</p>
+                {project.note && <p className={styles.note}>{project.note}</p>}
                 <dl className={styles.meta}>
                   <div>
                     <dt>Листы</dt>
@@ -152,45 +177,35 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           aria-label="Обложка проекта и другие проекты"
           style={project.cover ? { ["--cover-ratio" as string]: project.cover.width / project.cover.height } : undefined}
         >
-          <div className={`${styles.board} container`}>
-            <div className={styles.posterWrap} data-cascade-item style={{ ["--ci" as string]: 4 }}>
-            {project.cover && (
-              <ProjectCover
-                cover={project.cover}
-                projectTitle={project.title}
-                className={`${styles.poster} rise`}
-              />
+          <div className={`${styles.board} ${project.walk ? styles.walkBoard : ""} container`}>
+            {project.walk ? (
+              <>
+                <div className={styles.walkRow} data-cascade-item style={{ ["--ci" as string]: 4 }}>
+                  {neighbour(prev, "prev")}
+                  <WalkCover walk={project.walk} projectTitle={project.title} />
+                  {neighbour(next, "next")}
+                </div>
+                {project.renders.length > 0 && (
+                  <div data-cascade-item style={{ ["--ci" as string]: 5 }}>
+                    <RenderStrip renders={project.renders} projectTitle={project.title} />
+                  </div>
+                )}
+                {copy}
+              </>
+            ) : (
+              <>
+                <div className={styles.posterWrap} data-cascade-item style={{ ["--ci" as string]: 4 }}>
+                  {project.cover && (
+                    <ProjectCover cover={project.cover} projectTitle={project.title} className={`${styles.poster} rise`} />
+                  )}
+                </div>
+                <nav className={styles.neighbours} aria-label="Другие проекты" data-cascade-item style={{ ["--ci" as string]: 5 }}>
+                  {neighbour(prev, "prev")}
+                  {copy}
+                  {neighbour(next, "next")}
+                </nav>
+              </>
             )}
-            </div>
-
-            <nav className={styles.neighbours} aria-label="Другие проекты" data-cascade-item style={{ ["--ci" as string]: 5 }}>
-              {prev ? (
-                <Link href={`/projects/${prev.slug}`} transitionTypes={NAV.prev} data-nav="proj-prev" className={`${styles.neighbour} rise`}>
-                  <span className={styles.neighbourKicker}>← Предыдущий проект</span>
-                  <span className={styles.neighbourTitle}>{prev.title}</span>
-                  <span className={styles.neighbourKind}>{prev.kind}</span>
-                </Link>
-              ) : (
-                <span />
-              )}
-              <p className={styles.copy}>
-                © {site.year} {site.resume.name}
-              </p>
-              {next ? (
-                <Link
-                  href={`/projects/${next.slug}`}
-                  transitionTypes={NAV.next}
-                  data-nav="proj-next"
-                  className={`${styles.neighbour} rise`}
-                >
-                  <span className={styles.neighbourKicker}>Следующий проект →</span>
-                  <span className={styles.neighbourTitle}>{next.title}</span>
-                  <span className={styles.neighbourKind}>{next.kind}</span>
-                </Link>
-              ) : (
-                <span />
-              )}
-            </nav>
           </div>
         </section>
         <NeighbourCascade />

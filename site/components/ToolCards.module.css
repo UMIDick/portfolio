@@ -32,7 +32,7 @@
 }
 
 /* Блик, проезжающий по стеклу, — как у блоков резюме. Рисуется фоном внутри
-   карточки (без overflow: hidden, чтобы панель описания могла выйти за край). */
+   карточки. */
 .card::after {
   content: "";
   position: absolute;
@@ -203,92 +203,6 @@
   line-height: 1.2;
 }
 
-/* Раскрываемая карточка: курсор-рука, стрелка в заголовке, описание внизу. */
-.expandable {
-  cursor: pointer;
-  user-select: none;
-}
-
-.expandable:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-.chevron {
-  flex: none;
-  color: var(--color-neutral-500);
-  transition:
-    transform 0.4s var(--ease-out),
-    color 0.3s ease;
-}
-
-.card[data-open] .chevron {
-  transform: rotate(180deg);
-  color: var(--brand);
-}
-
-/* Описание раскрывается под карточкой в потоке: высота анимируется через
-   grid-template-rows 0fr → 1fr, поэтому нижний ряд плавно съезжает вниз и
-   так же плавно возвращается. Раздел прижат к верху (см. Resume.module.css),
-   так что при раскрытии двигается только то, что ниже панели. */
-.more {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.45s var(--ease-out);
-}
-
-.card[data-open] .more {
-  grid-template-rows: 1fr;
-}
-
-/* Переключение с одной карточки на другую: старая панель складывается только
-   после того, как новая раскрылась, — высота ряда не проседает, и нижний ряд
-   не дёргается туда-обратно. */
-.grid:has(.card[data-open]) .card:not([data-open]) .more {
-  transition-delay: 0.45s;
-}
-
-.moreInner {
-  display: block;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.panel {
-  display: block;
-  margin-top: 8px;
-  padding: 10px 14px 11px;
-  /* Скругление меньше, чем у карточки, — иначе два скругления у нижних углов
-     накладываются и читаются как «лишние» уголки. */
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--brand) 8%, var(--glass-bg));
-  border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--glass-border-hover));
-  font-size: 15.5px;
-  line-height: 1.45;
-  color: var(--color-neutral-300);
-  text-wrap: pretty;
-  opacity: 0;
-  transform: translateY(-6px);
-  transition:
-    opacity 0.3s ease,
-    transform 0.35s var(--ease-out);
-}
-
-.card[data-open] .panel {
-  opacity: 1;
-  transform: translateY(0);
-  transition:
-    opacity 0.3s ease 0.1s,
-    transform 0.35s var(--ease-out) 0.1s;
-}
-
-@supports not (backdrop-filter: blur(1px)) {
-  .panel {
-    background: color-mix(in srgb, var(--brand) 8%, var(--color-surface));
-  }
-}
-
 .dots {
   display: flex;
   gap: 5px;
@@ -310,21 +224,6 @@
   background: var(--brand);
 }
 
-/* Сенсорные экраны: раскрытие быстрее и без выжидания чужой карточки — каждый кадр
-   смены высоты пере-раскладывает страницу, на слабом процессоре долгий переход
-   выглядел чередой рывков; короткий дёрнуться почти не успевает. */
-@media (hover: none) and (pointer: coarse) {
-  .more,
-  .grid:has(.card[data-open]) .card:not([data-open]) .more {
-    transition: grid-template-rows 0.22s var(--ease-out);
-  }
-  .card[data-open] .panel {
-    transition:
-      opacity 0.25s ease,
-      transform 0.28s var(--ease-out);
-  }
-}
-
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
@@ -338,12 +237,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .more,
-  .panel,
-  .card[data-open] .panel,
-  .chevron {
-    transition: none;
-  }
   [data-reveal="pending"] .card,
   [data-reveal="pending"] .card > * {
     opacity: 1;

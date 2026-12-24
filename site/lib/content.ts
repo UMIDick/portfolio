@@ -22,11 +22,11 @@ export async function getSite(): Promise<Site> {
   return readJson<Site>("site.json");
 }
 
-type ProjectRecord = Omit<Project, "sheets">;
+type ProjectRecord = Omit<Project, "sheets" | "renders">;
 
-async function readSheets(slug: string): Promise<Sheet[]> {
+async function readSheets(slug: string, dir = "sheets"): Promise<Sheet[]> {
   try {
-    return await readJson<Sheet[]>(path.join("sheets", `${slug}.json`));
+    return await readJson<Sheet[]>(path.join(dir, `${slug}.json`));
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw err;
@@ -36,7 +36,7 @@ async function readSheets(slug: string): Promise<Sheet[]> {
 export async function getProjects(): Promise<Project[]> {
   const records = (await readJson<ProjectRecord[]>("projects.json")).filter((p) => !p.hidden);
   return Promise.all(
-    records.map(async (p) => ({ ...p, sheets: await readSheets(p.slug) })),
+    records.map(async (p) => ({ ...p, sheets: await readSheets(p.slug), renders: await readSheets(p.slug, "renders") })),
   );
 }
 

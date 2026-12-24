@@ -89,6 +89,18 @@ const CARD_RIM = 0xe9e9ed;
 const CARD_RIM_WIDTH = 0.007;
 const CARD_RIM_OVERHANG = 0.0012;
 /** Торец плиты карточки. */
+/** Сеть моргнула — ещё две попытки: иначе из-за одного сбоя вся главная осталась бы без 3D. */
+async function retry<R>(get: () => Promise<R>): Promise<R> {
+  for (const wait of [500, 1500]) {
+    try {
+      return await get();
+    } catch {
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+  return get();
+}
+
 const CARD_SIDE = 0xa9a9b3;
 export const SLAB = 0.006;
 export const PARAPET = 0.012;
@@ -184,6 +196,8 @@ export interface ModelScene {
   scene: T.Scene;
   building: T.Group;
   clip: T.Plane;
+  /** Плоскость земли (мировая): ниже неё здание не рисуется; поднимается вместе со зданием. */
+  floor: T.Plane;
   scan: T.LineSegments;
   scanMat: T.LineBasicMaterial;
   /** Верх здания. */
@@ -299,7 +313,7 @@ export function preloadModels(list: ModelSource[], first?: string): Promise<void
 /** Картинка для текстуры; декодирование вне главного потока (createImageBitmap). */
 async function loadImage(url: string): Promise<ImageBitmap | HTMLImageElement> {
   try {
-    const blob = await (await fetch(url)).blob();
+    const blob = await (await retry(() => fetch(url))).blob();
     return await createImageBitmap(blob, {
       imageOrientation: "flipY",
       premultiplyAlpha: "none",
@@ -346,11 +360,11 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
   const disposables: { dispose: () => void }[] = [];
   const track = <D extends { dispose: () => void }>(x: D) => (disposables.push(x), x);
 
-  const data = (await (await fetch(`/projects/${slug}/model.json`)).json()) as ModelData;
+  const data = (await (await retry(() => fetch(`/projects/${slug}/model.json`))).json()) as ModelData;
   const [gltf, iconImg, plateImg] = await Promise.all([
     data.format === 2
       ? // Макет из IFC сжат gltfpack (meshopt + квантование)
-        new GLTFLoader().setMeshoptDecoder(meshoptDecoder()).loadAsync(`/projects/${slug}/${data.model}`)
+        retry(() => new GLTFLoader().setMeshoptDecoder(meshoptDecoder()).loadAsync(`/projects/${slug}/${data.model}`))
       : null,
     loadImage(icon),
     loadImage(`/projects/${slug}/plate.png`),
@@ -548,6 +562,8 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
 
   // ── Здание ──
   const clip = new Plane(new Vector3(0, -1, 0), 0);
+  // Земля: всё ниже неё (сваи, подвал, рельеф из BIM) не рисуется — иначе вылезает, когда здание приподнято
+  const floor = new Plane(new Vector3(0, 1, 0), 0.0003);
 
   // Контур из JSON: x вправо, z вниз по картинке. Фигура строится в плоскости XY
   // как (x, -z), после поворота на -90° вокруг X выдавливание идёт вверх по Y.
@@ -568,7 +584,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
       color: inkColor.clone().lerp(white, 0.35),
       roughness: 0.55,
       metalness: 0.05,
-      clippingPlanes: [clip],
+      clippingPlanes: [clip, floor],
       clipShadows: true,
     }),
   );
@@ -576,7 +592,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
     new THREE.MeshStandardMaterial({
       color: bgColor.clone().lerp(inkColor, 0.5),
       roughness: 0.7,
-      clippingPlanes: [clip],
+      clippingPlanes: [clip, floor],
       clipShadows: true,
     }),
   );
@@ -585,7 +601,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
       color: inkColor.clone().lerp(white, 0.15),
       transparent: true,
       opacity: 0.9,
-      clippingPlanes: [clip],
+      clippingPlanes: [clip, floor],
     }),
   );
   lineList.push({ mat: edgeMat, base: 0.9 });
@@ -725,7 +741,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
         roughness: 0.2,
         metalness: 0.3,
         side: THREE.DoubleSide,
-        clippingPlanes: [clip],
+        clippingPlanes: [clip, floor],
       }),
     );
     const glassMat = track(
@@ -736,7 +752,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
         transparent: true,
         opacity: 0.45,
         depthWrite: false,
-        clippingPlanes: [clip],
+        clippingPlanes: [clip, floor],
       }),
     );
     const frameMat = track(
@@ -744,7 +760,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
         color: inkColor.clone().lerp(white, 0.5),
         transparent: true,
         opacity: 0.85,
-        clippingPlanes: [clip],
+        clippingPlanes: [clip, floor],
       }),
     );
     lineList.push({ mat: frameMat, base: 0.85 });
@@ -823,7 +839,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
         new THREE.MeshStandardMaterial({
           color: white.clone().lerp(inkColor, 0.3),
           roughness: 0.6,
-          clippingPlanes: [clip],
+          clippingPlanes: [clip, floor],
           clipShadows: true,
         }),
       );
@@ -869,7 +885,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
           metalness: 0.05,
           flatShading: true,
           side: THREE.DoubleSide,
-          clippingPlanes: [clip],
+          clippingPlanes: [clip, floor],
           clipShadows: true,
           ...extra,
         }),
@@ -923,7 +939,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
           color: mix(inkColor, white, 0.2),
           transparent: true,
           opacity: 0.5,
-          clippingPlanes: [clip],
+          clippingPlanes: [clip, floor],
         }),
       ),
       lines: track(
@@ -931,7 +947,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
           color: mix(inkColor, white, 0.5),
           transparent: true,
           opacity: 0.45,
-          clippingPlanes: [clip],
+          clippingPlanes: [clip, floor],
         }),
       ),
     };
@@ -1096,6 +1112,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
     scene,
     building,
     clip,
+    floor,
     scan,
     scanMat,
     totalH,

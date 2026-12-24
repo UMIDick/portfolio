@@ -27,7 +27,7 @@ import styles from "./ProjectCards.module.css";
  * При возврате (proj-close) иконка прилетает в свою плоскую карточку, и после
  * перехода карточки снова оживают.
  *
- * Название и номера листов — HTML-подписи (.cap) на тех же местах, что на значке:
+ * Название — HTML-подпись (.cap) на тех же местах, что на значке:
  * на вращающейся плите текст половину оборота стоял бы вверх ногами.
  *
  * Без 3D (≤760 px, нет WebGL, ошибка загрузки) остаются плоские карточки.
@@ -552,6 +552,7 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       const s = buildScale(c);
       const rise = buildRise(c);
       const hw = h * s + rise;
+      m.floor.constant = 0.0003 - rise;
       m.clip.constant = h <= 0 ? -0.001 : hw + 0.0005;
       const low = h < m.totalH * SHADOW_RAMP;
       if (h <= 0 || (!low && (++c.shadowTick % 3 === 0 || h >= m.totalH))) c.shadowDirty = true;

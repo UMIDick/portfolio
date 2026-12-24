@@ -46,7 +46,7 @@ DEBUG_DIR = ROOT / ".model-debug"
 SRC_DIR = ROOT.parent / "assets" / "revit files" / "nukus"
 # Цвета карточки — как у квартиры (ответ владельца 9: «Nukus в цветах квартиры»); те же, что palette
 # у nukus в content/projects.json (поменять — в обоих местах).
-PALETTE = {"bg": "#3a2f2c", "ink": "#b39373"}
+PALETTE = {"bg": "#3f2d3b", "ink": "#c08aa5"}
 
 
 def load(name, file):

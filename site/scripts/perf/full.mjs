@@ -7,7 +7,7 @@ import { writeFileSync } from "node:fs";
 import { launch, sleep, W, H, out } from "./driver.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
-const SLUG = process.env.SLUG ?? "school";
+const SLUG = process.env.SLUG ?? "nurafshon";
 const d = await launch();
 const shot = async (name) => {
   if (!process.env.SHOT) return;

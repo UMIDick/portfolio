@@ -15,7 +15,7 @@ from PIL import Image
 FONT = "file:///C:/Claude/portfolio/site/public/fonts/GOST_A.ttf"
 W, H, HDR = 2560, 1811, 84
 C = dict(body="#3c2827", light="#bd9f83", hdrl="#634743", plate="#c7ab91", dark="#2e1f1e")
-TITLE, SUBTITLE = "КВАРТИРА NURAFSHON", "ИНТЕРЬЕР КВАРТИРЫ · XONADON, 2026"
+TITLE, SUBTITLE = "КВАРТИРА NURAFSHON", "ИНТЕРЬЕР КВАРТИРЫ · XONADON, 2025"
 ROOMS = [("studio", "Студия", "39,7"), ("bedroom", "Спальня", "11,4"), ("kids", "Детская", "11,7"), ("bath", "Санузел", "4,6")]
 RENDERS = Path(r"C:/Claude/work/projects/Интерьер 06.12.2026/files")
 # Вариант Б: рендеры 3ds Max по помещениям (подобраны по виду)
