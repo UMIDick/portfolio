@@ -1,0 +1,97 @@
+{
+ "profile": "телефон",
+ "gpu": "low",
+ "results": [
+  {
+   "screen": "главная: обложка",
+   "gpu": 31,
+   "main": 2.6,
+   "script": 1,
+   "recalcPerSec": 0.3,
+   "layoutPerSec": 0.3,
+   "raf": {},
+   "drawsPerSec": 0,
+   "mTrisPerSec": 0,
+   "anims": [
+    "glow-drift-a::before ∞",
+    "glow-drift-b::after ∞",
+    "rise (вне окна)"
+   ],
+   "ablate": {
+    "без размытия стекла": 19.4,
+    "без теней": 20,
+    "без свечения фона": 0.1,
+    "свечение стоит": 0.2,
+    "без 3D-холста": 20
+   }
+  },
+  {
+   "screen": "резюме",
+   "gpu": 29.6,
+   "main": 38.4,
+   "script": 1.3,
+   "recalcPerSec": 60.1,
+   "layoutPerSec": 0.3,
+   "raf": {},
+   "drawsPerSec": 0,
+   "mTrisPerSec": 0,
+   "anims": [
+    "glow-drift-a::before ∞",
+    "glow-drift-b::after ∞",
+    "rise (вне окна)"
+   ],
+   "ablate": {
+    "без размытия стекла": 21.3,
+    "без теней": 24.7,
+    "без свечения фона": 0.1,
+    "свечение стоит": 0.1,
+    "без 3D-холста": 36.9
+   }
+  },
+  {
+   "screen": "проекты",
+   "gpu": 22,
+   "main": 2.2,
+   "script": 0.9,
+   "recalcPerSec": 0,
+   "layoutPerSec": 0,
+   "raf": {},
+   "drawsPerSec": 0,
+   "mTrisPerSec": 0,
+   "anims": [
+    "glow-drift-a::before ∞",
+    "glow-drift-b::after ∞",
+    "rise (вне окна)"
+   ],
+   "ablate": {
+    "без размытия стекла": 19.8,
+    "без теней": 18.9,
+    "без свечения фона": 0,
+    "свечение стоит": 0.1,
+    "без 3D-холста": 36.9
+   }
+  },
+  {
+   "screen": "контакты",
+   "gpu": 35.3,
+   "main": 1.7,
+   "script": 0.9,
+   "recalcPerSec": 0,
+   "layoutPerSec": 0,
+   "raf": {},
+   "drawsPerSec": 0,
+   "mTrisPerSec": 0,
+   "anims": [
+    "glow-drift-a::before ∞",
+    "glow-drift-b::after ∞"
+   ],
+   "ablate": {
+    "без размытия стекла": 30.6,
+    "без теней": 21,
+    "без свечения фона": 0.1,
+    "свечение стоит": 0.1,
+    "без 3D-холста": 26.3
+   }
+  }
+ ]
+}

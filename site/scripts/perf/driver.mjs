@@ -6,6 +6,10 @@
  * Chrome — переменная CHROME (по умолчанию стандартный путь установки);
  * профиль браузера и результаты — в site/.perf (OUT_DIR). COLD=1 — чистый профиль
  * (холодные кэши кода и шейдеров, как у первого визита), CPU=4 — замедление процессора.
+ * LAPTOP=1 — ноутбук владельца (Acer, 1920×1080 при 150 %): окно 1280×548, DPR 1,5, CPU 4×
+ * (VW, VH, DPR — свои размеры); MOBILE=1 — телефон 390×844, DPR 3, CPU 4×.
+ * GPU=low — встроенная видеокарта вместо дискретной (ближе к устройствам владельца).
+ * NET=4g — сеть «быстрый 4G» (9 Мбит/с, 170 мс); PROFILE=<имя> — отдельный профиль браузера.
  */
 import { spawn } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -17,8 +21,10 @@ mkdirSync(OUT_DIR, { recursive: true });
 export const out = (name) => path.join(OUT_DIR, name);
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export const W = 1600;
-export const H = 1000;
+// LAPTOP=1 — окно ноутбука владельца; координаты ввода (W×H) — в CSS-пикселях этого окна
+export const LAPTOP = !!process.env.LAPTOP;
+export const W = Number(process.env.VW ?? (LAPTOP ? 1280 : 1600));
+export const H = Number(process.env.VH ?? (LAPTOP ? 548 : 1000));
 // MOBILE=1 — эмуляция телефона (метрики устройства, тач, DPR 3, замедление CPU по умолчанию 4×);
 // координаты ввода и rect() — в CSS-пикселях эмулированного окна MW×MH
 export const MOBILE = !!process.env.MOBILE;
@@ -60,9 +66,9 @@ const COLLECTOR = `
   setTimeout(loop, 4);
 `;
 
-export async function launch({ port = 9333, cpu = Number(process.env.CPU ?? (MOBILE ? 4 : 1)) } = {}) {
-  const dir = path.join(OUT_DIR, "chrome-profile");
-  if (process.env.COLD) rmSync(dir, { recursive: true, force: true });
+export async function launch({ port = Number(process.env.PORT ?? 9333), cpu = Number(process.env.CPU ?? (MOBILE || LAPTOP ? 4 : 1)) } = {}) {
+  const dir = path.join(OUT_DIR, "chrome-profile" + (process.env.PROFILE ? "-" + process.env.PROFILE : ""));
+  if (process.env.COLD) rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   mkdirSync(dir, { recursive: true });
   const chrome = spawn(
     process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -73,6 +79,7 @@ export async function launch({ port = 9333, cpu = Number(process.env.CPU ?? (MOB
       "--window-position=0,0",
       // без окна на экране (видеокарта та же)
       ...(process.env.HEADLESS ? ["--headless=new"] : []),
+      ...(process.env.GPU === "low" ? ["--force_low_power_gpu"] : []),
       "--no-first-run",
       "--no-default-browser-check",
       "--disable-extensions",
@@ -124,6 +131,12 @@ export async function launch({ port = 9333, cpu = Number(process.env.CPU ?? (MOB
   await send("Runtime.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", { source: COLLECTOR });
   if (cpu > 1) await send("Emulation.setCPUThrottlingRate", { rate: cpu });
+  if (process.env.NET === "4g") {
+    await send("Network.enable");
+    await send("Network.emulateNetworkConditions", { offline: false, latency: 170, downloadThroughput: (9e6 / 8) * 0.9, uploadThroughput: (1.5e6 / 8) * 0.9 });
+  }
+  if (LAPTOP || process.env.VW)
+    await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: Number(process.env.DPR ?? (LAPTOP ? 1.5 : 1)), mobile: false });
   if (MOBILE) {
     await send("Emulation.setDeviceMetricsOverride", {
       width: MW,
@@ -237,6 +250,7 @@ export async function launch({ port = 9333, cpu = Number(process.env.CPU ?? (MOB
           "v8.execute",
           "benchmark",
           "loading",
+          ...(process.env.JSPROF ? ["disabled-by-default-v8.cpu_profiler", "disabled-by-default-v8.gc"] : []),
           // SKIA=1 — какие шейдеры компилирует GPU-процесс (первый визит: first.mjs)
           ...(process.env.SKIA ? ["skia.shaders", "disabled-by-default-skia.shaders", "skia.gpu", "disabled-by-default-skia.gpu"] : []),
         ],
@@ -275,7 +289,11 @@ export async function launch({ port = 9333, cpu = Number(process.env.CPU ?? (MOB
       writeFileSync(out(file), await evaluate("JSON.stringify(window.__prof)"));
       console.log("prof", out(file));
     },
-    close: () => {
+    /** Закрыть браузер и дождаться конца процесса (кэши профиля дописаны — повторный заход честный). */
+    close: async () => {
+      const gone = new Promise((r) => chrome.once("exit", r));
+      await Promise.race([send("Browser.close").catch(() => {}), sleep(1500)]);
+      await Promise.race([gone, sleep(6000)]);
       ws.close();
       chrome.kill();
     },

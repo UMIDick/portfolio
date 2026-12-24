@@ -1,0 +1,465 @@
+{
+ "главная: первые 6 секунд, обложка": {
+  "files": 41,
+  "mb": 1.38,
+  "top": [
+   {
+    "url": "/projects/datacentr/sheets/01.jpg",
+    "kb": 479,
+    "from": 10.6,
+    "to": 11.4
+   },
+   {
+    "url": "/i/2560/projects/datacentr/cover-2.webp",
+    "kb": 169,
+    "from": 6.9,
+    "to": 7.4
+   },
+   {
+    "url": "/i/2560/projects/datacentr/sheets/01.webp",
+    "kb": 151,
+    "from": 10.6,
+    "to": 11.1
+   },
+   {
+    "url": "/i/1080/projects/datacentr/sheets/02.webp",
+    "kb": 76,
+    "from": 7.1,
+    "to": 7.6
+   },
+   {
+    "url": "/_next/static/chunks/2qyr2zzqw7k6q.js",
+    "kb": 65,
+    "from": 1.5,
+    "to": 2.3
+   },
+   {
+    "url": "/i/1080/projects/datacentr/sheets/03.webp",
+    "kb": 63,
+    "from": 7.1,
+    "to": 7.6
+   },
+   {
+    "url": "/i/1080/projects/datacentr/sheets/05.webp",
+    "kb": 53,
+    "from": 7.4,
+    "to": 7.6
+   },
+   {
+    "url": "/i/1080/projects/datacentr/sheets/04.webp",
+    "kb": 51,
+    "from": 7.1,
+    "to": 7.5
+   },
+   {
+    "url": "/_next/static/chunks/3m7zad-i35232.js",
+    "kb": 40,
+    "from": 1.5,
+    "to": 2.2
+   },
+   {
+    "url": "/i/1080/projects/datacentr/sheets/01.webp",
+    "kb": 38,
+    "from": 7.1,
+    "to": 7.5
+   },
+   {
+    "url": "/icons/telegram-plane-tight.png",
+    "kb": 21,
+    "from": 2.3,
+    "to": 2.5
+   },
+   {
+    "url": "/i/640/icons/nukus-full-2.webp",
+    "kb": 21,
+    "from": 2.6,
+    "to": 3.1
+   },
+   {
+    "url": "/fonts/GOST_A.ttf",
+    "kb": 20,
+    "from": 2.3,
+    "to": 3
+   },
+   {
+    "url": "/i/640/icons/nukus-head-2.webp",
+    "kb": 19,
+    "from": 2.6,
+    "to": 3.1
+   }
+  ],
+  "oversize": []
+ },
+ "главная: резюме и проекты": {
+  "files": 29,
+  "mb": 5.44,
+  "top": [
+   {
+    "url": "/projects/nukus/model.glb",
+    "kb": 1602,
+    "from": 24.8,
+    "to": 26.7
+   },
+   {
+    "url": "/projects/datacentr/model.glb",
+    "kb": 1532,
+    "from": 22.4,
+    "to": 24.4
+   },
+   {
+    "url": "/projects/nurafshon/model.glb",
+    "kb": 1439,
+    "from": 17.1,
+    "to": 18.9
+   },
+   {
+    "url": "/_next/static/chunks/33ithmwsjhhha.js",
+    "kb": 191,
+    "from": 16.3,
+    "to": 16.7
+   },
+   {
+    "url": "/projects/datacentr/plate.png",
+    "kb": 191,
+    "from": 22.4,
+    "to": 23
+   },
+   {
+    "url": "/projects/nurafshon/plate.png",
+    "kb": 123,
+    "from": 17.1,
+    "to": 17.6
+   },
+   {
+    "url": "/icons/nukus-head-2.png",
+    "kb": 110,
+    "from": 24.8,
+    "to": 25.2
+   },
+   {
+    "url": "/icons/datacentr-head-2.png",
+    "kb": 95,
+    "from": 22.4,
+    "to": 22.8
+   },
+   {
+    "url": "/projects/nukus/plate.png",
+    "kb": 60,
+    "from": 24.8,
+    "to": 25.1
+   },
+   {
+    "url": "/icons/nurafshon-head-2.png",
+    "kb": 54,
+    "from": 17.1,
+    "to": 17.5
+   },
+   {
+    "url": "/i/1080/projects/nurafshon/sheets/01.webp",
+    "kb": 38,
+    "from": 27.9,
+    "to": 28.1
+   },
+   {
+    "url": "/i/1080/projects/nurafshon/sheets/02.webp",
+    "kb": 34,
+    "from": 29.2,
+    "to": 29.4
+   },
+   {
+    "url": "/i/1080/projects/nurafshon/sheets/04.webp",
+    "kb": 29,
+    "from": 31.6,
+    "to": 31.8
+   },
+   {
+    "url": "/i/1080/projects/nurafshon/sheets/03.webp",
+    "kb": 27,
+    "from": 30.4,
+    "to": 30.6
+   }
+  ],
+  "oversize": []
+ },
+ "проект Nurafshon: первый экран": {
+  "files": 25,
+  "mb": 0.59,
+  "top": [
+   {
+    "url": "/i/1600/projects/nurafshon/renders/01.webp",
+    "kb": 119,
+    "from": 34,
+    "to": 34.4
+   },
+   {
+    "url": "/i/640/projects/nurafshon/renders/14.webp",
+    "kb": 48,
+    "from": 34,
+    "to": 34.9
+   },
+   {
+    "url": "/i/640/projects/nurafshon/renders/15.webp",
+    "kb": 42,
+    "from": 34,
+    "to": 34.9
+   },
+   {
+    "url": "/i/1080/projects/nurafshon/sheets/05.webp",
+    "kb": 38,
+    "from": 34,
+    "to": 34.3
+   },
+   {
+    "url": "/i/640/projects/nurafshon/renders/11.webp",
+    "kb": 37,
+    "from": 34,
+    "to": 34.7
+   },
+   {
+    "url": "/i/1080/projects/nurafshon/sheets/06.webp",
+    "kb": 35,
+    "from": 34,
+    "to": 34.3
+   },
+   {
+    "url": "/i/640/projects/nurafshon/renders/10.webp",
+    "kb": 32,
+    "from": 34,
+    "to": 34.7
+   },
+   {
+    "url": "/i/640/projects/nurafshon/renders/05.webp",
+    "kb": 28,
+    "from": 34,
+    "to": 34.5
+   },
+   {
+    "url": "/i/640/projects/nurafshon/renders/06.webp",
+    "kb": 28,
+    "from": 34,
+    "to": 34.5
+   },
+   {
+    "url": "/i/640/projects/nurafshon/renders/08.webp",
+    "kb": 28,
+    "from": 34,
+    "to": 34.6
+   },
+   {
+    "url": "/i/640/projects/nurafshon/renders/07.webp",
+    "kb": 27,
+    "from": 34,
+    "to": 34.5
+   },
+   {
+    "url": "/i/640/projects/nurafshon/renders/12.webp",
+    "kb": 27,
+    "from": 34,
+    "to": 34.7
+   },
+   {
+    "url": "/i/640/projects/nurafshon/renders/01.webp",
+    "kb": 21,
+    "from": 34,
+    "to": 34.3
+   },
+   {
+    "url": "/i/640/projects/nurafshon/renders/13.webp",
+    "kb": 19,
+    "from": 34,
+    "to": 34.7
+   }
+  ],
+  "oversize": [
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/01.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/02.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/03.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/04.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/05.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/06.webp",
+    "file": 440,
+    "need": 234
+   }
+  ]
+ },
+ "проект Nurafshon: второй экран": {
+  "files": 0,
+  "mb": 0,
+  "top": [],
+  "oversize": [
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/01.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/02.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/03.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/04.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/05.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/06.webp",
+    "file": 440,
+    "need": 234
+   }
+  ]
+ },
+ "прогулка: 25 секунд": {
+  "files": 134,
+  "mb": 13.6,
+  "top": [
+   {
+    "url": "/c/nurafshon-walk00/walk/max/xol.glb?v=2026-12-14T21%3A36%3A02",
+    "kb": 8718,
+    "from": 59.3,
+    "to": 69.7
+   },
+   {
+    "url": "/c/nurafshon-walk00/walk/max/lm/xol-day.webp?v=2026-12-14T21%3A36%3A02",
+    "kb": 936,
+    "from": 59.3,
+    "to": 61.6
+   },
+   {
+    "url": "/c/nurafshon-walk00/walk/max/lm/detskiy-day.webp?v=2026-12-14T21%3A36%3A02",
+    "kb": 910,
+    "from": 77.7,
+    "to": 79.3
+   },
+   {
+    "url": "/c/nurafshon-walk00/walk/max/lm/spalni-day.webp?v=2026-12-14T21%3A36%3A02",
+    "kb": 776,
+    "from": 74.1,
+    "to": 75.5
+   },
+   {
+    "url": "/c/nurafshon-walk00/walk/max/detskiy-lo.glb?v=2026-12-14T21%3A36%3A02",
+    "kb": 552,
+    "from": 77.7,
+    "to": 79
+   },
+   {
+    "url": "/c/nurafshon-walk00/walk/max/sanuzel-lo.glb?v=2026-12-14T21%3A36%3A02",
+    "kb": 535,
+    "from": 76.2,
+    "to": 77.2
+   },
+   {
+    "url": "/c/nurafshon-walk00/walk/max/spalni-lo.glb?v=2026-12-14T21%3A36%3A02",
+    "kb": 419,
+    "from": 74.1,
+    "to": 75.1
+   },
+   {
+    "url": "/c/nurafshon-walk00/walk/max/lm/sanuzel-day.webp?v=2026-12-14T21%3A36%3A02",
+    "kb": 306,
+    "from": 76.2,
+    "to": 77
+   },
+   {
+    "url": "/assets/index-Cpr34uDv.js",
+    "kb": 231,
+    "from": 55.8,
+    "to": 56.3
+   },
+   {
+    "url": "/assets/draco_decoder-Z1_iN-Ht.wasm",
+    "kb": 188,
+    "from": 59.3,
+    "to": 59.9
+   },
+   {
+    "url": "/assets/walk3d-CdEzKkMg.js",
+    "kb": 98,
+    "from": 58,
+    "to": 58.3
+   },
+   {
+    "url": "/assets/geist-B1xfCCnK.woff2",
+    "kb": 37,
+    "from": 56.5,
+    "to": 56.7
+   },
+   {
+    "url": "/assets/ui-3fwgpYes.js",
+    "kb": 32,
+    "from": 57.7,
+    "to": 57.9
+   },
+   {
+    "url": "/c/nurafshon-walk00/walk/max/walk.json",
+    "kb": 25,
+    "from": 57.4,
+    "to": 57.6
+   }
+  ],
+  "oversize": [
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/01.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/02.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/03.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/04.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/05.webp",
+    "file": 440,
+    "need": 234
+   },
+   {
+    "src": "/i/1080/projects/nurafshon/sheets/06.webp",
+    "file": 440,
+    "need": 234
+   }
+  ]
+ }
+}

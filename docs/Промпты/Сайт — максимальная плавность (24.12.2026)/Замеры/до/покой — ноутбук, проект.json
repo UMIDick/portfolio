@@ -1,0 +1,55 @@
+{
+ "profile": "ноутбук",
+ "gpu": "low",
+ "results": [
+  {
+   "screen": "проект: первый экран",
+   "gpu": 30.9,
+   "main": 59,
+   "script": 25.3,
+   "recalcPerSec": 93.5,
+   "layoutPerSec": 0,
+   "raf": {
+    "0k4qqix84xkq4.js:16355": 93
+   },
+   "drawsPerSec": 1668,
+   "mTrisPerSec": 29,
+   "anims": [
+    "rise (вне окна)",
+    "rise (вне окна)",
+    "rise (вне окна)",
+    "Cta-module__UTGWka__cta-wave::before ∞",
+    "Cta-module__UTGWka__cta-wave::after ∞"
+   ],
+   "ablate": {
+    "без размытия стекла": 24.5,
+    "без теней": 28.3,
+    "без свечения фона": 30.4,
+    "свечение стоит": 30,
+    "без 3D-холста": 28.8
+   }
+  },
+  {
+   "screen": "проект: второй экран",
+   "gpu": 0,
+   "main": 1.2,
+   "script": 0.4,
+   "recalcPerSec": 1.1,
+   "layoutPerSec": 0,
+   "raf": {},
+   "drawsPerSec": 0,
+   "mTrisPerSec": 0,
+   "anims": [
+    "Cta-module__UTGWka__cta-wave::before ∞",
+    "Cta-module__UTGWka__cta-wave::after ∞"
+   ],
+   "ablate": {
+    "без размытия стекла": 0.3,
+    "без теней": 0.1,
+    "без свечения фона": 0.1,
+    "свечение стоит": 0.1,
+    "без 3D-холста": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+
+## обложка → резюме
+пересчёт 40 мс / 246 эл. @480 o@0kgoj8x0r_12:25209
+      1 ScheduleStyle | data-reveal | DIV class='Resume-module__Q9WOHG__reveal' | a@0kgoj8x0r_12:1:24848 < s.threshold@0kgoj8x0r_12:1:25079
+      1 StyleInvalidator | Invalidation set invalidates subtree | [data-reveal="pending"] .ToolCards-module__cYSUna__card > *;[data-reveal="pending"] .ToolCards-module__cYSUna__card > * | DIV class='Resume-module__Q9WOHG__reveal'
+      1 StyleRecalc | Related style rule | DIV class='Resume-module__Q9WOHG__reveal' | a@0kgoj8x0r_12:1:24848 < s.threshold@0kgoj8x0r_12:1:25079
+
+## резюме → проекты
+пересчёт 57 мс / 845 эл. @501 o@0kgoj8x0r_12:25209
+      2 StyleInvalidator | Invalidation set invalidates self | HTML
+      1 StyleRecalc | ViewTransition | HTML
+      1 StyleRecalc | ViewTransition | ::view-transition
+      1 StyleRecalc | ViewTransition | DIV class='page-module__y7JjWq__cover rise'
+      1 StyleRecalc | ViewTransition | DIV class='gpu-warm-page'
+      1 StyleRecalc | ViewTransition | DIV class='gpu-warm-new2'
+      1 StyleRecalc | PseudoClass | :active_view_transition | HTML
+
+## открытие проекта
+пересчёт 177 мс / 748 эл. @1789 
+      1 StyleRecalc | PseudoClass | :active_view_transition | HTML | document.startViewTransition@3voj8mt-a7q9:1:4866 < ?@2qyr2zzqw7k6:1:166540 < ?@2qyr2zzqw7k6:1:168632
+      1 ScheduleStyle | active-view-transition | HTML | document.startViewTransition@3voj8mt-a7q9:1:4866 < ?@2qyr2zzqw7k6:1:166540 < ?@2qyr2zzqw7k6:1:168632
+      1 StyleInvalidator | Invalidation set invalidates self | HTML
+      1 StyleRecalc | Related style rule | HTML | document.startViewTransition@3voj8mt-a7q9:1:4866 < ?@2qyr2zzqw7k6:1:166540 < ?@2qyr2zzqw7k6:1:168632
+      1 StyleRecalc | PseudoClass | :active_view_transition_type | HTML | document.startViewTransition@3voj8mt-a7q9:1:4866 < ?@2qyr2zzqw7k6:1:166540 < ?@2qyr2zzqw7k6:1:168632
+пересчёт 47 мс / 344 эл. @2323 un@2qyr2zzqw7k6:131562 < ut@2qyr2zzqw7k6:130961 < un@2qyr2zzqw7k6:132221
+      1 StyleRecalc | PlatformColorChange | HTML | un@2qyr2zzqw7k6:1:131220 < ut@2qyr2zzqw7k6:1:130961 < un@2qyr2zzqw7k6:1:131956
+      1 StyleRecalc | PlatformColorChange | HTML | fm@2qyr2zzqw7k6:1:212637 < uu@2qyr2zzqw7k6:1:135314 < uo@2qyr2zzqw7k6:1:133329
+      1 StyleRecalc | Node was inserted into tree | DIV | e@2qyr2zzqw7k6:1:138596 < e@2qyr2zzqw7k6:1:138896 < e@2qyr2zzqw7k6:1:138863
+      1 StyleRecalc | Affected by :has() | BODY | e@2qyr2zzqw7k6:1:138596 < e@2qyr2zzqw7k6:1:138896 < e@2qyr2zzqw7k6:1:138863
+      1 StyleRecalc | PseudoClass | :focus | A class='ProjectCards-module__EtCw5G__card' | un@2qyr2zzqw7k6:1:131562 < ut@2qyr2zzqw7k6:1:130961 < un@2qyr2zzqw7k6:1:132221
+      1 StyleRecalc | PseudoClass | :focus-visible | A class='ProjectCards-module__EtCw5G__card' | un@2qyr2zzqw7k6:1:131562 < ut@2qyr2zzqw7k6:1:130961 < un@2qyr2zzqw7k6:1:132221
+      1 ScheduleStyle | has | DIV class='ProjectCards-module__EtCw5G__grid' | un@2qyr2zzqw7k6:1:131562 < ut@2qyr2zzqw7k6:1:130961 < un@2qyr2zzqw7k6:1:132221
+пересчёт 29 мс / 217 эл. @2606 update@2qyr2zzqw7k6:166705 < update@3voj8mt-a7q9:5108
+      3 StyleInvalidator | Invalidation set matched class | :is(.ProjectCards-module__EtCw5G__grid:has(.ProjectCards-module__EtCw5G__card:hover) .ProjectCards-module__EtCw5G__card:not(:hover) .ProjectCards-module__EtCw5G__icon, .ProjectCards-module__EtCw5G__grid:has(.ProjectCards-module__EtCw5G__card:focus-visible) .ProjectCards-module_
+      3 StyleRecalc | Related style rule | DIV class='ProjectCards-module__EtCw5G__icon' | un@2qyr2zzqw7k6:1:131562 < ut@2qyr2zzqw7k6:1:130961 < un@2qyr2zzqw7k6:1:132221
+      1 StyleInvalidator | Element has pending invalidation list | DIV class='ProjectCards-module__EtCw5G__grid'
+      1 StyleRecalc | Affected by :has() | BODY | un@2qyr2zzqw7k6:1:131562 < ut@2qyr2zzqw7k6:1:130961 < un@2qyr2zzqw7k6:1:132221
+      1 StyleRecalc | Affected by :has() | BODY | un@2qyr2zzqw7k6:1:131562 < ut@2qyr2zzqw7k6:1:130961 < un@2qyr2zzqw7k6:1:131956
+      1 StyleRecalc | Node was inserted into tree | MAIN | e@2qyr2zzqw7k6:1:138596 < e@2qyr2zzqw7k6:1:138863 < e@2qyr2zzqw7k6:1:138863
+      1 StyleRecalc | Affected by :has() | BODY | e@2qyr2zzqw7k6:1:138596 < e@2qyr2zzqw7k6:1:138863 < e@2qyr2zzqw7k6:1:138863
+пересчёт 29 мс / 136 эл. @2812 
+      1 StyleRecalc | Inline CSS style declaration was mutated | SECTION class='page-module__y7JjWq__sheetsSection' | ?@2ibdmf8vc5c8:1:7705
+пересчёт 46 мс / 191 эл. @4074 
+      1 StyleRecalc | Inline CSS style declaration was mutated | SECTION class='page-module__y7JjWq__sheetsSection' | ?@2ibdmf8vc5c8:1:7705
+пересчёт 54 мс / 191 эл. @4161 
+      1 StyleInvalidator | Element has pending invalidation list | DIV class='page-module__y7JjWq__coverStage'
+      1 StyleInvalidator | Invalidation set matched class | .page-module__y7JjWq__coverStage[data-model="on"] .page-module__y7JjWq__cover | DIV class='page-module__y7JjWq__cover rise'
+      1 StyleRecalc | Related style rule | DIV class='page-module__y7JjWq__cover rise' | c@2ibdmf8vc5c8:1:6029 < ?@2ibdmf8vc5c8:1:7455
+      1 StyleInvalidator | Invalidation set matched tagName | .page-module__y7JjWq__coverStage[data-model="on"] .page-module__y7JjWq__cover img | IMG
+      1 StyleRecalc | Related style rule | IMG | c@2ibdmf8vc5c8:1:6029 < ?@2ibdmf8vc5c8:1:7455
+      1 StyleInvalidator | Element has pending invalidation list | DIV class='ProjectModel-module__EsXrDa__root'
+      1 StyleRecalc | Inline CSS style declaration was mutated | SECTION class='page-module__y7JjWq__sheetsSection' | ?@2ibdmf8vc5c8:1:7705
+пересчёт 75 мс / 423 эл. @4258 
+      1 StyleRecalc | ViewTransition | HTML
+      1 StyleRecalc | ViewTransition | ::view-transition
+      1 StyleRecalc | ViewTransition | MAIN
+      1 StyleRecalc | ViewTransition | DIV class='page-module__y7JjWq__cover rise'
+      1 StyleRecalc | PseudoClass | :active_view_transition | HTML
+      1 ScheduleStyle | active-view-transition | HTML
+      1 StyleInvalidator | Invalidation set invalidates self | HTML
+пересчёт 9 мс / 115 эл. @4586 
+      38 StyleRecalc | Animation | LI class='SheetGallery-module__NYBLuG__slide'
+      16 StyleRecalc | Animation | SPAN class='SheetGallery-module__NYBLuG__caption'
+      16 StyleRecalc | Animation | SPAN class='SheetGallery-module__NYBLuG__paper'
+      2 StyleRecalc | Animation | ::before
+      1 StyleRecalc | Animation | DIV class='page-module__y7JjWq__cover rise'
+      1 StyleRecalc | Animation | IMG
+      1 StyleRecalc | Animation | SPAN class='Cta-module__UTGWka__ctaBody'
+пересчёт 8 мс / 115 эл. @4617 
+      38 StyleRecalc | Animation | LI class='SheetGallery-module__NYBLuG__slide'
+      16 StyleRecalc | Animation | SPAN class='SheetGallery-module__NYBLuG__caption'
+      16 StyleRecalc | Animation | SPAN class='SheetGallery-module__NYBLuG__paper'
+      2 StyleRecalc | Animation | ::before
+      1 StyleRecalc | Animation | DIV class='page-module__y7JjWq__cover rise'
+      1 StyleRecalc | Animation | IMG
+      1 StyleRecalc | Animation | SPAN class='Cta-module__UTGWka__ctaBody'
+пересчёт 9 мс / 113 эл. @4644 c@2ibdmf8vc5c8:6029 < @2ibdmf8vc5c8:7455
+      38 StyleRecalc | Animation | LI class='SheetGallery-module__NYBLuG__slide'
+      16 StyleRecalc | Animation | SPAN class='SheetGallery-module__NYBLuG__caption'
+      16 StyleRecalc | Animation | SPAN class='SheetGallery-module__NYBLuG__paper'
+      2 StyleRecalc | Animation | ::before
+      1 StyleRecalc | Animation | SPAN class='Cta-module__UTGWka__ctaBody'
+пересчёт 8 мс / 111 эл. @4676 
+      38 StyleRecalc | Animation | LI class='SheetGallery-module__NYBLuG__slide'
+      15 StyleRecalc | Animation | SPAN class='SheetGallery-module__NYBLuG__caption'
+      15 StyleRecalc | Animation | SPAN class='SheetGallery-module__NYBLuG__paper'
+      2 StyleRecalc | Animation | ::before
+      1 StyleRecalc | Animation | SPAN class='Cta-module__UTGWka__ctaBody'
+пересчёт 7 мс / 101 эл. @4955 
+      37 StyleRecalc | Animation | LI class='SheetGallery-module__NYBLuG__slide'
+      12 StyleRecalc | Animation | SPAN class='SheetGallery-module__NYBLuG__caption'
+      12 StyleRecalc | Animation | SPAN class='SheetGallery-module__NYBLuG__paper'
+      2 StyleRecalc | Animation | ::before
+      1 StyleRecalc | Animation | ::after
+пересчёт 7 мс / 101 эл. @4984 
+      37 StyleRecalc | Animation | LI class='SheetGallery-module__NYBLuG__slide'
+      12 StyleRecalc | Animation | SPAN class='SheetGallery-module__NYBLuG__caption'
+      12 StyleRecalc | Animation | SPAN class='SheetGallery-module__NYBLuG__paper'
+      2 StyleRecalc | Animation | ::before
+      1 StyleRecalc | Animation | ::after

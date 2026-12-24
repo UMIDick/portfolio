@@ -1,0 +1,1640 @@
+{
+ "meta": {
+  "profile": "телефон 390×844",
+  "visit": "первый",
+  "gpu": "main",
+  "net": "локально",
+  "trace": true,
+  "load": 34,
+  "date": "2026-12-24T18:58:49.175Z",
+  "loadEnd": 60
+ },
+ "errors": [],
+ "steps": [
+  {
+   "name": "прокрутка ко второму экрану",
+   "frames": 278,
+   "worst": [
+    50,
+    30,
+    20,
+    20,
+    20
+   ],
+   "over33": 1,
+   "over50": 0,
+   "over": 125,
+   "long": [
+    {
+     "ms": 50,
+     "at": 128,
+     "why": {
+      "main": {},
+      "mainBusy": 5,
+      "gpu": {
+       "компоновка": 49
+      },
+      "gpuBusy": 50,
+      "shader": 48,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [],
+      "layouts": [],
+      "js": [
+       "(program) 9"
+      ],
+      "stacks": [],
+      "lead": "шейдеры",
+      "short": "шейдеры: main 5 [] · gpu 50 [компоновка 49] · компиляция шейдеров 48"
+     }
+    }
+   ],
+   "loaf": []
+  },
+  {
+   "name": "рендеры: свайп по ленте",
+   "frames": 258,
+   "worst": [
+    11,
+    10,
+    10,
+    10,
+    10
+   ],
+   "over33": 0,
+   "over50": 0,
+   "over": 0,
+   "long": [],
+   "loaf": []
+  },
+  {
+   "name": "рендер: открыть",
+   "frames": 118,
+   "worst": [
+    70,
+    50,
+    30,
+    20,
+    10
+   ],
+   "over33": 2,
+   "over50": 1,
+   "over": 100,
+   "long": [
+    {
+     "ms": 50,
+     "at": 121,
+     "why": {
+      "main": {
+       "JS": 3
+      },
+      "mainBusy": 8,
+      "gpu": {
+       "компоновка": 26,
+       "растр страницы": 23
+      },
+      "gpuBusy": 50,
+      "shader": 50,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [],
+      "layouts": [],
+      "js": [
+       "(program) 10"
+      ],
+      "stacks": [],
+      "lead": "шейдеры",
+      "short": "шейдеры: main 8 [JS 3] · gpu 50 [компоновка 26, растр страницы 23] · компиляция шейдеров 50"
+     }
+    },
+    {
+     "ms": 70,
+     "at": 411,
+     "why": {
+      "main": {
+       "стили": 33,
+       "JS": 15,
+       "раскладка": 10,
+       "отрисовка": 9
+      },
+      "mainBusy": 70,
+      "gpu": {
+       "вывод кадра (present)": 5
+      },
+      "gpuBusy": 7,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [
+       "27 мс / 362 эл."
+      ],
+      "layouts": [
+       "8 мс / 59 из 343"
+      ],
+      "js": [
+       "showModal 39",
+       "(program) 17",
+       "animate 4"
+      ],
+      "stacks": [
+       "(без имени)@341kaczt66ghc.js:5675 ← iw@2qyr2zzqw7k6q.js:117491 ← e@2qyr2zzqw7k6q.js:128909 44"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 70 [стили 33, JS 15, раскладка 10, отрисовка 9] · gpu 7 [вывод кадра (present) 5] · стили: 27 мс / 362 эл."
+     }
+    }
+   ],
+   "loaf": [
+    {
+     "ms": 52,
+     "at": 126,
+     "block": 0,
+     "render": 4,
+     "styleLayout": 2,
+     "scripts": []
+    },
+    {
+     "ms": 67,
+     "at": 405,
+     "block": 12,
+     "render": 7,
+     "styleLayout": 6,
+     "scripts": [
+      "sl@2qyr2zzqw7k6q.js:150145 55 (раскладка 39)"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "рендер: свайп к следующему",
+   "frames": 121,
+   "worst": [
+    20,
+    10,
+    10,
+    10,
+    10
+   ],
+   "over33": 0,
+   "over50": 0,
+   "over": 3,
+   "long": [],
+   "loaf": []
+  },
+  {
+   "name": "рендер: закрыть",
+   "frames": 78,
+   "worst": [
+    70,
+    70,
+    40,
+    30,
+    20
+   ],
+   "over33": 3,
+   "over50": 2,
+   "over": 159,
+   "long": [
+    {
+     "ms": 40,
+     "at": 188,
+     "why": {
+      "main": {
+       "отрисовка": 8,
+       "раскладка": 4,
+       "JS": 4,
+       "стили": 3
+      },
+      "mainBusy": 23,
+      "gpu": {
+       "растр страницы": 35
+      },
+      "gpuBusy": 37,
+      "shader": 30,
+      "shaderOps": [
+       "CoverBounds[NonAAFill] + LocalMatrix[$Decal[LocalMatrix[ImageShaderClamp(0)+Passthrough]]] Src ×1"
+      ],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [
+       "3 мс / 7 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 22"
+      ],
+      "stacks": [],
+      "lead": "шейдеры",
+      "short": "шейдеры: main 23 [отрисовка 8, раскладка 4, JS 4, стили 3] · gpu 37 [растр страницы 35] · компиляция шейдеров 30 (CoverBounds[NonAAFill] + LocalMatrix[$Decal[LocalMatrix[ImageShaderClamp(0)+Passthrough]]] Src ×1) · стили: 3 мс / 7 эл."
+     }
+    },
+    {
+     "ms": 70,
+     "at": 348,
+     "why": {
+      "main": {
+       "JS": 5,
+       "отрисовка": 3
+      },
+      "mainBusy": 11,
+      "gpu": {
+       "компоновка": 62,
+       "растр страницы": 4
+      },
+      "gpuBusy": 67,
+      "shader": 64,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [],
+      "layouts": [],
+      "js": [
+       "(program) 13"
+      ],
+      "stacks": [],
+      "lead": "шейдеры",
+      "short": "шейдеры: main 11 [JS 5, отрисовка 3] · gpu 67 [компоновка 62, растр страницы 4] · компиляция шейдеров 64"
+     }
+    },
+    {
+     "ms": 70,
+     "at": 698,
+     "why": {
+      "main": {
+       "JS": 10
+      },
+      "mainBusy": 14,
+      "gpu": {
+       "растр страницы": 69
+      },
+      "gpuBusy": 70,
+      "shader": 66,
+      "shaderOps": [
+       "BitmapText[Mask] + SolidColor SrcOver AnalyticClip ×1",
+       "CoverBounds[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver ×1"
+      ],
+      "raster": {},
+      "styles": [],
+      "layouts": [],
+      "js": [
+       "(program) 11"
+      ],
+      "stacks": [],
+      "lead": "шейдеры",
+      "short": "шейдеры: main 14 [JS 10] · gpu 70 [растр страницы 69] · компиляция шейдеров 66 (BitmapText[Mask] + SolidColor SrcOver AnalyticClip ×1, CoverBounds[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver ×1)"
+     }
+    }
+   ],
+   "loaf": [
+    {
+     "ms": 66,
+     "at": 358,
+     "block": 0,
+     "render": 4,
+     "styleLayout": 3,
+     "scripts": []
+    },
+    {
+     "ms": 61,
+     "at": 709,
+     "block": 0,
+     "render": 1,
+     "styleLayout": 0,
+     "scripts": []
+    }
+   ]
+  },
+  {
+   "name": "соседний проект: переход",
+   "frames": 143,
+   "worst": [
+    140,
+    70,
+    60,
+    30,
+    30
+   ],
+   "over33": 3,
+   "over50": 3,
+   "over": 375,
+   "long": [
+    {
+     "ms": 140,
+     "at": 360,
+     "why": {
+      "main": {
+       "стили": 65,
+       "JS": 42,
+       "отрисовка": 13,
+       "раскладка": 9,
+       "прочее": 3
+      },
+      "mainBusy": 139,
+      "gpu": {
+       "растр страницы": 28,
+       "вывод кадра (present)": 9,
+       "компоновка": 4,
+       "картинки в видеопамять": 2
+      },
+      "gpuBusy": 48,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 1,
+       "Decode LazyPixelRef": 18,
+       "Decode Image": 7
+      },
+      "styles": [
+       "26 мс / 350 эл.",
+       "24 мс / 356 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 67",
+       "removeChild 29",
+       "(без имени)@2qyr2zzqw7k6q.js:167317 5",
+       "iP@2qyr2zzqw7k6q.js:118883 3",
+       "getAnimations 3",
+       "scrollTo 3"
+      ],
+      "stacks": [
+       "un@2qyr2zzqw7k6q.js:130993 ← ut@2qyr2zzqw7k6q.js:130928 ← un@2qyr2zzqw7k6q.js:130993 30",
+       "(без имени)@2qyr2zzqw7k6q.js:167317 7",
+       "iP@2qyr2zzqw7k6q.js:118883 ← i8@2qyr2zzqw7k6q.js:127665 ← ud@2qyr2zzqw7k6q.js:140839 3",
+       "update@3voj8mt-a7q93.js:4888 3"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 139 [стили 65, JS 42, отрисовка 13, раскладка 9, прочее 3] · gpu 48 [растр страницы 28, вывод кадра (present) 9, компоновка 4] · стили: 26 мс / 350 эл.; 24 мс / 356 эл."
+     }
+    },
+    {
+     "ms": 70,
+     "at": 500,
+     "why": {
+      "main": {
+       "стили": 26,
+       "раскладка": 25,
+       "отрисовка": 11,
+       "прочее": 4
+      },
+      "mainBusy": 70,
+      "gpu": {},
+      "gpuBusy": 4,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [
+       "19 мс / 157 эл.",
+       "4 мс / 5 эл."
+      ],
+      "layouts": [
+       "21 мс / 169 из 186"
+      ],
+      "js": [
+       "(program) 69"
+      ],
+      "stacks": [],
+      "lead": "главный поток",
+      "short": "главный поток: main 70 [стили 26, раскладка 25, отрисовка 11, прочее 4] · gpu 4 [] · стили: 19 мс / 157 эл.; 4 мс / 5 эл."
+     }
+    },
+    {
+     "ms": 60,
+     "at": 570,
+     "why": {
+      "main": {
+       "стили": 25,
+       "JS": 15,
+       "раскладка": 6,
+       "отрисовка": 5,
+       "прочее": 2
+      },
+      "mainBusy": 60,
+      "gpu": {
+       "растр страницы": 18,
+       "команды WebGL/холста": 6,
+       "вывод кадра (present)": 3
+      },
+      "gpuBusy": 29,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 1
+      },
+      "styles": [
+       "19 мс / 108 эл."
+      ],
+      "layouts": [
+       "3 мс / 12 из 187"
+      ],
+      "js": [
+       "(program) 43",
+       "getBoundingClientRect 6"
+      ],
+      "stacks": [
+       "d@2q2-lb0kmmory.js:2050 ← (без имени)@2q2-lb0kmmory.js:3517 6"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 60 [стили 25, JS 15, раскладка 6, отрисовка 5, прочее 2] · gpu 29 [растр страницы 18, команды WebGL/холста 6, вывод кадра (present) 3] · стили: 19 мс / 108 эл."
+     }
+    }
+   ],
+   "loaf": [
+    {
+     "ms": 52,
+     "at": 366,
+     "block": 2,
+     "render": 41,
+     "styleLayout": 41,
+     "scripts": [
+      "O@2qyr2zzqw7k6q.js:3116 10 (раскладка 0)"
+     ]
+    },
+    {
+     "ms": 136,
+     "at": 424,
+     "block": 63,
+     "render": 58,
+     "styleLayout": 57,
+     "scripts": [
+      "update@3voj8mt-a7q93.js:4888 55 (раскладка 29)"
+     ]
+    },
+    {
+     "ms": 54,
+     "at": 574,
+     "block": 1,
+     "render": 40,
+     "styleLayout": 29,
+     "scripts": [
+      "O@2qyr2zzqw7k6q.js:3116 11",
+      "FrameRequestCallback@2q2-lb0kmmory.js:3517 7 (раскладка 6)"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "соседний: сборка макета",
+   "frames": 392,
+   "worst": [
+    90,
+    11,
+    11,
+    11,
+    11
+   ],
+   "over33": 1,
+   "over50": 1,
+   "over": 72,
+   "long": [
+    {
+     "ms": 90,
+     "at": 2109,
+     "why": {
+      "main": {
+       "JS": 62,
+       "мусор (GC)": 25,
+       "прочее": 2
+      },
+      "mainBusy": 90,
+      "gpu": {},
+      "gpuBusy": 0,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [],
+      "layouts": [],
+      "js": [
+       "(garbage collector) 14",
+       "cV@33ithmwsjhhha.js:201780 7",
+       "nX@33ithmwsjhhha.js:189478 3",
+       "tR@33ithmwsjhhha.js:93438 2"
+      ],
+      "stacks": [
+       "cV@33ithmwsjhhha.js:201780 7",
+       "nX@33ithmwsjhhha.js:189478 ← cV@33ithmwsjhhha.js:201780 3"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 90 [JS 62, мусор (GC) 25, прочее 2] · gpu 0 []"
+     }
+    }
+   ],
+   "loaf": [
+    {
+     "ms": 104,
+     "at": 2102,
+     "block": 53,
+     "render": 1,
+     "styleLayout": 0,
+     "scripts": [
+      "IdleRequestCallback@3voj8mt-a7q93.js:6260 100"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "← Портфолио: разборка + переход",
+   "frames": 259,
+   "worst": [
+    230,
+    210,
+    180,
+    40,
+    30
+   ],
+   "over33": 4,
+   "over50": 3,
+   "over": 717,
+   "long": [
+    {
+     "ms": 230,
+     "at": 1950,
+     "why": {
+      "main": {
+       "стили": 118,
+       "JS": 59,
+       "раскладка": 26,
+       "отрисовка": 14,
+       "прочее": 5
+      },
+      "mainBusy": 229,
+      "gpu": {
+       "растр страницы": 33,
+       "команды WebGL/холста": 6,
+       "картинки в видеопамять": 5,
+       "компоновка": 4,
+       "вывод кадра (present)": 2
+      },
+      "gpuBusy": 55,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 1
+      },
+      "styles": [
+       "40 мс / 189 эл.",
+       "3 мс / 17 эл.",
+       "4 мс / 17 эл.",
+       "39 мс / 198 эл.",
+       "5 мс / 11 эл.",
+       "6 мс / 32 эл.",
+       "6 мс / 25 эл.",
+       "7 мс / 25 эл."
+      ],
+      "layouts": [
+       "10 мс / 36 из 57"
+      ],
+      "js": [
+       "(program) 90",
+       "removeChild 48",
+       "scrollIntoView 16",
+       "cP@2qyr2zzqw7k6q.js:194215 8",
+       "update@2qyr2zzqw7k6q.js:166575 7",
+       "getBoundingClientRect 6"
+      ],
+      "stacks": [
+       "un@2qyr2zzqw7k6q.js:130993 ← ut@2qyr2zzqw7k6q.js:130928 ← un@2qyr2zzqw7k6q.js:130993 48",
+       "dontForceLayout@3voj8mt-a7q93.js:12936 ← n@3voj8mt-a7q93.js:25330 ← (без имени)@3voj8mt-a7q93.js:12518 16",
+       "update@2qyr2zzqw7k6q.js:166575 ← update@3voj8mt-a7q93.js:4888 7",
+       "cP@2qyr2zzqw7k6q.js:194215 ← e@2qyr2zzqw7k6q.js:123685 ← iB@2qyr2zzqw7k6q.js:123651 6"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 229 [стили 118, JS 59, раскладка 26, отрисовка 14, прочее 5] · gpu 55 [растр страницы 33, команды WebGL/холста 6, картинки в видеопамять 5] · стили: 40 мс / 189 эл.; 3 мс / 17 эл.; 4 мс / 17 эл.; 39 мс / 198 эл."
+     }
+    },
+    {
+     "ms": 210,
+     "at": 2180,
+     "why": {
+      "main": {
+       "стили": 117,
+       "раскладка": 48,
+       "отрисовка": 23,
+       "JS": 15,
+       "прочее": 4
+      },
+      "mainBusy": 210,
+      "gpu": {},
+      "gpuBusy": 3,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [
+       "7 мс / 25 эл.",
+       "5 мс / 17 эл.",
+       "4 мс / 17 эл.",
+       "96 мс / 647 эл.",
+       "6 мс / 25 эл."
+      ],
+      "layouts": [
+       "43 мс / 631 из 688"
+      ],
+      "js": [
+       "(program) 183",
+       "(без имени)@2qyr2zzqw7k6q.js:167317 9",
+       "getAnimations 6",
+       "getKeyframes 5"
+      ],
+      "stacks": [
+       "(без имени)@2qyr2zzqw7k6q.js:167317 23"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 210 [стили 117, раскладка 48, отрисовка 23, JS 15, прочее 4] · gpu 3 [] · стили: 7 мс / 25 эл.; 5 мс / 17 эл.; 4 мс / 17 эл.; 96 мс / 647 эл."
+     }
+    },
+    {
+     "ms": 180,
+     "at": 2390,
+     "why": {
+      "main": {
+       "JS": 66,
+       "отрисовка": 20,
+       "стили": 20,
+       "прочее": 11,
+       "раскладка": 9,
+       "компиляция JS": 5,
+       "раскодирование картинок": 3
+      },
+      "mainBusy": 177,
+      "gpu": {
+       "растр страницы": 167,
+       "картинки в видеопамять": 3
+      },
+      "gpuBusy": 171,
+      "shader": 160,
+      "shaderOps": [
+       "AnalyticRRect + LocalMatrix[RadialGradientBuffer+PreAlpha+sRGB+Gamut+sRGB+PostAlpha]+Dither SrcOver ×1"
+      ],
+      "raster": {
+       "RasterTask": 1,
+       "Decode LazyPixelRef": 36,
+       "Decode Image": 36
+      },
+      "styles": [
+       "15 мс / 47 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 105",
+       "o@0kgoj8x0r_12y.js:25177 23",
+       "iw@2qyr2zzqw7k6q.js:117491 6"
+      ],
+      "stacks": [
+       "o@0kgoj8x0r_12y.js:25177 19",
+       "iw@2qyr2zzqw7k6q.js:117491 ← ug@2qyr2zzqw7k6q.js:141605 ← uh@2qyr2zzqw7k6q.js:141353 6",
+       "o@0kgoj8x0r_12y.js:25177 ← (без имени)@0kgoj8x0r_12y.js:24739 ← iw@2qyr2zzqw7k6q.js:117491 4"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 177 [JS 66, отрисовка 20, стили 20, прочее 11, раскладка 9] · gpu 171 [растр страницы 167, картинки в видеопамять 3] · компиляция шейдеров 160 (AnalyticRRect + LocalMatrix[RadialGradientBuffer+PreAlpha+sRGB+Gamut+sRGB+PostAlpha]+Dither SrcOver ×1) · стили: 15 мс / 47 эл."
+     }
+    },
+    {
+     "ms": 40,
+     "at": 2590,
+     "why": {
+      "main": {
+       "отрисовка": 6,
+       "стили": 4,
+       "JS": 3
+      },
+      "mainBusy": 19,
+      "gpu": {
+       "компоновка": 30,
+       "растр страницы": 4
+      },
+      "gpuBusy": 39,
+      "shader": 30,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [],
+      "layouts": [],
+      "js": [
+       "(program) 18"
+      ],
+      "stacks": [],
+      "lead": "шейдеры",
+      "short": "шейдеры: main 19 [отрисовка 6, стили 4, JS 3] · gpu 39 [компоновка 30, растр страницы 4] · компиляция шейдеров 30"
+     }
+    }
+   ],
+   "loaf": [
+    {
+     "ms": 89,
+     "at": 1956,
+     "block": 38,
+     "render": 69,
+     "styleLayout": 56,
+     "scripts": [
+      "O@2qyr2zzqw7k6q.js:3116 18 (раскладка 6)",
+      "tL@0k4qqix84xkq4.js:13201 10"
+     ]
+    },
+    {
+     "ms": 320,
+     "at": 2052,
+     "block": 228,
+     "render": 168,
+     "styleLayout": 161,
+     "scripts": [
+      "update@3voj8mt-a7q93.js:4888 110 (раскладка 75)"
+     ]
+    },
+    {
+     "ms": 103,
+     "at": 2401,
+     "block": 5,
+     "render": 24,
+     "styleLayout": 4,
+     "scripts": [
+      "O@2qyr2zzqw7k6q.js:3116 30 (раскладка 4)",
+      "o@0kgoj8x0r_12y.js:25177 19 (раскладка 18)"
+     ]
+    },
+    {
+     "ms": 67,
+     "at": 2518,
+     "block": 0,
+     "render": 11,
+     "styleLayout": 6,
+     "scripts": [
+      "IntersectionObserverCallback@3m7zad-i35232.js:9902 9",
+      "O@2qyr2zzqw7k6q.js:3116 7",
+      "ReadableStreamDefaultReader.read.then@3m7zad-i35232.js:71754 6"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "открытие другого проекта",
+   "frames": 114,
+   "worst": [
+    220,
+    140,
+    120,
+    70,
+    70
+   ],
+   "over33": 16,
+   "over50": 6,
+   "over": 911,
+   "long": [
+    {
+     "ms": 40,
+     "at": 19,
+     "why": {
+      "main": {
+       "стили": 24,
+       "отрисовка": 11
+      },
+      "mainBusy": 40,
+      "gpu": {
+       "вывод кадра (present)": 5,
+       "компоновка": 2
+      },
+      "gpuBusy": 8,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [
+       "23 мс / 57 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 38"
+      ],
+      "stacks": [],
+      "lead": "главный поток",
+      "short": "главный поток: main 40 [стили 24, отрисовка 11] · gpu 8 [вывод кадра (present) 5, компоновка 2] · стили: 23 мс / 57 эл."
+     }
+    },
+    {
+     "ms": 70,
+     "at": 59,
+     "why": {
+      "main": {
+       "стили": 37,
+       "отрисовка": 12,
+       "JS": 9,
+       "прочее": 6,
+       "раскладка": 2
+      },
+      "mainBusy": 70,
+      "gpu": {
+       "вывод кадра (present)": 10,
+       "компоновка": 4
+      },
+      "gpuBusy": 16,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [
+       "3 мс / 11 эл.",
+       "34 мс / 57 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 63",
+       "getBoundingClientRect 4"
+      ],
+      "stacks": [
+       "d@2q2-lb0kmmory.js:2050 ← (без имени)@2q2-lb0kmmory.js:3517 4"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 70 [стили 37, отрисовка 12, JS 9, прочее 6, раскладка 2] · gpu 16 [вывод кадра (present) 10, компоновка 4] · стили: 3 мс / 11 эл.; 34 мс / 57 эл."
+     }
+    },
+    {
+     "ms": 50,
+     "at": 129,
+     "why": {
+      "main": {
+       "стили": 28,
+       "отрисовка": 7,
+       "JS": 5,
+       "прочее": 4
+      },
+      "mainBusy": 49,
+      "gpu": {
+       "вывод кадра (present)": 6,
+       "компоновка": 3
+      },
+      "gpuBusy": 10,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [
+       "26 мс / 57 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 43",
+       "getBoundingClientRect 4"
+      ],
+      "stacks": [
+       "d@2q2-lb0kmmory.js:2050 ← (без имени)@2q2-lb0kmmory.js:3517 4"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 49 [стили 28, отрисовка 7, JS 5, прочее 4] · gpu 10 [вывод кадра (present) 6, компоновка 3] · стили: 26 мс / 57 эл."
+     }
+    },
+    {
+     "ms": 120,
+     "at": 179,
+     "why": {
+      "main": {
+       "JS": 57,
+       "отрисовка": 17,
+       "стили": 17,
+       "прочее": 14,
+       "раскладка": 8
+      },
+      "mainBusy": 120,
+      "gpu": {
+       "вывод кадра (present)": 16,
+       "компоновка": 8
+      },
+      "gpuBusy": 26,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [
+       "7 мс / 8 эл.",
+       "5 мс / 8 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 88",
+       "(без имени)@2qyr2zzqw7k6q.js:178786 3",
+       "removeChild 3"
+      ],
+      "stacks": [
+       "un@2qyr2zzqw7k6q.js:130993 ← uo@2qyr2zzqw7k6q.js:132886 ← uu@2qyr2zzqw7k6q.js:133373 3",
+       "(без имени)@2qyr2zzqw7k6q.js:178786 ← tA@2qyr2zzqw7k6q.js:44927 ← s8@2qyr2zzqw7k6q.js:178376 3"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 120 [JS 57, отрисовка 17, стили 17, прочее 14, раскладка 8] · gpu 26 [вывод кадра (present) 16, компоновка 8] · стили: 7 мс / 8 эл.; 5 мс / 8 эл."
+     }
+    },
+    {
+     "ms": 50,
+     "at": 320,
+     "why": {
+      "main": {
+       "JS": 26,
+       "отрисовка": 10,
+       "стили": 3
+      },
+      "mainBusy": 49,
+      "gpu": {
+       "компоновка": 45
+      },
+      "gpuBusy": 47,
+      "shader": 45,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [],
+      "layouts": [],
+      "js": [
+       "(program) 26",
+       "setAttribute 3"
+      ],
+      "stacks": [
+       "tu@2qyr2zzqw7k6q.js:35319 ← co@2qyr2zzqw7k6q.js:184245 ← cu@2qyr2zzqw7k6q.js:189748 3"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 49 [JS 26, отрисовка 10, стили 3] · gpu 47 [компоновка 45] · компиляция шейдеров 45"
+     }
+    },
+    {
+     "ms": 40,
+     "at": 379,
+     "why": {
+      "main": {
+       "JS": 12,
+       "отрисовка": 10,
+       "стили": 4,
+       "прочее": 3
+      },
+      "mainBusy": 39,
+      "gpu": {
+       "вывод кадра (present)": 4,
+       "растр страницы": 3
+      },
+      "gpuBusy": 8,
+      "shader": 0,
+      "shaderOps": [
+       "CoverBounds[RegularCover] + SolidColor SrcOver ×1"
+      ],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [],
+      "layouts": [],
+      "js": [
+       "(program) 33"
+      ],
+      "stacks": [],
+      "lead": "главный поток",
+      "short": "главный поток: main 39 [JS 12, отрисовка 10, стили 4, прочее 3] · gpu 8 [вывод кадра (present) 4, растр страницы 3]"
+     }
+    },
+    {
+     "ms": 40,
+     "at": 519,
+     "why": {
+      "main": {
+       "отрисовка": 16,
+       "JS": 11,
+       "стили": 4,
+       "прочее": 2
+      },
+      "mainBusy": 40,
+      "gpu": {
+       "вывод кадра (present)": 5,
+       "растр страницы": 3
+      },
+      "gpuBusy": 10,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [
+       "4 мс / 6 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 32",
+       "setAttribute 3"
+      ],
+      "stacks": [
+       "tu@2qyr2zzqw7k6q.js:35319 ← co@2qyr2zzqw7k6q.js:184245 ← cu@2qyr2zzqw7k6q.js:189748 3"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 40 [отрисовка 16, JS 11, стили 4, прочее 2] · gpu 10 [вывод кадра (present) 5, растр страницы 3] · стили: 4 мс / 6 эл."
+     }
+    },
+    {
+     "ms": 220,
+     "at": 639,
+     "why": {
+      "main": {
+       "стили": 139,
+       "JS": 30,
+       "раскладка": 15,
+       "отрисовка": 15,
+       "мусор (GC)": 12,
+       "прочее": 4
+      },
+      "mainBusy": 219,
+      "gpu": {
+       "растр страницы": 27,
+       "вывод кадра (present)": 8,
+       "картинки в видеопамять": 5,
+       "компоновка": 3
+      },
+      "gpuBusy": 48,
+      "shader": 10,
+      "shaderOps": [
+       "CoverBounds[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither Src ×2",
+       "AnalyticRRect + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver ×2",
+       "CoverBounds[NonAAFill] + SolidColor SrcOver AnalyticClip ×2",
+       "AnalyticRRect + SolidColor SrcOver AnalyticClip ×2"
+      ],
+      "raster": {
+       "RasterTask": 2,
+       "Decode LazyPixelRef": 12
+      },
+      "styles": [
+       "79 мс / 707 эл.",
+       "4 мс / 21 эл.",
+       "24 мс / 300 эл.",
+       "17 мс / 151 эл.",
+       "3 мс / 22 эл."
+      ],
+      "layouts": [
+       "9 мс / 150 из 172"
+      ],
+      "js": [
+       "(program) 116",
+       "removeChild 31",
+       "getBoundingClientRect 30",
+       "(garbage collector) 9",
+       "scrollTo 4",
+       "cP@2qyr2zzqw7k6q.js:194215 4"
+      ],
+      "stacks": [
+       "un@2qyr2zzqw7k6q.js:130993 ← ut@2qyr2zzqw7k6q.js:130928 ← un@2qyr2zzqw7k6q.js:130993 31",
+       "cT@2qyr2zzqw7k6q.js:195813 ← e@2qyr2zzqw7k6q.js:123685 ← iB@2qyr2zzqw7k6q.js:123651 28",
+       "(без имени)@2qyr2zzqw7k6q.js:167317 7",
+       "update@3voj8mt-a7q93.js:4888 5"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 219 [стили 139, JS 30, раскладка 15, отрисовка 15, мусор (GC) 12] · gpu 48 [растр страницы 27, вывод кадра (present) 8, картинки в видеопамять 5] · компиляция шейдеров 10 (CoverBounds[NonAAFill] + LocalMatrix[LinearGradient4+PreAlpha]+Dither Src ×2, AnalyticRRect + LocalMatrix[LinearGradient4+PreAlpha]+Dither SrcOver ×2, CoverBounds[NonAAFill] + SolidColor SrcOver AnalyticClip ×2, AnalyticRRect + SolidColor SrcOver AnalyticClip ×2) · стили: 79 мс / 707 эл.; 4 мс / 21 эл.; 24 мс / 300 эл.; 17 мс / 151 эл."
+     }
+    },
+    {
+     "ms": 50,
+     "at": 859,
+     "why": {
+      "main": {
+       "стили": 25,
+       "отрисовка": 13,
+       "раскладка": 5,
+       "JS": 3,
+       "прочее": 2
+      },
+      "mainBusy": 50,
+      "gpu": {},
+      "gpuBusy": 1,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [
+       "17 мс / 142 эл.",
+       "3 мс / 22 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 45",
+       "o@0kgoj8x0r_12y.js:25177 2"
+      ],
+      "stacks": [
+       "o@0kgoj8x0r_12y.js:25177 2"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 50 [стили 25, отрисовка 13, раскладка 5, JS 3, прочее 2] · gpu 1 [] · стили: 17 мс / 142 эл.; 3 мс / 22 эл."
+     }
+    },
+    {
+     "ms": 40,
+     "at": 909,
+     "why": {
+      "main": {
+       "стили": 12,
+       "JS": 11,
+       "раскладка": 5,
+       "отрисовка": 5,
+       "прочее": 3
+      },
+      "mainBusy": 40,
+      "gpu": {
+       "растр страницы": 16,
+       "команды WebGL/холста": 3,
+       "вывод кадра (present)": 2
+      },
+      "gpuBusy": 24,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 1
+      },
+      "styles": [
+       "5 мс / 23 эл.",
+       "5 мс / 22 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 22",
+       "getBoundingClientRect 8"
+      ],
+      "stacks": [
+       "d@2q2-lb0kmmory.js:2050 ← (без имени)@2q2-lb0kmmory.js:3517 8"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 40 [стили 12, JS 11, раскладка 5, отрисовка 5, прочее 3] · gpu 24 [растр страницы 16, команды WebGL/холста 3, вывод кадра (present) 2] · стили: 5 мс / 23 эл.; 5 мс / 22 эл."
+     }
+    },
+    {
+     "ms": 60,
+     "at": 1039,
+     "why": {
+      "main": {
+       "отрисовка": 4,
+       "JS": 3,
+       "стили": 2
+      },
+      "mainBusy": 12,
+      "gpu": {
+       "растр страницы": 60
+      },
+      "gpuBusy": 60,
+      "shader": 60,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [],
+      "layouts": [],
+      "js": [
+       "(program) 14"
+      ],
+      "stacks": [],
+      "lead": "шейдеры",
+      "short": "шейдеры: main 12 [отрисовка 4, JS 3, стили 2] · gpu 60 [растр страницы 60] · компиляция шейдеров 60"
+     }
+    },
+    {
+     "ms": 140,
+     "at": 1569,
+     "why": {
+      "main": {
+       "отрисовка": 11,
+       "JS": 5,
+       "стили": 3
+      },
+      "mainBusy": 29,
+      "gpu": {
+       "растр страницы": 131
+      },
+      "gpuBusy": 132,
+      "shader": 125,
+      "shaderOps": [
+       "AnalyticRRect + LocalMatrix[ConicalGradient4+PreAlpha]+Dither SrcOver ×1"
+      ],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [],
+      "layouts": [],
+      "js": [
+       "(program) 34"
+      ],
+      "stacks": [],
+      "lead": "шейдеры",
+      "short": "шейдеры: main 29 [отрисовка 11, JS 5, стили 3] · gpu 132 [растр страницы 131] · компиляция шейдеров 125 (AnalyticRRect + LocalMatrix[ConicalGradient4+PreAlpha]+Dither SrcOver ×1)"
+     }
+    },
+    {
+     "ms": 50,
+     "at": 2059,
+     "why": {
+      "main": {
+       "стили": 37,
+       "отрисовка": 5,
+       "раскладка": 2,
+       "JS": 2
+      },
+      "mainBusy": 50,
+      "gpu": {
+       "вывод кадра (present)": 4
+      },
+      "gpuBusy": 8,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [
+       "36 мс / 120 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 47",
+       "getBoundingClientRect 2"
+      ],
+      "stacks": [
+       "d@2q2-lb0kmmory.js:2050 ← (без имени)@2q2-lb0kmmory.js:3517 3"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 50 [стили 37, отрисовка 5, раскладка 2, JS 2] · gpu 8 [вывод кадра (present) 4] · стили: 36 мс / 120 эл."
+     }
+    },
+    {
+     "ms": 50,
+     "at": 2109,
+     "why": {
+      "main": {
+       "стили": 24,
+       "отрисовка": 14,
+       "прочее": 4,
+       "JS": 3,
+       "раскладка": 2
+      },
+      "mainBusy": 50,
+      "gpu": {
+       "вывод кадра (present)": 4
+      },
+      "gpuBusy": 7,
+      "shader": 0,
+      "shaderOps": [
+       "CoverBounds[NonAAFill] + LocalMatrix[ConicalGradient4+PreAlpha]+Dither SrcOver ×1"
+      ],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [
+       "23 мс / 120 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 47",
+       "getBoundingClientRect 3"
+      ],
+      "stacks": [
+       "d@2q2-lb0kmmory.js:2050 ← (без имени)@2q2-lb0kmmory.js:3517 3"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 50 [стили 24, отрисовка 14, прочее 4, JS 3, раскладка 2] · gpu 7 [вывод кадра (present) 4] · стили: 23 мс / 120 эл."
+     }
+    },
+    {
+     "ms": 70,
+     "at": 2159,
+     "why": {
+      "main": {
+       "стили": 31,
+       "отрисовка": 7,
+       "JS": 5,
+       "прочее": 3
+      },
+      "mainBusy": 51,
+      "gpu": {
+       "растр страницы": 66
+      },
+      "gpuBusy": 69,
+      "shader": 62,
+      "shaderOps": [
+       "CoverBounds[NonAAFill] + LocalMatrix[ConicalGradient4+PreAlpha]+Dither SrcOver ×1"
+      ],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [
+       "31 мс / 198 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "getBoundingClientRect 34",
+       "(program) 17"
+      ],
+      "stacks": [
+       "d@2q2-lb0kmmory.js:2050 ← (без имени)@2q2-lb0kmmory.js:3517 34"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 51 [стили 31, отрисовка 7, JS 5, прочее 3] · gpu 69 [растр страницы 66] · компиляция шейдеров 62 (CoverBounds[NonAAFill] + LocalMatrix[ConicalGradient4+PreAlpha]+Dither SrcOver ×1) · стили: 31 мс / 198 эл."
+     }
+    },
+    {
+     "ms": 40,
+     "at": 2229,
+     "why": {
+      "main": {
+       "стили": 22,
+       "отрисовка": 8,
+       "JS": 3,
+       "прочее": 2
+      },
+      "mainBusy": 39,
+      "gpu": {
+       "растр страницы": 5,
+       "вывод кадра (present)": 3
+      },
+      "gpuBusy": 10,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [
+       "20 мс / 120 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 36",
+       "getBoundingClientRect 3"
+      ],
+      "stacks": [
+       "d@2q2-lb0kmmory.js:2050 ← (без имени)@2q2-lb0kmmory.js:3517 3"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 39 [стили 22, отрисовка 8, JS 3, прочее 2] · gpu 10 [растр страницы 5, вывод кадра (present) 3] · стили: 20 мс / 120 эл."
+     }
+    }
+   ],
+   "loaf": [
+    {
+     "ms": 58,
+     "at": 61,
+     "block": 6,
+     "render": 47,
+     "styleLayout": 37,
+     "scripts": []
+    },
+    {
+     "ms": 107,
+     "at": 185,
+     "block": 45,
+     "render": 13,
+     "styleLayout": 4,
+     "scripts": [
+      "fI@2qyr2zzqw7k6q.js:215796 12",
+      "h@0kgoj8x0r_12y.js:1385 11"
+     ]
+    },
+    {
+     "ms": 98,
+     "at": 640,
+     "block": 47,
+     "render": 90,
+     "styleLayout": 89,
+     "scripts": [
+      "O@2qyr2zzqw7k6q.js:3116 8 (раскладка 3)"
+     ]
+    },
+    {
+     "ms": 149,
+     "at": 749,
+     "block": 77,
+     "render": 37,
+     "styleLayout": 32,
+     "scripts": [
+      "update@3voj8mt-a7q93.js:4888 91 (раскладка 60)"
+     ]
+    },
+    {
+     "ms": 59,
+     "at": 1048,
+     "block": 0,
+     "render": 5,
+     "styleLayout": 3,
+     "scripts": []
+    },
+    {
+     "ms": 131,
+     "at": 1589,
+     "block": 0,
+     "render": 7,
+     "styleLayout": 4,
+     "scripts": []
+    }
+   ]
+  },
+  {
+   "name": "его сборка",
+   "frames": 348,
+   "worst": [
+    20,
+    20,
+    20,
+    10,
+    10
+   ],
+   "over33": 0,
+   "over50": 0,
+   "over": 8,
+   "long": [],
+   "loaf": []
+  },
+  {
+   "name": "«Назад» в браузере",
+   "frames": 235,
+   "worst": [
+    140,
+    120,
+    110,
+    60,
+    30
+   ],
+   "over33": 4,
+   "over50": 4,
+   "over": 443,
+   "long": [
+    {
+     "ms": 120,
+     "at": 1353,
+     "why": {
+      "main": {
+       "стили": 54,
+       "JS": 32,
+       "раскладка": 14,
+       "отрисовка": 8,
+       "прочее": 4
+      },
+      "mainBusy": 119,
+      "gpu": {
+       "растр страницы": 31,
+       "картинки в видеопамять": 6,
+       "команды WebGL/холста": 5,
+       "компоновка": 3
+      },
+      "gpuBusy": 49,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 1
+      },
+      "styles": [
+       "18 мс / 201 эл.",
+       "5 мс / 42 эл.",
+       "5 мс / 32 эл.",
+       "8 мс / 23 эл.",
+       "5 мс / 23 эл."
+      ],
+      "layouts": [
+       "3 мс / 36 из 57"
+      ],
+      "js": [
+       "(program) 59",
+       "getBoundingClientRect 15",
+       "update@2qyr2zzqw7k6q.js:166575 7",
+       "cP@2qyr2zzqw7k6q.js:194215 6",
+       "getAnimations 4",
+       "removeChild 4"
+      ],
+      "stacks": [
+       "cT@2qyr2zzqw7k6q.js:195813 ← e@2qyr2zzqw7k6q.js:123685 ← iB@2qyr2zzqw7k6q.js:123651 10",
+       "update@2qyr2zzqw7k6q.js:166575 ← update@3voj8mt-a7q93.js:4888 7",
+       "update@3voj8mt-a7q93.js:4888 5",
+       "(без имени)@2qyr2zzqw7k6q.js:167317 4"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 119 [стили 54, JS 32, раскладка 14, отрисовка 8, прочее 4] · gpu 49 [растр страницы 31, картинки в видеопамять 6, команды WebGL/холста 5] · стили: 18 мс / 201 эл.; 5 мс / 42 эл.; 5 мс / 32 эл.; 8 мс / 23 эл."
+     }
+    },
+    {
+     "ms": 140,
+     "at": 1473,
+     "why": {
+      "main": {
+       "стили": 80,
+       "отрисовка": 22,
+       "раскладка": 18,
+       "JS": 9,
+       "мусор (GC)": 5,
+       "прочее": 3
+      },
+      "mainBusy": 140,
+      "gpu": {},
+      "gpuBusy": 0,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [
+       "5 мс / 23 эл.",
+       "75 мс / 649 эл.",
+       "4 мс / 23 эл."
+      ],
+      "layouts": [
+       "15 мс / 636 из 687"
+      ],
+      "js": [
+       "(program) 129",
+       "(без имени)@2qyr2zzqw7k6q.js:167317 3",
+       "getAnimations 3"
+      ],
+      "stacks": [
+       "(без имени)@2qyr2zzqw7k6q.js:167317 8"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 140 [стили 80, отрисовка 22, раскладка 18, JS 9, мусор (GC) 5] · gpu 0 [] · стили: 5 мс / 23 эл.; 75 мс / 649 эл.; 4 мс / 23 эл."
+     }
+    },
+    {
+     "ms": 60,
+     "at": 1613,
+     "why": {
+      "main": {
+       "стили": 19,
+       "JS": 17,
+       "мусор (GC)": 11,
+       "отрисовка": 5,
+       "прочее": 4
+      },
+      "mainBusy": 60,
+      "gpu": {
+       "растр страницы": 18,
+       "вывод кадра (present)": 5
+      },
+      "gpuBusy": 26,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {
+       "RasterTask": 0
+      },
+      "styles": [
+       "17 мс / 46 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "o@0kgoj8x0r_12y.js:25177 20",
+       "(garbage collector) 14",
+       "(program) 12"
+      ],
+      "stacks": [
+       "o@0kgoj8x0r_12y.js:25177 19"
+      ],
+      "lead": "главный поток",
+      "short": "главный поток: main 60 [стили 19, JS 17, мусор (GC) 11, отрисовка 5, прочее 4] · gpu 26 [растр страницы 18, вывод кадра (present) 5] · стили: 17 мс / 46 эл."
+     }
+    },
+    {
+     "ms": 110,
+     "at": 2693,
+     "why": {
+      "main": {
+       "стили": 87,
+       "отрисовка": 16,
+       "раскладка": 3
+      },
+      "mainBusy": 109,
+      "gpu": {
+       "вывод кадра (present)": 8
+      },
+      "gpuBusy": 10,
+      "shader": 0,
+      "shaderOps": [],
+      "raster": {},
+      "styles": [
+       "87 мс / 421 эл."
+      ],
+      "layouts": [],
+      "js": [
+       "(program) 109"
+      ],
+      "stacks": [],
+      "lead": "главный поток",
+      "short": "главный поток: main 109 [стили 87, отрисовка 16, раскладка 3] · gpu 10 [вывод кадра (present) 8] · стили: 87 мс / 421 эл."
+     }
+    }
+   ],
+   "loaf": [
+    {
+     "ms": 198,
+     "at": 1397,
+     "block": 108,
+     "render": 112,
+     "styleLayout": 107,
+     "scripts": [
+      "update@3voj8mt-a7q93.js:4888 45 (раскладка 24)"
+     ]
+    },
+    {
+     "ms": 53,
+     "at": 1619,
+     "block": 2,
+     "render": 23,
+     "styleLayout": 3,
+     "scripts": [
+      "O@2qyr2zzqw7k6q.js:3116 29 (раскладка 1)",
+      "o@0kgoj8x0r_12y.js:25177 19 (раскладка 18)"
+     ]
+    },
+    {
+     "ms": 105,
+     "at": 2686,
+     "block": 49,
+     "render": 98,
+     "styleLayout": 97,
+     "scripts": []
+    }
+   ]
+  }
+ ]
+}

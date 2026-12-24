@@ -43,6 +43,10 @@ scripts/
   make-placeholders.mjs   генерирует листы-заглушки и content/sheets/*.json
   perf/                   профилировщик переходов: npm run perf (Chrome через CDP), perf:trace — трассировки в .perf/
                           perf:first — первый визит на чистом профиле (COLD=1), shaders.mjs — компиляции шейдеров
+                         smooth.mjs / mobile.mjs / walk.mjs — длинные кадры по шагам: ноутбук (LAPTOP=1), телефон (MOBILE=1),
+                         прогулка; TRACE=1 — причина каждого кадра дольше 33 мс. baseline.mjs — полный замер, медиана трёх
+                         прогонов; cost.mjs — что работает в покое; weight.mjs — что качается; shots.mjs — эталонные снимки
+                         и сравнение; serve-static.mjs — сервер статической сборки, как на Railway. Без окон: HEADLESS=1
 ```
 
 ## Контент и будущая админка

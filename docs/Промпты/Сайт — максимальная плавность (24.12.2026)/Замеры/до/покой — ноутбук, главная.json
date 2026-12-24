@@ -1,0 +1,107 @@
+{
+ "profile": "ноутбук",
+ "gpu": "low",
+ "results": [
+  {
+   "screen": "главная: обложка",
+   "gpu": 21,
+   "main": 3.8,
+   "script": 1.2,
+   "recalcPerSec": 1.9,
+   "layoutPerSec": 0,
+   "raf": {},
+   "drawsPerSec": 0,
+   "mTrisPerSec": 0,
+   "anims": [
+    "glow-drift-a::before ∞",
+    "glow-drift-b::after ∞",
+    "rise (вне окна)",
+    "Cta-module__UTGWka__cta-wave::before ∞",
+    "Cta-module__UTGWka__cta-wave::after ∞"
+   ],
+   "ablate": {
+    "без размытия стекла": 20.9,
+    "без теней": 20.3,
+    "без свечения фона": 0.1,
+    "свечение стоит": 0.2,
+    "без 3D-холста": 20.7
+   }
+  },
+  {
+   "screen": "резюме",
+   "gpu": 38.9,
+   "main": 54.6,
+   "script": 1.7,
+   "recalcPerSec": 61.8,
+   "layoutPerSec": 0.3,
+   "raf": {},
+   "drawsPerSec": 21,
+   "mTrisPerSec": 0.5,
+   "anims": [
+    "glow-drift-a::before ∞",
+    "glow-drift-b::after ∞",
+    "rise (вне окна)",
+    "Cta-module__UTGWka__cta-wave::before ∞",
+    "Cta-module__UTGWka__cta-wave::after ∞"
+   ],
+   "ablate": {
+    "без размытия стекла": 23.3,
+    "без теней": 29.9,
+    "без свечения фона": 16.6,
+    "свечение стоит": 18.1,
+    "без 3D-холста": 39.5
+   }
+  },
+  {
+   "screen": "проекты",
+   "gpu": 52.7,
+   "main": 79.7,
+   "script": 49,
+   "recalcPerSec": 90.5,
+   "layoutPerSec": 0,
+   "raf": {
+    "ep (0kgoj8x0r_12y.js:20938 < ev (0kgoj8x0r_12y.js:20984": 91
+   },
+   "drawsPerSec": 2837,
+   "mTrisPerSec": 43.4,
+   "anims": [
+    "glow-drift-a::before ∞",
+    "glow-drift-b::after ∞",
+    "rise (вне окна)",
+    "Cta-module__UTGWka__cta-wave::before ∞",
+    "Cta-module__UTGWka__cta-wave::after ∞"
+   ],
+   "ablate": {
+    "без размытия стекла": 45.9,
+    "без теней": 45,
+    "без свечения фона": 32.7,
+    "свечение стоит": 33.6,
+    "без 3D-холста": 39.8
+   }
+  },
+  {
+   "screen": "контакты",
+   "gpu": 21.1,
+   "main": 2.3,
+   "script": 0.7,
+   "recalcPerSec": 2.8,
+   "layoutPerSec": 0,
+   "raf": {},
+   "drawsPerSec": 0,
+   "mTrisPerSec": 0,
+   "anims": [
+    "glow-drift-a::before ∞",
+    "glow-drift-b::after ∞",
+    "Cta-module__UTGWka__cta-wave::before ∞",
+    "Cta-module__UTGWka__cta-wave::after ∞"
+   ],
+   "ablate": {
+    "без размытия стекла": 21.5,
+    "без теней": 21.8,
+    "без свечения фона": 0.1,
+    "свечение стоит": 0.2,
+    "без 3D-холста": 21.3
+   }
+  }
+ ]
+}
