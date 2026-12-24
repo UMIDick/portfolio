@@ -1,0 +1,41 @@
+{
+ "format": "xonadon-things",
+ "version": 1,
+ "note": "Эстафета #117 шаг 9: что предлагает панель вещи прогулки (app/model/thing.ts presetsFor / replacesFor). palette — 12 цветов (тёплые цвета знака + спокойные цвета интерьера); materials — готовые материалы: for = вид материала (fabric / board / floor / paint) или вид вещи (curtain …); tex — ткань рисует сайт (app/interior/things.ts clothTexture), decor — картинка public/decors/decors.json (в интернете без Craftwood — тогда список *_fallback); replace — заглушки каталога (пока ТВ как плоскость с рамкой по размерам, экран — заставка XONADON); у настоящих позиций каталога будут glb, size_mm, price (docs/format.md «Вещи прогулки»). Цен здесь нет.",
+ "palette": [
+  {"id": "milk", "hex": "#efe8de", "name": "Молочный", "name_uz": "Sutrang"},
+  {"id": "sand", "hex": "#d4c8b7", "name": "Песочный", "name_uz": "Qumrang"},
+  {"id": "ochre", "hex": "#cb9d69", "name": "Охра", "name_uz": "Oxra"},
+  {"id": "caramel", "hex": "#a9744f", "name": "Карамель", "name_uz": "Karamel"},
+  {"id": "terracotta", "hex": "#b5643a", "name": "Терракота", "name_uz": "Terrakota"},
+  {"id": "wine", "hex": "#6e2c34", "name": "Бордо", "name_uz": "Bordo"},
+  {"id": "choco", "hex": "#4a413a", "name": "Шоколад", "name_uz": "Şokolad"},
+  {"id": "olive", "hex": "#7a7d4e", "name": "Оливковый", "name_uz": "Zaytunrang"},
+  {"id": "sage", "hex": "#9caa92", "name": "Шалфей", "name_uz": "Şalfey"},
+  {"id": "blue", "hex": "#8fa3b1", "name": "Пыльно-голубой", "name_uz": "Çangsimon havorang"},
+  {"id": "greige", "hex": "#8f8373", "name": "Серо-бежевый", "name_uz": "Kulrang-bej"},
+  {"id": "graphite", "hex": "#3e4247", "name": "Графит", "name_uz": "Grafit"}
+ ],
+ "materials": [
+  {"id": "linen", "for": ["fabric"], "name": "Лён", "name_uz": "Ziğir", "tex": "linen", "hex": "#d8cfc0", "tile": 0.06},
+  {"id": "velvet", "for": ["fabric"], "name": "Бархат", "name_uz": "Baxmal", "tex": "velvet", "hex": "#6e2c34", "sheen": 0.55, "tile": 0.05},
+  {"id": "boucle", "for": ["sofa", "armchair", "pouf", "bench", "rug"], "name": "Букле", "name_uz": "Bukle", "tex": "boucle", "hex": "#ece4d8", "tile": 0.08},
+  {"id": "blackout", "for": ["curtain", "tulle", "blind"], "name": "Блэкаут", "name_uz": "Blekaut", "tex": "blackout", "hex": "#4a4f55", "opaque": true, "tile": 0.04},
+  {"id": "paint-white", "for": ["paint"], "name": "Тёплый белый", "name_uz": "Iliq oq", "hex": "#f1ece3"},
+  {"id": "paint-greige", "for": ["paint"], "name": "Греж", "name_uz": "Grej", "hex": "#cfc3b2"},
+  {"id": "paint-sage", "for": ["paint"], "name": "Серо-зелёный", "name_uz": "Kulrang-yaşil", "hex": "#a9b09a"},
+  {"id": "paint-blue", "for": ["paint"], "name": "Пыльно-голубой", "name_uz": "Çangsimon havorang", "hex": "#a7b6c2"},
+  {"id": "paint-clay", "for": ["paint"], "name": "Глина", "name_uz": "Loy rang", "hex": "#c98a6a"},
+  {"id": "paint-graphite", "for": ["paint"], "name": "Графит", "name_uz": "Grafit", "hex": "#55595e"}
+ ],
+ "decors": {
+  "board": ["cw1-14", "cw1-21", "cw4-55", "cw4-28", "cw5-39", "cw3-06"],
+  "board_fallback": ["oak", "oak-dark", "walnut-grey", "maple", "white", "anthracite"],
+  "floor": ["oak", "maple", "oak-dark", "walnut-grey"]
+ },
+ "replace": [
+  {"id": "tv55", "kind": "tv", "name": "Телевизор 55″", "name_uz": "Televizor 55″", "inch": 55, "size_mm": [1234, 705, 28], "image": "tv-xonadon.webp", "price": null, "note": "пример"},
+  {"id": "tv65", "kind": "tv", "name": "Телевизор 65″", "name_uz": "Televizor 65″", "inch": 65, "size_mm": [1455, 829, 28], "image": "tv-xonadon.webp", "price": null, "note": "пример"},
+  {"id": "tv75", "kind": "tv", "name": "Телевизор 75″", "name_uz": "Televizor 75″", "inch": 75, "size_mm": [1676, 954, 28], "image": "tv-xonadon.webp", "price": null, "note": "пример"}
+ ]
+}

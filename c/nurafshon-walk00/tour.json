@@ -1,0 +1,539 @@
+{
+ "format": "xonadon-tour",
+ "version": 1,
+ "id": "nurafshon",
+ "name": "Nurafshon — квартира",
+ "client": "",
+ "orders": [],
+ "start": "gostinaya-1",
+ "rooms": [
+  {
+   "id": "gostinaya",
+   "name": "Гостиная",
+   "name_uz": "Mehmonxona"
+  },
+  {
+   "id": "detskaya",
+   "name": "Детская",
+   "name_uz": "Bolalar xonasi"
+  },
+  {
+   "id": "kuhnya",
+   "name": "Кухня",
+   "name_uz": "Oşxona"
+  },
+  {
+   "id": "prihozhaya",
+   "name": "Прихожая",
+   "name_uz": "Dahliz"
+  },
+  {
+   "id": "sanuzel",
+   "name": "Санузел",
+   "name_uz": "Sanuzel"
+  },
+  {
+   "id": "spalnya",
+   "name": "Спальня",
+   "name_uz": "Yotoqxona"
+  }
+ ],
+ "points": [
+  {
+   "id": "gostinaya-1",
+   "room": "gostinaya",
+   "file": "Гостиная 1.png",
+   "at": [
+    -2.189,
+    0.5
+   ],
+   "h": 1.6,
+   "north": 127.5,
+   "src": [
+    8192,
+    4096
+   ],
+   "levels": [
+    512,
+    1024,
+    2048
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "gostinaya-2",
+    "gostinaya-3",
+    "prihozhaya-2",
+    "kuhnya-1",
+    "spalnya-1",
+    "detskaya-3",
+    "sanuzel-1"
+   ],
+   "from": "entry",
+   "best": true
+  },
+  {
+   "id": "gostinaya-2",
+   "room": "gostinaya",
+   "file": "Гостиная 2.png",
+   "at": [
+    -1.889,
+    1.9
+   ],
+   "h": 1.6,
+   "north": -0.0,
+   "src": [
+    8192,
+    4096
+   ],
+   "levels": [
+    512,
+    1024,
+    2048
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "gostinaya-1",
+    "gostinaya-3",
+    "prihozhaya-1",
+    "kuhnya-1",
+    "spalnya-1",
+    "detskaya-3"
+   ],
+   "from": "center"
+  },
+  {
+   "id": "gostinaya-3",
+   "room": "gostinaya",
+   "file": "Гостиная 3.png",
+   "at": [
+    2.611,
+    3.0
+   ],
+   "h": 1.6,
+   "north": -140.0,
+   "src": [
+    8192,
+    4096
+   ],
+   "levels": [
+    512,
+    1024,
+    2048
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "gostinaya-1",
+    "gostinaya-2",
+    "kuhnya-2",
+    "spalnya-2",
+    "prihozhaya-1"
+   ],
+   "from": "far"
+  },
+  {
+   "id": "detskaya-1",
+   "room": "detskaya",
+   "file": "Детская 1.png",
+   "at": [
+    2.711,
+    -4.0
+   ],
+   "h": 1.6,
+   "north": -90.0,
+   "src": [
+    6144,
+    3072
+   ],
+   "levels": [
+    512,
+    1024,
+    1536
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "detskaya-2",
+    "detskaya-3",
+    "spalnya-2",
+    "sanuzel-1",
+    "prihozhaya-2"
+   ],
+   "from": "cam",
+   "best": true
+  },
+  {
+   "id": "detskaya-2",
+   "room": "detskaya",
+   "file": "Детская 2.png",
+   "at": [
+    0.611,
+    -3.6
+   ],
+   "h": 1.6,
+   "north": 90.0,
+   "src": [
+    8192,
+    4096
+   ],
+   "levels": [
+    512,
+    1024,
+    2048
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "detskaya-1",
+    "detskaya-3",
+    "sanuzel-1",
+    "spalnya-1",
+    "prihozhaya-2",
+    "gostinaya-1",
+    "kuhnya-1"
+   ],
+   "from": "cam"
+  },
+  {
+   "id": "detskaya-3",
+   "room": "detskaya",
+   "file": "Детская 3.png",
+   "at": [
+    -0.689,
+    -3.0
+   ],
+   "h": 1.6,
+   "north": 65.0,
+   "src": [
+    8192,
+    4096
+   ],
+   "levels": [
+    512,
+    1024,
+    2048
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "detskaya-1",
+    "detskaya-2",
+    "spalnya-1",
+    "sanuzel-1",
+    "prihozhaya-2",
+    "gostinaya-1",
+    "kuhnya-1"
+   ],
+   "from": "entry"
+  },
+  {
+   "id": "kuhnya-1",
+   "room": "kuhnya",
+   "file": "Кухня 1.png",
+   "at": [
+    -0.289,
+    1.9
+   ],
+   "h": 1.6,
+   "north": 180.0,
+   "src": [
+    8192,
+    4096
+   ],
+   "levels": [
+    512,
+    1024,
+    2048
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "kuhnya-2",
+    "kuhnya-3",
+    "gostinaya-2",
+    "prihozhaya-1",
+    "spalnya-1",
+    "detskaya-3"
+   ],
+   "from": "cam",
+   "best": true
+  },
+  {
+   "id": "kuhnya-2",
+   "room": "kuhnya",
+   "file": "Кухня 2.png",
+   "at": [
+    2.811,
+    3.1
+   ],
+   "h": 1.6,
+   "north": -90.0,
+   "src": [
+    8192,
+    4096
+   ],
+   "levels": [
+    512,
+    1024,
+    2048
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "kuhnya-1",
+    "kuhnya-3",
+    "gostinaya-3",
+    "spalnya-2",
+    "prihozhaya-1"
+   ],
+   "from": "cam"
+  },
+  {
+   "id": "kuhnya-3",
+   "room": "kuhnya",
+   "file": "Кухня 3.png",
+   "at": [
+    -0.089,
+    4.2
+   ],
+   "h": 1.6,
+   "north": 90.0,
+   "src": [
+    8192,
+    4096
+   ],
+   "levels": [
+    512,
+    1024,
+    2048
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "kuhnya-1",
+    "kuhnya-2",
+    "prihozhaya-3",
+    "gostinaya-2",
+    "spalnya-1"
+   ],
+   "from": "far"
+  },
+  {
+   "id": "prihozhaya-1",
+   "room": "prihozhaya",
+   "file": "Прихожая 1.png",
+   "at": [
+    -2.83,
+    3.073
+   ],
+   "h": 1.6,
+   "north": 90.0,
+   "src": [
+    8192,
+    4096
+   ],
+   "levels": [
+    512,
+    1024,
+    2048
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "prihozhaya-2",
+    "prihozhaya-3",
+    "gostinaya-2",
+    "kuhnya-1",
+    "spalnya-1"
+   ],
+   "from": "cam",
+   "best": true
+  },
+  {
+   "id": "prihozhaya-2",
+   "room": "prihozhaya",
+   "file": "Прихожая 2.png",
+   "at": [
+    -2.089,
+    -1.4
+   ],
+   "h": 1.6,
+   "north": -90.0,
+   "src": [
+    8192,
+    4096
+   ],
+   "levels": [
+    512,
+    1024,
+    2048
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "prihozhaya-1",
+    "prihozhaya-3",
+    "spalnya-1",
+    "gostinaya-1",
+    "detskaya-3",
+    "sanuzel-1",
+    "kuhnya-1"
+   ],
+   "from": "cam"
+  },
+  {
+   "id": "prihozhaya-3",
+   "room": "prihozhaya",
+   "file": "Прихожая 3.png",
+   "at": [
+    -2.689,
+    4.6
+   ],
+   "h": 1.6,
+   "north": 10.0,
+   "src": [
+    8192,
+    4096
+   ],
+   "levels": [
+    512,
+    1024,
+    2048
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "prihozhaya-1",
+    "prihozhaya-2",
+    "kuhnya-3",
+    "gostinaya-2"
+   ],
+   "from": "entry"
+  },
+  {
+   "id": "sanuzel-1",
+   "room": "sanuzel",
+   "file": "Санузел 1.png",
+   "at": [
+    -1.689,
+    -4.4
+   ],
+   "h": 1.6,
+   "north": -90.0,
+   "src": [
+    8192,
+    4096
+   ],
+   "levels": [
+    512,
+    1024,
+    2048
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "detskaya-3",
+    "prihozhaya-2",
+    "spalnya-1",
+    "gostinaya-1"
+   ],
+   "from": "cam",
+   "best": true
+  },
+  {
+   "id": "spalnya-1",
+   "room": "spalnya",
+   "file": "Спальня 1.png",
+   "at": [
+    -0.589,
+    -1.4
+   ],
+   "h": 1.6,
+   "north": 123.5,
+   "src": [
+    6144,
+    3072
+   ],
+   "levels": [
+    512,
+    1024,
+    1536
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "spalnya-2",
+    "prihozhaya-2",
+    "detskaya-3",
+    "gostinaya-1",
+    "sanuzel-1",
+    "kuhnya-1"
+   ],
+   "from": "cam",
+   "best": true
+  },
+  {
+   "id": "spalnya-2",
+   "room": "spalnya",
+   "file": "Спальня 2.png",
+   "at": [
+    2.811,
+    -1.8
+   ],
+   "h": 1.6,
+   "north": -155.0,
+   "src": [
+    6144,
+    3072
+   ],
+   "levels": [
+    512,
+    1024,
+    1536
+   ],
+   "tile": 512,
+   "ext": "webp",
+   "yaw": 0,
+   "pitch": -10,
+   "links": [
+    "spalnya-1",
+    "detskaya-1",
+    "gostinaya-3",
+    "kuhnya-1",
+    "prihozhaya-2",
+    "sanuzel-1"
+   ],
+   "from": "far"
+  }
+ ]
+}

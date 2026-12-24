@@ -1,0 +1,139 @@
+{
+  "format": "su-decors",
+  "version": 1,
+  "note": "Декоры для режима «Клиент». Корпус и фасады выбираются отдельно. Текстуры: волокно вдоль U. Craftwood (cw…, tools\\import_craftwood.py) — основные, Poly Haven — запасные. combos — готовые сочетания.",
+  "env": {
+    "file": "env/small_empty_room_3_1k.hdr",
+    "name": "Small Empty Room 3",
+    "source": "Poly Haven — small_empty_room_3 (Sergej Majboroda)",
+    "url": "https://polyhaven.com/a/small_empty_room_3",
+    "license": "CC0"
+  },
+  "default": {
+    "carcass": "oak",
+    "front": "oak"
+  },
+  "combos": [
+    {
+      "id": "oak",
+      "name": "Весь дуб",
+      "carcass": "oak",
+      "front": "oak",
+      "name_uz": "Hammasi eman"
+    },
+    {
+      "id": "white-oak",
+      "name": "Белый + дуб",
+      "carcass": "white",
+      "front": "oak",
+      "name_uz": "Oq + Eman"
+    },
+    {
+      "id": "white-walnut",
+      "name": "Белый + орех",
+      "carcass": "white",
+      "front": "walnut-grey",
+      "name_uz": "Oq + Yonğoq"
+    },
+    {
+      "id": "maple-anthracite",
+      "name": "Клён + антрацит",
+      "carcass": "maple",
+      "front": "anthracite",
+      "name_uz": "Zarang + Antratsit"
+    },
+    {
+      "id": "darkoak-white",
+      "name": "Тёмный дуб + белый",
+      "carcass": "oak-dark",
+      "front": "white",
+      "name_uz": "Töq eman + Oq"
+    }
+  ],
+  "decors": [
+    {
+      "id": "oak",
+      "name": "Дуб натуральный",
+      "kind": "wood",
+      "color": "#a17e57",
+      "tile": 1830,
+      "map": "oak.jpg",
+      "mapPhone": "oak_m.jpg",
+      "roughMap": "oak_r.jpg",
+      "roughness": 0.78,
+      "source": "Poly Haven — oak_veneer_01",
+      "url": "https://polyhaven.com/a/oak_veneer_01",
+      "license": "CC0",
+      "kb": 818,
+      "name_uz": "Tabiiy eman"
+    },
+    {
+      "id": "oak-dark",
+      "name": "Дуб тёмный",
+      "kind": "wood",
+      "color": "#907962",
+      "tile": 500,
+      "map": "oak-dark.jpg",
+      "mapPhone": "oak-dark_m.jpg",
+      "roughMap": "oak-dark_r.jpg",
+      "roughness": 0.78,
+      "source": "Poly Haven — white_oak_veneer",
+      "url": "https://polyhaven.com/a/white_oak_veneer",
+      "license": "CC0",
+      "kb": 164,
+      "name_uz": "Töq eman"
+    },
+    {
+      "id": "walnut-grey",
+      "name": "Орех серый",
+      "kind": "wood",
+      "color": "#726e69",
+      "tile": 1000,
+      "map": "walnut-grey.jpg",
+      "mapPhone": "walnut-grey_m.jpg",
+      "roughMap": "walnut-grey_r.jpg",
+      "roughness": 0.78,
+      "source": "Poly Haven — american_walnut_veneer",
+      "url": "https://polyhaven.com/a/american_walnut_veneer",
+      "license": "CC0",
+      "kb": 177,
+      "name_uz": "Kulrang yonğoq"
+    },
+    {
+      "id": "maple",
+      "name": "Клён светлый",
+      "kind": "wood",
+      "color": "#e3d4b9",
+      "tile": 1000,
+      "map": "maple.jpg",
+      "mapPhone": "maple_m.jpg",
+      "roughMap": "maple_r.jpg",
+      "roughness": 0.78,
+      "source": "Poly Haven — white_maple_veneer",
+      "url": "https://polyhaven.com/a/white_maple_veneer",
+      "license": "CC0",
+      "kb": 128,
+      "name_uz": "Oç zarang"
+    },
+    {
+      "id": "white",
+      "name": "Белый матовый",
+      "kind": "solid",
+      "color": "#efede8",
+      "roughness": 0.62,
+      "source": "цвет (без текстуры)",
+      "license": "—",
+      "name_uz": "Oq mat"
+    },
+    {
+      "id": "anthracite",
+      "name": "Антрацит",
+      "kind": "solid",
+      "color": "#3c3f45",
+      "roughness": 0.5,
+      "source": "цвет (без текстуры)",
+      "license": "—",
+      "name_uz": "Antratsit"
+    }
+  ]
+}
