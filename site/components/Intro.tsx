@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { isRecentArrival } from "@/lib/arrival";
 import { markBusy } from "@/lib/idle";
 import styles from "./Intro.module.css";
 
@@ -116,10 +117,14 @@ interface IntroProps {
 }
 
 export default function Intro({ speed = 1, showScrollHint = true }: IntroProps) {
-  const [phase, setPhase] = useState<Phase>("initial");
+  // Возврат со страницы проекта: обложка двумя экранами выше, её никто не видит — буквы сразу на местах
+  // (слёт заново проигрывает только перезагрузка страницы, как и каскады разделов)
+  const [returned] = useState(() => typeof window !== "undefined" && isRecentArrival("proj-close"));
+  const [phase, setPhase] = useState<Phase>(returned ? "settled" : "initial");
   const [scatter, setScatter] = useState<Scatter[] | null>(null);
 
   useEffect(() => {
+    if (returned) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPhase("settled");
       return;
@@ -138,7 +143,7 @@ export default function Intro({ speed = 1, showScrollHint = true }: IntroProps) 
     if (!window.location.hash && window.scrollY < window.innerHeight / 2) markBusy(performance.now() + 60 + ((TILES.length - 1) * STEP_S + FLY_S) * 1000 / speed);
     const t = setTimeout(() => setPhase("settled"), 60);
     return () => clearTimeout(t);
-  }, [speed]);
+  }, [speed, returned]);
 
   const settled = phase === "settled";
   const animate = scatter !== null;
@@ -169,7 +174,7 @@ export default function Intro({ speed = 1, showScrollHint = true }: IntroProps) 
           };
 
           return (
-            <div key={t.i} className={styles.tile} style={style}>
+            <div key={t.i} className={styles.tile} style={style} data-vt-part="intro">
               <div
                 className={styles.glyph}
                 style={{

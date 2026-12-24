@@ -402,6 +402,18 @@ button {
   --vt-morph: 900ms;
 }
 
+/* Экраны новой страницы, которых в переходе не видно, до его конца не считаются (lib/vt-lock.ts):
+   иначе браузер по 3–4 раза за переход пересчитывает вид всей страницы. Открываются они по одному —
+   content-visibility: visible на самом элементе. Высота «Резюме» — та, что была до ухода. */
+html[data-vt-lock="home"] :is([data-screen]:not(#projects, #resume), [data-vt-part="intro"]),
+html[data-vt-lock="home"][data-vt-resume] :is(#resume, [data-vt-part="resume"]),
+html[data-vt-lock="project"] #overview {
+  content-visibility: hidden;
+}
+html[data-vt-resume] #resume {
+  min-height: var(--vt-resume-h);
+}
+
 /* Во время перехода клики проходят к живой странице */
 ::view-transition {
   pointer-events: none;

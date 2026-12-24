@@ -1,7 +1,7 @@
 "use client";
 
 import { getImageProps } from "next/image";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { rgb } from "@/lib/color";
 import type { Project, Sheet } from "@/lib/types";
 import { CAROUSEL_SIZES, EAGER_SLIDES } from "@/lib/sheet-image";
@@ -29,6 +29,13 @@ export default function WarmPage({
   lockedSheets?: Sheet[];
   stage: number;
 }) {
+  // Лента, которую уже листают: растворение по обоим краям — другая программа видеокарты (56 мс в первой прокрутке).
+  // Самой прокруткой его не вызвать: на низком окне все листы копии помещаются
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const track = stage >= 4 && root.current?.querySelector<HTMLElement>("[data-sheets-panel] ul");
+    if (track) for (const side of ["--fade-l", "--fade-r"]) track.style.setProperty(side, "120px");
+  }, [stage]);
   const palette = {
     ["--p-bg" as string]: project.palette.bg,
     ["--p-ink" as string]: project.palette.ink,
@@ -57,7 +64,7 @@ export default function WarmPage({
     getImageProps({ src: sheet.src, alt: "", width: sheet.width, height: sheet.height, sizes: CAROUSEL_SIZES }).props;
 
   return (
-    <div className="gpu-warm-page" style={palette}>
+    <div className="gpu-warm-page" style={palette} ref={root}>
       <div className={`${page.screen} ${page.screen1}`}>
         <header className={`${page.top} container`}>
           <span className={page.back}>← Портфолио</span>
@@ -92,6 +99,7 @@ export default function WarmPage({
           </section>
           {stage >= 2 && (
             <section className={page.sheetsSection} data-sheets-panel>
+              <span className={page.sheetsGlow} data-sheets-glow="" />
               <p className={`${page.sheetsHint} rise`}>(крутите колесо над лентой, чтобы листать)</p>
               {stage >= 3 && (
                 <SheetGallery sheets={project.sheets.slice(0, EAGER_SLIDES + 1)} projectTitle="" layout="carousel" />
@@ -128,6 +136,7 @@ export default function WarmPage({
           окна: то, что ниже края слоя, браузер не растрирует */}
       {stage >= 3 && lockedSheets?.length ? (
         <section className={`${page.sheetsSection} gpu-warm-locked`}>
+          <span className={page.sheetsGlow} />
           <SheetGallery sheets={lockedSheets} projectTitle="" layout="carousel" locked="…" />
         </section>
       ) : null}

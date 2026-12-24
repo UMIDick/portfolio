@@ -40,9 +40,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/* colorScheme здесь не ставим: тёмная схема задана в globals.css (color-scheme у :root), а метку Next при
+   каждом переходе снимал и ставил снова — браузер считал это сменой темы и пересчитывал всю страницу */
 export const viewport: Viewport = {
   themeColor: "#161826",
-  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

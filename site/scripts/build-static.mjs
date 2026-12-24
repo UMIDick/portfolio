@@ -16,6 +16,7 @@ execSync("npx next build", { stdio: "inherit", env: { ...process.env, STATIC_SIT
 const WIDTHS = [320, 640, 1080, 1600, 2560];
 const OUT = path.resolve("out");
 const PUB = path.resolve("public");
+const CACHE = path.resolve(".next/cache/small-q80");
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const url = (f) => "/" + path.relative(PUB, f).replaceAll("\\", "/");
 
@@ -39,8 +40,16 @@ const one = async (f) => {
   // Значок ужимаем из исходного PNG: WebP sharp уменьшает ещё при чтении, и линии плана выходят чуть мягче
   const png = f.replace(/\.webp$/i, ".png");
   const from = existsSync(png) ? png : f;
+  // Уменьшенные копии хранятся между сборками: адрес с версией (хеш содержимого) — готовый ключ
+  const keep = path.join(CACHE, assetHash(url(f)));
+  mkdirSync(keep, { recursive: true });
   for (const w of WIDTHS) {
-    await sharp(from).resize({ width: w, withoutEnlargement: true }).webp({ quality: 80 }).toFile(place(f, `i/${w}`, ".webp"));
+    const small = path.join(keep, `${w}.webp`);
+    if (!existsSync(small)) {
+      await sharp(from).resize({ width: w, withoutEnlargement: true }).webp({ quality: 80 }).toFile(small + ".tmp");
+      renameSync(small + ".tmp", small);
+    }
+    copyFileSync(small, place(f, `i/${w}`, ".webp"));
     n++;
   }
 };

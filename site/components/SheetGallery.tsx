@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { isRecentArrival } from "@/lib/arrival";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
+import { arrivedByTransition, useGradual } from "@/lib/gradual";
 import { idlePause, markBusy } from "@/lib/idle";
-import { CAROUSEL_SIZES, EAGER_SLIDES, GRID_SIZES, isUnoptimized, warmSheet } from "@/lib/sheet-image";
+import { CAROUSEL_SIZES, EAGER_SLIDES, FIRST_SLIDES, GRID_SIZES, isUnoptimized, warmOnHover } from "@/lib/sheet-image";
 import type { Sheet } from "@/lib/types";
 import styles from "./SheetGallery.module.css";
 
@@ -24,6 +25,57 @@ interface Props {
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Лист ленты. memo — чтобы лента, которая пополняется порциями, не перерисовывала уже стоящие листы. */
+const Slide = memo(function Slide({
+  sheet: s,
+  i,
+  carousel,
+  open,
+  thumbs,
+}: {
+  sheet: Sheet;
+  i: number;
+  carousel: boolean;
+  open: (i: number) => void;
+  thumbs: RefObject<(HTMLElement | null)[]>;
+}) {
+  return (
+    <li
+      className={carousel ? styles.slide : `${styles.item} rise`}
+      style={
+        carousel
+          ? ({ "--i": Math.min(i, 6) } as React.CSSProperties)
+          : { animationRange: `entry 0% entry ${30 + (i % 3) * 10}%` }
+      }
+    >
+      <button
+        type="button"
+        className={styles.thumb}
+        onClick={() => open(i)}
+        {...warmOnHover(s.src)}
+        aria-label={`Лист ${s.number}. ${s.title}`}
+      >
+        <span className={styles.paper} ref={(el) => void (thumbs.current[i] = el)}>
+          <Image
+            src={s.src}
+            alt=""
+            width={s.width}
+            height={s.height}
+            sizes={carousel ? CAROUSEL_SIZES : GRID_SIZES}
+            unoptimized={isUnoptimized(s.src)}
+            // Первые листы карусели грузим сразу — они видны при переходе на страницу
+            loading={carousel && i < EAGER_SLIDES ? "eager" : undefined}
+          />
+        </span>
+        <span className={styles.caption}>
+          <span className={styles.num}>{pad(s.number)}</span>
+          <span className={styles.title}>{s.title}</span>
+        </span>
+      </button>
+    </li>
+  );
+});
 
 /**
  * Дошла ли лента до краёв. Сравниваем крайние листы с видимой областью —
@@ -47,16 +99,20 @@ function trackEdges(t: HTMLElement) {
  */
 export default function SheetGallery({ sheets, projectTitle, layout = "grid", locked }: Props) {
   const carousel = layout === "carousel";
+  const total = sheets.length;
   const [index, setIndex] = useState<number | null>(null);
   const trackRef = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
-  // Панель с градиентным фоном (см. page.module.css): ей сообщаем положение ленты
-  const panelRef = useRef<HTMLElement | null>(null);
-  const trackPos = useRef(-1);
+  // Градиентный фон панели (.sheetsGlow в page.module.css) едет вместе с лентой
+  const glowRef = useRef<HTMLElement | null>(null);
+  const trackPos = useRef(0);
   // Пришли переходом со страницы (View Transition): листы въезжают, когда страница уже раскрылась
   const [slidesDelay] = useState(() =>
-    typeof window !== "undefined" && ["proj-open", "proj-next", "proj-prev"].some(isRecentArrival) ? "1.1s" : "0.25s",
+    arrivedByTransition() ? "1.1s" : "0.25s",
   );
+  // После перехода — сначала листы, которые видно; остальные — когда въезд доиграл
+  // (последний лист: 1,1 с + 6 шагов по 90 мс + анимация 0,9 с)
+  const { count, hurry } = useGradual(sheets.length, carousel ? FIRST_SLIDES : sheets.length, 2600);
   const thumbs = useRef<(HTMLElement | null)[]>([]);
 
   const open = useCallback((i: number) => setIndex(i), []);
@@ -115,15 +171,20 @@ export default function SheetGallery({ sheets, projectTitle, layout = "grid", lo
       setEdges((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
       // Доля прокрутки ленты 0…1 — градиент под листами плавно едет вместе с ними
       // (только transform на слое, без перерисовки; дробные значения ниже 0.002 не шлём)
-      const range = t.scrollWidth - t.clientWidth;
+      // Пока стоят не все листы (useGradual) — считаем от полной длины ленты
+      const slide = t.firstElementChild as HTMLElement | null;
+      const absent = (total - t.childElementCount) * ((slide?.offsetWidth ?? 0) + (parseFloat(getComputedStyle(t).columnGap) || 0));
+      const range = t.scrollWidth - t.clientWidth + absent;
       const p = range > 0 ? Math.min(1, Math.max(0, t.scrollLeft / range)) : 0;
       if (Math.abs(p - trackPos.current) >= 0.002) {
         trackPos.current = p;
-        panelRef.current ??= t.closest<HTMLElement>("[data-sheets-panel]") ?? t.parentElement;
-        panelRef.current?.style.setProperty("--track-p", p.toFixed(3));
+        // Сдвиг — прямо на слое градиента: переменная на панели заставляла пересчитывать вид
+        // всех листов ленты (190 элементов) на каждом кадре прокрутки
+        glowRef.current ??= t.closest("[data-sheets-panel]")?.querySelector<HTMLElement>("[data-sheets-glow]") ?? null;
+        if (glowRef.current) glowRef.current.style.transform = `translate3d(${(p * -50).toFixed(2)}%, 0, 0)`;
       }
     });
-  }, []);
+  }, [total]);
   useEffect(() => () => cancelAnimationFrame(edgesFrame.current), []);
 
   useEffect(() => {
@@ -131,7 +192,7 @@ export default function SheetGallery({ sheets, projectTitle, layout = "grid", lo
     updateEdges();
     window.addEventListener("resize", updateEdges);
     return () => window.removeEventListener("resize", updateEdges);
-  }, [carousel, updateEdges]);
+  }, [carousel, updateEdges, count]);
 
   // Колесо мыши над лентой листает листы по одному. На краю ленты страница
   // не прокручивается, пока продолжается то же движение колеса, — только после паузы.
@@ -141,7 +202,9 @@ export default function SheetGallery({ sheets, projectTitle, layout = "grid", lo
     const GESTURE_GAP = 450;
     let lockedUntil = 0;
     let lastWheel = -Infinity;
+    const onTouch = () => hurry();
     const onWheel = (e: WheelEvent) => {
+      hurry();
       if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
       const now = performance.now();
       const sameGesture = now - lastWheel < GESTURE_GAP;
@@ -164,11 +227,17 @@ export default function SheetGallery({ sheets, projectTitle, layout = "grid", lo
       t.scrollBy({ left: dir * (slide ? slide.offsetWidth + gap : t.clientWidth), behavior: "smooth" });
     };
     t.addEventListener("wheel", onWheel, { passive: false });
-    return () => t.removeEventListener("wheel", onWheel);
-  }, [carousel]);
+    t.addEventListener("pointerdown", onTouch, { passive: true });
+    return () => {
+      t.removeEventListener("wheel", onWheel);
+      t.removeEventListener("pointerdown", onTouch);
+    };
+  }, [carousel, hurry]);
 
   const scrollTrack = (d: number) => {
     const t = trackRef.current;
+    // Прокрутка почти на целое окно — нужны все листы
+    flushSync(() => hurry(true));
     if (t) t.scrollBy({ left: d * t.clientWidth * 0.9, behavior: "smooth" });
   };
 
@@ -204,42 +273,8 @@ export default function SheetGallery({ sheets, projectTitle, layout = "grid", lo
           }
           onScroll={carousel ? updateEdges : undefined}
         >
-          {sheets.map((s, i) => (
-            <li
-              key={s.number}
-              className={carousel ? styles.slide : `${styles.item} rise`}
-              style={
-                carousel
-                  ? ({ "--i": Math.min(i, 6) } as React.CSSProperties)
-                  : { animationRange: `entry 0% entry ${30 + (i % 3) * 10}%` }
-              }
-            >
-              <button
-                type="button"
-                className={styles.thumb}
-                onClick={() => open(i)}
-                onPointerEnter={() => warmSheet(s.src)}
-                onFocus={() => warmSheet(s.src)}
-                aria-label={`Лист ${s.number}. ${s.title}`}
-              >
-                <span className={styles.paper} ref={(el) => void (thumbs.current[i] = el)}>
-                  <Image
-                    src={s.src}
-                    alt=""
-                    width={s.width}
-                    height={s.height}
-                    sizes={carousel ? CAROUSEL_SIZES : GRID_SIZES}
-                    unoptimized={isUnoptimized(s.src)}
-                    // Первые листы карусели грузим сразу — они видны при переходе на страницу
-                    loading={carousel && i < EAGER_SLIDES ? "eager" : undefined}
-                  />
-                </span>
-                <span className={styles.caption}>
-                  <span className={styles.num}>{pad(s.number)}</span>
-                  <span className={styles.title}>{s.title}</span>
-                </span>
-              </button>
-            </li>
+          {(count < sheets.length ? sheets.slice(0, count) : sheets).map((s, i) => (
+            <Slide key={s.number} sheet={s} i={i} carousel={carousel} open={open} thumbs={thumbs} />
           ))}
         </ul>
 

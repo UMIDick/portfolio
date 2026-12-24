@@ -2,12 +2,44 @@
 
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { warmSheet } from "@/lib/sheet-image";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
+import { useGradual } from "@/lib/gradual";
+import { warmOnHover } from "@/lib/sheet-image";
 import type { Sheet } from "@/lib/types";
 import styles from "./RenderStrip.module.css";
 
+/** Кадров за один раз: 40 разом — остановка в 40 мс на медленном процессоре. */
+const STEP = 14;
+
 const SheetViewer = dynamic(() => import("./SheetViewer"), { ssr: false });
+
+const Render = memo(function Render({
+  render: r,
+  i,
+  open,
+  thumbs,
+}: {
+  render: Sheet;
+  i: number;
+  open: (i: number) => void;
+  thumbs: RefObject<(HTMLElement | null)[]>;
+}) {
+  return (
+    <li className={styles.item} style={{ aspectRatio: `${r.width} / ${r.height}` }}>
+      <button
+        type="button"
+        className={styles.thumb}
+        ref={(el) => void (thumbs.current[i] = el)}
+        {...warmOnHover(r.src)}
+        onClick={() => open(i)}
+        aria-label={`${r.title}, рендер ${r.number} — открыть`}
+      >
+        <Image src={r.src} alt="" width={r.width} height={r.height} sizes="300px" />
+      </button>
+    </li>
+  );
+});
 
 /**
  * Карусель рендеров проекта (просьба владельца, 24.12): лента кадров одной высоты, по нажатию —
@@ -21,6 +53,12 @@ export default function RenderStrip({ renders, projectTitle }: { renders: Sheet[
   const thumbs = useRef<(HTMLElement | null)[]>([]);
   const origin = useCallback((i: number) => thumbs.current[i] ?? null, []);
   const close = useCallback(() => setIndex(null), []);
+  const open = useCallback((i: number) => {
+    setEverOpened(true);
+    setIndex(i);
+  }, []);
+  // Лента на втором экране: после перехода на страницу кадры ставятся, когда экран открыли (lib/vt-lock)
+  const { count, hurry } = useGradual(renders.length, 0, 0, STEP);
 
   const update = useCallback(() => {
     const t = track.current;
@@ -32,8 +70,9 @@ export default function RenderStrip({ renders, projectTitle }: { renders: Sheet[
 
   const scroll = useCallback((d: number) => {
     const t = track.current;
+    flushSync(() => hurry(true));
     if (t) t.scrollBy({ left: d * t.clientWidth * 0.8, behavior: "smooth" });
-  }, []);
+  }, [hurry]);
 
   // Колесо над лентой листает её; на краю страница не уходит, пока идёт то же движение колеса
   useEffect(() => {
@@ -41,7 +80,9 @@ export default function RenderStrip({ renders, projectTitle }: { renders: Sheet[
     if (!t) return;
     let last = -Infinity;
     let locked = 0;
+    const onTouch = () => hurry();
     const onWheel = (e: WheelEvent) => {
+      hurry();
       if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
       const now = performance.now();
       const same = now - last < 450;
@@ -55,13 +96,18 @@ export default function RenderStrip({ renders, projectTitle }: { renders: Sheet[
       t.scrollBy({ left: dir * t.clientWidth * 0.4, behavior: "smooth" });
     };
     t.addEventListener("wheel", onWheel, { passive: false });
+    t.addEventListener("pointerdown", onTouch, { passive: true });
     update();
     window.addEventListener("resize", update);
     return () => {
       t.removeEventListener("wheel", onWheel);
+      t.removeEventListener("pointerdown", onTouch);
       window.removeEventListener("resize", update);
     };
-  }, [update]);
+  }, [update, hurry]);
+
+  // Лента пополнилась — край мог сдвинуться
+  useEffect(update, [update, count]);
 
   const items = useMemo(
     () =>
@@ -79,23 +125,8 @@ export default function RenderStrip({ renders, projectTitle }: { renders: Sheet[
   return (
     <div className={styles.strip} role="group" aria-label="Рендеры">
       <ul ref={track} className={styles.track} onScroll={update} data-start={edges.start || undefined} data-end={edges.end || undefined}>
-        {renders.map((r, i) => (
-          <li key={r.number} className={styles.item} style={{ aspectRatio: `${r.width} / ${r.height}` }}>
-            <button
-              type="button"
-              className={styles.thumb}
-              ref={(el) => void (thumbs.current[i] = el)}
-              onPointerEnter={() => warmSheet(r.src)}
-              onFocus={() => warmSheet(r.src)}
-              onClick={() => {
-                setEverOpened(true);
-                setIndex(i);
-              }}
-              aria-label={`${r.title}, рендер ${r.number} — открыть`}
-            >
-              <Image src={r.src} alt="" width={r.width} height={r.height} sizes="300px" />
-            </button>
-          </li>
+        {(count < renders.length ? renders.slice(0, count) : renders).map((r, i) => (
+          <Render key={r.number} render={r} i={i} open={open} thumbs={thumbs} />
         ))}
       </ul>
       <button type="button" className={`${styles.nav} ${styles.prev}`} onClick={() => scroll(-1)} disabled={edges.start} aria-label="Рендеры назад">

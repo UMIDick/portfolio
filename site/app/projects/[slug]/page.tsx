@@ -144,6 +144,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             </section>
 
             <section className={styles.sheetsSection} aria-label="Листы проекта" data-sheets-panel data-cascade-item style={{ ["--ci" as string]: 3 }}>
+              <span className={styles.sheetsGlow} data-sheets-glow="" aria-hidden="true" />
               {!project.underConstruction && (
                 <p className={`${styles.sheetsHint} rise`}>
                   <span className={styles.hintMouse}>

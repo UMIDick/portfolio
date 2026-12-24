@@ -209,6 +209,12 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 320px auto 280px;
 }
+/* …и не въезжают: их не видно, а каждая анимация заставляла пересчитывать вид листа на каждом кадре
+   (все 38 листов — 190 элементов за кадр, пока въезжают первые пять) */
+.slide:nth-child(n + 10),
+.slide:nth-child(n + 10) :is(.paper, .caption) {
+  animation: none;
+}
 @keyframes slide-fade {
   from {
     opacity: 0;

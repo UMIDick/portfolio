@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { isRecentArrival, markArrival } from "@/lib/arrival";
 import { isBusy, markBusy } from "@/lib/idle";
 import type { ModelSource } from "@/lib/types";
+import { coverPage } from "@/lib/vt-lock";
 import styles from "./ProjectModel.module.css";
 
 /**
@@ -555,6 +556,8 @@ export default function ProjectModel({ model: source, preload }: Props) {
       };
 
       let openedByKey = false;
+      /** Экраны и листы вне окна закрыты, пока макет на весь экран (lib/vt-lock) */
+      let uncover: (() => void) | null = null;
       /** Нажатие, пока здание «печатается»: молчать нельзя — на сенсорных экранах
           сборка долгая, мёртвое нажатие выглядело зависанием, посетитель нажимал
           ещё раз и получал браузерный дабл-тап-зум. Запоминаем и открываем на весь
@@ -570,6 +573,8 @@ export default function ProjectModel({ model: source, preload }: Props) {
         openedByKey = byKey;
         // Размер на экране ∝ высота холста / расстояние: пересчитываем расстояние
         // под новый холст, чтобы в первый кадр карточка осталась той же
+        uncover?.();
+        uncover = coverPage(dialog);
         dialog.showModal();
         const r0 = (fromPivot().length() * (fullHost.clientHeight || window.innerHeight)) / ch;
         host = fullHost;
@@ -628,6 +633,8 @@ export default function ProjectModel({ model: source, preload }: Props) {
           }
           renderer.render(scene, camera);
           dialog.close();
+          uncover?.();
+          uncover = null;
           closing = null;
           // Фокус возвращаем только тем, кто открывал с клавиатуры, — иначе вокруг макета рамка
           if (openedByKey) hit.focus({ preventScroll: true });

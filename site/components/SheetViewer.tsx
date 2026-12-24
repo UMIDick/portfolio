@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { warmSheet } from "@/lib/sheet-image";
+import { coverPage } from "@/lib/vt-lock";
 import styles from "./SheetViewer.module.css";
 
 export interface ViewerItem {
@@ -64,6 +65,8 @@ export default function SheetViewer({ items, index, onIndexChange, onClose, proj
   const closing = useRef(false);
   const backdropAnim = useRef<Animation | null>(null);
   const prevFocus = useRef<HTMLElement | null>(null);
+  // Экраны и листы вне окна на время просмотра закрыты (lib/vt-lock)
+  const uncover = useRef<(() => void) | null>(null);
   const touchX = useRef<number | null>(null);
   const multiTouch = useRef(false);
   const count = items.length;
@@ -186,15 +189,24 @@ export default function SheetViewer({ items, index, onIndexChange, onClose, proj
     const img = imgRef.current;
     if (!isOpen || !dlg || !img || dlg.open) return;
     closing.current = false;
+    // Полный размер качается, пока лист летит (мышь обычно начала раньше — по наведению)
+    warmSheet(items[index!].src);
     prevFocus.current = document.activeElement as HTMLElement | null;
     backdropAnim.current?.cancel();
     dlg.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    uncover.current?.();
+    uncover.current = coverPage(dlg);
     dlg.showModal();
     // 3D-макет под просмотром на это время замирает (ProjectModel): иначе он рисуется
     // каждый кадр, и размытый фон пересчитывается на весь экран — кадры по 60–90 мс
     document.documentElement.dataset.sheetViewer = "";
     wasOpen.current = true;
-    if (reducedMotion()) return;
+    if (reducedMotion()) {
+      // Перелёта нет, но сменить миниатюру на полный лист всё равно нужно (раньше она так и оставалась)
+      setFlying(true);
+      requestAnimationFrame(() => setFlying(false));
+      return;
+    }
     const from = visibleRect(origin?.(index!));
     hideOrigin(origin?.(index!));
     setFlying(true);
@@ -214,7 +226,7 @@ export default function SheetViewer({ items, index, onIndexChange, onClose, proj
     fadeParts().forEach((el) =>
       el.animate({ opacity: [0, 1] }, { duration: 360, delay: OPEN_MS * 0.5, easing: "ease", fill: "backwards" }),
     );
-    // index намеренно не в зависимостях: анимация — только при открытии, не при смене листа
+    // index и items намеренно не в зависимостях: анимация — только при открытии, не при смене листа
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, origin, flyTo, hideOrigin]);
 
@@ -222,6 +234,8 @@ export default function SheetViewer({ items, index, onIndexChange, onClose, proj
     const dlg = dialogRef.current;
     hideOrigin(null);
     if (dlg?.open) dlg.close();
+    uncover.current?.();
+    uncover.current = null;
     delete document.documentElement.dataset.sheetViewer;
     wasOpen.current = false;
     closing.current = false;

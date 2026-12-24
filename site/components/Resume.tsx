@@ -39,7 +39,7 @@ export default function Resume({ resume, warm = false }: { resume: ResumeData; w
           <p className="lead">{resume.tagline}</p>
         </div>
 
-        <div className={styles.grid}>
+        <div className={styles.grid} data-vt-part="resume">
           <div className={styles.col}>
             <Icon>
               <path d="M2 9.5 12 5l10 4.5L12 14 2 9.5Z" />
@@ -93,7 +93,7 @@ export default function Resume({ resume, warm = false }: { resume: ResumeData; w
         {/* Заголовок выскакивает через секунду после трёх блоков, затем карточки.
             Анимируется только он, не обёртка: анимируемая обёртка над стеклянными
             карточками даёт в Chromium светлые полосы от backdrop-filter. */}
-        <div className={styles.tools}>
+        <div className={styles.tools} data-vt-part="resume">
           <h2 className={`${styles.label} ${styles.toolsLabel}`}>Навыки работы в программах</h2>
           <ToolCards tools={resume.tools} />
           {resume.toolsNote && <p className={styles.muted}>{resume.toolsNote}</p>}

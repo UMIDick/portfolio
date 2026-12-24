@@ -2,7 +2,7 @@
  * Парный замер двух сборок: прогоны чередуются (до, после, до, после…), поэтому шум от других программ
  * ложится на обе одинаково. Печатает медианы худшего кадра и число кадров дольше порога по шагам.
  *   LAPTOP=1 | MOBILE=1  GPU=low  RUNS=3  PART=home|1|2  node scripts/perf/ab.mjs <адрес «до»> <адрес «после»> [папка]
- * VISITS=первый,повторный. Сервер сборки — serve-static.mjs. Две дорожки одновременно — только на разных
+ * SCRIPT=trans.mjs — только переходы между страницами. VISITS=первый,повторный. Сервер сборки — serve-static.mjs. Две дорожки одновременно — только на разных
  * видеокартах (GPU=low и GPU=main) и с разными PORT.
  */
 import { spawnSync } from "node:child_process";
@@ -23,8 +23,8 @@ for (let run = 1; run <= RUNS; run++)
     for (const visit of ["первый", "повторный"]) {
       // Повторному заходу нужен первый (кэш), даже если его не просили
       const json = path.join(dir, `${MOBILE ? "телефон" : "ноутбук"} ${name} ${visit} ${run}.json`);
-      const r = spawnSync(process.execPath, [path.join(here, MOBILE ? "mobile.mjs" : "smooth.mjs")], {
-        env: { ...process.env, BASE: base, HEADLESS: "1", JSON: json, PROFILE: `ab-${MOBILE ? "m" : "l"}-${name === "до" ? "a" : "b"}`, COLD: visit === "первый" ? "1" : "" },
+      const r = spawnSync(process.execPath, [path.join(here, process.env.SCRIPT ?? (MOBILE ? "mobile.mjs" : "smooth.mjs"))], {
+        env: { ...process.env, BASE: base, HEADLESS: "1", JSON: json, PROFILE: `ab-${process.env.LANE ?? ""}${MOBILE ? "m" : "l"}-${name === "до" ? "a" : "b"}`, COLD: visit === "первый" ? "1" : "" },
         encoding: "utf8",
         timeout: 180000,
       });

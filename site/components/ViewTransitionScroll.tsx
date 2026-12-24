@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { markArrival } from "@/lib/arrival";
 import { markBusy } from "@/lib/idle";
+import { lockNew, lockOld, unlock } from "@/lib/vt-lock";
 
 /**
  * React ставит имя перехода появляющемуся элементу, только если тот в момент
@@ -54,7 +55,9 @@ export default function ViewTransitionScroll() {
       markBusy(performance.now() + Math.max(...types.map((t) => DURATION[t] ?? 0)));
       const update = arg.update;
       const body = document.body;
-      return original.call(this, {
+      // Экраны вне окна на время перехода не считаются (lib/vt-lock)
+      const nav = lockOld();
+      const transition = original.call(this, {
         ...arg,
         update: async () => {
           const top = target();
@@ -65,6 +68,7 @@ export default function ViewTransitionScroll() {
           const prevMin = body.style.minHeight;
           if (grow) body.style.minHeight = `${top + window.innerHeight * 2}px`;
           window.scrollTo({ top, behavior: "instant" });
+          lockNew(types.includes("proj-close") ? "home" : "project");
           try {
             const result = await update();
             // Экраны главной бывают выше окна — доводим точно до раздела «Проекты»
@@ -78,6 +82,8 @@ export default function ViewTransitionScroll() {
           }
         },
       });
+      void transition.finished.catch(() => {}).then(() => unlock(nav));
+      return transition;
     } as typeof document.startViewTransition;
 
     return () => {

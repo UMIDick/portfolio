@@ -171,8 +171,8 @@
 
 /* Карусель листов — в скруглённой стеклянной панели, как виджет.
    Под листами — градиентный фон в цветах проекта (--p-bg, --p-ink) и сайта:
-   широкая полоса (::before, вдвое шире панели) из мягких пятен, которая едет
-   под листами вместе с лентой (--track-p ставит SheetGallery). Только transform —
+   широкая полоса (.sheetsGlow, вдвое шире панели) из мягких пятен, которая едет
+   под листами вместе с лентой (transform ставит SheetGallery прямо на неё). Только transform —
    слой растрируется один раз и дальше лишь сдвигается компоновщиком.
    Поверх (::after) — лёгкое зерно и блик стекла: зерно разбивает полосы
    градиента на тёмном фоне (8 бит на канал), которые иначе видны на плавных переходах. */
@@ -192,8 +192,7 @@
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
-.sheetsSection::before {
-  content: "";
+.sheetsGlow {
   position: absolute;
   z-index: -1;
   inset: 0 auto 0 0;
@@ -207,7 +206,7 @@
     radial-gradient(36% 100% at 78% 20%, rgba(var(--p-ink-rgb), 0.26), rgba(var(--p-ink-rgb), 0.195) 25%, rgba(var(--p-ink-rgb), 0.13) 50%, rgba(var(--p-ink-rgb), 0.065) 75%, transparent 100%),
     radial-gradient(32% 90% at 95% 75%, rgba(var(--p-bg-rgb), 0.64), rgba(var(--p-bg-rgb), 0.48) 25%, rgba(var(--p-bg-rgb), 0.32) 50%, rgba(var(--p-bg-rgb), 0.16) 75%, transparent 100%),
     linear-gradient(115deg, rgba(var(--p-bg-rgb), 0.34), transparent 45%, rgba(145, 132, 217, 0.1) 100%);
-  transform: translate3d(calc(var(--track-p, 0) * -50%), 0, 0);
+  transform: translate3d(0, 0, 0);
   transition: transform 0.7s var(--ease-out);
   will-change: transform;
 }
@@ -225,7 +224,7 @@
   opacity: 0.55;
 }
 @media (prefers-reduced-motion: reduce) {
-  .sheetsSection::before {
+  .sheetsGlow {
     transition: none;
   }
 }
