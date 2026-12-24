@@ -10,6 +10,7 @@ import SheetGallery from "@/components/SheetGallery";
 import NeighbourCascade from "@/components/NeighbourCascade";
 import ScreenDownCta from "@/components/ScreenDownCta";
 import { NAV, PageSheet, ProjectIcon } from "@/components/SheetTransition";
+import { rgb } from "@/lib/color";
 import { getProject, getProjectNeighbours, getProjects, getSite } from "@/lib/content";
 import styles from "./page.module.css";
 
@@ -27,7 +28,8 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   return {
     title: project.title,
     description: project.description,
-    openGraph: { title: project.title, description: project.description, images: [project.icon.dark] },
+    // Картинка для мессенджеров — PNG (WebP понимают не все) и без версии: адрес читают их серверы
+    openGraph: { title: project.title, description: project.description, images: [`/icons/${project.icon.dark.split("/").pop()!.replace(/\.webp$/, ".png")}`] },
   };
 }
 
@@ -53,6 +55,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   const palette = {
     ["--p-bg" as string]: project.palette.bg,
     ["--p-ink" as string]: project.palette.ink,
+    ["--p-bg-rgb" as string]: rgb(project.palette.bg),
+    ["--p-ink-rgb" as string]: rgb(project.palette.ink),
   };
 
   // Кнопка соседнего проекта: под планшетом, а у проекта с прогулкой — по бокам от неё
@@ -109,13 +113,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                   </div>
                 </ProjectIcon>
                 <ProjectModel
-                  slug={project.slug}
-                  icon={project.icon.dark}
-                  ink={project.palette.ink}
-                  bg={project.palette.bg}
-                  preload={[next, prev]
-                    .filter((p) => p !== null && p !== undefined)
-                    .map((p) => ({ slug: p.slug, icon: p.icon.dark, ink: p.palette.ink, bg: p.palette.bg }))}
+                  model={project.model}
+                  preload={[next, prev].filter((p) => p !== null && p !== undefined).map((p) => p.model)}
                 />
               </div>
               <div className={`${styles.heroText} rise rise-2`} data-cascade-item style={{ ["--ci" as string]: 2 }}>

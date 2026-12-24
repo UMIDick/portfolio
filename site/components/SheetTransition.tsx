@@ -1,4 +1,5 @@
 import { ViewTransition, type ReactNode } from "react";
+import FitScreens from "./FitScreens";
 import RevealScreens from "./RevealScreens";
 
 /**
@@ -46,6 +47,8 @@ export function PageSheet({ kind, children }: { kind: keyof typeof MAPS; childre
       {children}
       {/* Телефоны: скрытые content-visibility экраны раскладываются заранее в простое */}
       <RevealScreens />
+      {/* Низкие окна: «Резюме» ужимается под высоту окна */}
+      {kind === "home" && <FitScreens />}
     </ViewTransition>
   );
 }

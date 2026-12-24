@@ -2,6 +2,7 @@
 
 import { getImageProps } from "next/image";
 import type { CSSProperties } from "react";
+import { rgb } from "@/lib/color";
 import type { Project, Sheet } from "@/lib/types";
 import { CAROUSEL_SIZES, EAGER_SLIDES } from "@/lib/sheet-image";
 import { WARM_STAGES } from "@/lib/gpu-warm";
@@ -14,7 +15,7 @@ import page from "@/app/projects/[slug]/page.module.css";
  * разметка и те же классы, что у app/projects/[slug]/page.tsx (иконка с тенью,
  * текст, стеклянная панель с градиентами и зерном, карусель листов, планшет,
  * блоки соседних проектов), но без ссылок, 3D-макета и имён View Transition.
- * Картинки — с теми же адресами, что запросит настоящая страница (кэш общий).
+ * Картинки — одна лёгкая вместо листов и планшета (warmProject в app/page.tsx).
  * stage — сколько частей показано (WARM_STAGES в lib/gpu-warm): страница появляется
  * постепенно, чтобы видеокарта не была занята подолгу; после них (stage > WARM_STAGES) —
  * ещё и просмотр листа на весь экран (SheetViewerWarm).
@@ -31,6 +32,8 @@ export default function WarmPage({
   const palette = {
     ["--p-bg" as string]: project.palette.bg,
     ["--p-ink" as string]: project.palette.ink,
+    ["--p-bg-rgb" as string]: rgb(project.palette.bg),
+    ["--p-ink-rgb" as string]: rgb(project.palette.ink),
   } as CSSProperties;
   const icon = getImageProps({
     src: project.icon.dark,

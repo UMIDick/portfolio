@@ -20,10 +20,7 @@ interface Props {
 /** Что готовить заранее для страницы проекта: 3D-макет и первые листы карусели. */
 function preloadSource(p: Project) {
   return {
-    slug: p.slug,
-    icon: p.icon.dark,
-    ink: p.palette.ink,
-    bg: p.palette.bg,
+    ...p.model,
     // Те же адреса, что запросит карусель (next/image), — тогда сработает кэш
     sheets: p.sheets.slice(0, EAGER_SLIDES).map((s) => {
       const { props } = getImageProps({
@@ -109,7 +106,7 @@ export default function ProjectCards({ projects, heading, lead, warm = false }: 
             </Link>
           ))}
           {/* Один WebGL-холст на все карточки: 3D-макеты вместо плоских значков (≤760 px — значки) */}
-          <ProjectOrbit models={projects.map(({ slug, icon, palette }) => ({ slug, icon: icon.dark, ink: palette.ink, bg: palette.bg }))} />
+          <ProjectOrbit models={projects.map((p) => p.model)} />
         </div>
 
         {/* 3D-макеты и первые листы проектов готовятся заранее — переход к проекту без задержек */}

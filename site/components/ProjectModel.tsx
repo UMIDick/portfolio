@@ -5,7 +5,7 @@ import type * as T from "three";
 import { useRouter } from "next/navigation";
 import { isRecentArrival, markArrival } from "@/lib/arrival";
 import { isBusy, markBusy } from "@/lib/idle";
-import type { ModelSource } from "./modelScene";
+import type { ModelSource } from "@/lib/types";
 import styles from "./ProjectModel.module.css";
 
 /**
@@ -27,10 +27,7 @@ import styles from "./ProjectModel.module.css";
  */
 
 interface Props {
-  slug: string;
-  icon: string;
-  ink: string;
-  bg: string;
+  model: ModelSource;
   /** Проекты, которые стоит подготовить заранее (соседние). */
   preload?: ModelSource[];
 }
@@ -112,7 +109,10 @@ const easeLand = (t: number) => {
   return 3 * (1 - s) * s * s + s * s * s;
 };
 
-export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
+export default function ProjectModel({ model: source, preload }: Props) {
+  const { slug } = source;
+  const sourceRef = useRef(source);
+  sourceRef.current = source;
   const rootRef = useRef<HTMLDivElement>(null);
   const hitRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -211,7 +211,7 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
     (async () => {
       const mod = await import("./modelScene");
       if (disposed) return;
-      const src = { slug, icon, ink, bg };
+      const src = sourceRef.current;
       // После перехода собирать сцену с нуля начинаем, только когда анимация
       // страницы доиграла (обычно сцена уже готова — её подготовила главная)
       if (arrived && !reduced && !mod.isPreparing(slug)) {
@@ -1177,7 +1177,7 @@ export default function ProjectModel({ slug, icon, ink, bg, preload }: Props) {
       if (hooks.__popstateHook === onPopState) delete hooks.__popstateHook;
       cleanup();
     };
-  }, [slug, icon, ink, bg, router]);
+  }, [slug, router]);
 
   return (
     <>

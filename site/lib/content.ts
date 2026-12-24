@@ -1,6 +1,7 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { asset } from "./asset";
 import type { Project, Sheet, Site } from "./types";
 
 /**
@@ -22,11 +23,11 @@ export async function getSite(): Promise<Site> {
   return readJson<Site>("site.json");
 }
 
-type ProjectRecord = Omit<Project, "sheets" | "renders">;
+type ProjectRecord = Omit<Project, "sheets" | "renders" | "model">;
 
 async function readSheets(slug: string, dir = "sheets"): Promise<Sheet[]> {
   try {
-    return await readJson<Sheet[]>(path.join(dir, `${slug}.json`));
+    return (await readJson<Sheet[]>(path.join(dir, `${slug}.json`))).map((s) => ({ ...s, src: asset(s.src) }));
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw err;
@@ -36,8 +37,31 @@ async function readSheets(slug: string, dir = "sheets"): Promise<Sheet[]> {
 export async function getProjects(): Promise<Project[]> {
   const records = (await readJson<ProjectRecord[]>("projects.json")).filter((p) => !p.hidden);
   return Promise.all(
-    records.map(async (p) => ({ ...p, sheets: await readSheets(p.slug), renders: await readSheets(p.slug, "renders") })),
+    records.map(async (p) => ({
+      ...withAssets(p),
+      sheets: await readSheets(p.slug),
+      renders: await readSheets(p.slug, "renders"),
+    })),
   );
+}
+
+/** Адреса файлов проекта — с версией (lib/asset.ts), и набор файлов 3D-макета. */
+function withAssets(p: ProjectRecord) {
+  const icon = { dark: asset(p.icon.dark), light: asset(p.icon.light) };
+  const file = (name: string) => asset(`/projects/${p.slug}/${name}`);
+  return {
+    ...p,
+    icon,
+    cover: p.cover && { ...p.cover, src: asset(p.cover.src) },
+    walk: p.walk && { ...p.walk, cover: asset(p.walk.cover) },
+    model: {
+      slug: p.slug,
+      icon: icon.dark,
+      ink: p.palette.ink,
+      bg: p.palette.bg,
+      files: { data: file("model.json"), packed: file("model.glbz"), glb: file("model.glb"), plate: file("plate.webp") },
+    },
+  };
 }
 
 export async function getProject(slug: string): Promise<Project | null> {

@@ -120,8 +120,8 @@
   width: 41.5%;
   aspect-ratio: 522 / 432;
   background: currentColor;
-  -webkit-mask: url("/icons/telegram-plane-tight.png") center / contain no-repeat;
-  mask: url("/icons/telegram-plane-tight.png") center / contain no-repeat;
+  -webkit-mask: url("../public/icons/telegram-plane-tight.png") center / contain no-repeat;
+  mask: url("../public/icons/telegram-plane-tight.png") center / contain no-repeat;
   margin-left: -8%;
   margin-top: 5%;
 }

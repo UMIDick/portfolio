@@ -3,7 +3,7 @@
  * интро, экраны главной, открытие проекта (переход + сборка макета), макет на весь экран,
  * лист, второй экран, лента рендеров и рендер на весь экран, соседний проект, возврат, «Назад».
  * Прогулка — отдельно (walk.mjs). PART=1 — главная и открытие проекта, PART=2 — остальное (заход на главную
- * не меряется); части не зависят друг от друга, без PART — всё подряд (≈1,5 мин).
+ * не меряется), PART=home — только главная; части не зависят друг от друга, без PART — всё подряд (≈1,5 мин).
  *   LAPTOP=1 — ноутбук владельца (1280×548, DPR 1,5, CPU 4×); COLD=1 — первый визит;
  *   FAST=1 — нетерпеливый посетитель (клик по проекту почти сразу после прихода на экран);
  *   TRACE=1 — причина каждого длинного кадра, LOAF=1, ONLY, JSON — см. steps.mjs; HEADLESS=1 — без окна.
@@ -26,7 +26,8 @@ const clickVisible = async (sel) => {
 };
 const STRIP = 'ul[class*="RenderStrip"]';
 
-const PART = Number(process.env.PART ?? 0);
+const HOME = process.env.PART === "home"; // только главная, без открытия проекта (≈25 с)
+const PART = HOME ? 1 : Number(process.env.PART ?? 0);
 if (PART !== 2) {
   await load("интро (загрузка)", BASE + "/", 3300);
   await sleep(1200);
@@ -46,6 +47,8 @@ if (PART !== 2) {
   await wheel(W / 2, H / 2, 120);
   await sleep(6500);
 }
+
+if (HOME) await finish(), process.exit(0);
 
 const card = await rect(`a[href="/projects/${SLUG}"]`);
 await move(card.x, card.y);

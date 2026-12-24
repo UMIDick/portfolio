@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { idlePause } from "@/lib/idle";
 import { whenGpuWarm } from "@/lib/gpu-warm";
-import type { ModelSource } from "./modelScene";
+import type { ModelSource } from "@/lib/types";
 
 interface SheetPreload {
   src: string;
@@ -25,9 +25,9 @@ const INTRO_DONE = 3500;
 const warmed = new Map<string, HTMLImageElement>();
 
 /**
- * Загружает и один раз рисует лист: SVG-заглушка (текст, маска) при первой
- * отрисовке размечается и шейпится — дорого; делаем это в простое, а не во время
- * перехода на страницу проекта (навигация — в том же документе, кэш общий).
+ * Загружает и раскодирует лист (вне главного потока). SVG-заглушку ещё и один раз рисует: при первой
+ * отрисовке её текст размечается и шейпится — дорого; делаем это в простое, а не во время перехода
+ * на страницу проекта (навигация — в том же документе, кэш общий).
  */
 async function warmSheet(s: SheetPreload) {
   if (warmed.has(s.src)) return;
@@ -38,6 +38,7 @@ async function warmSheet(s: SheetPreload) {
   img.src = s.src;
   warmed.set(s.src, img);
   await img.decode();
+  if (!s.src.endsWith(".svg")) return;
   const canvas = document.createElement("canvas");
   canvas.width = SLIDE_WIDTH;
   canvas.height = Math.round(SLIDE_WIDTH * s.ratio);

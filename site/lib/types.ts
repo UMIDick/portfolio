@@ -83,6 +83,26 @@ export interface Walk {
   href: string;
 }
 
+/** Файлы 3D-макета — адреса с версией (lib/asset.ts). */
+export interface ModelFiles {
+  /** model.json — размеры, контуры, скорость «печати». */
+  data: string;
+  /** Геометрия, сжатая gzip (scripts/pack-assets.mjs); glb — она же без сжатия, для старых браузеров. */
+  packed: string;
+  glb: string;
+  /** Рисунок плана без надписей. */
+  plate: string;
+}
+
+/** Что нужно, чтобы собрать 3D-макет проекта (components/modelScene.ts). */
+export interface ModelSource {
+  slug: string;
+  icon: string;
+  ink: string;
+  bg: string;
+  files: ModelFiles;
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -93,6 +113,8 @@ export interface Project {
   note?: string;
   /** Иконки-обложки в двух темах (квадратные). */
   icon: { dark: string; light: string };
+  /** 3D-макет — готовый набор для ProjectOrbit, ModelPreload и ProjectModel. */
+  model: ModelSource;
   /** Презентационный лист проекта (А3, альбомная) — показывается в начале страницы. */
   cover?: { src: string; width: number; height: number };
   /** Цвета карточки/страницы проекта из палитры обложки. */

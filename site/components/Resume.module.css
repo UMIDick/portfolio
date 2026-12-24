@@ -129,7 +129,6 @@ section.section {
 }
 
 .col {
-  --sheen: color-mix(in srgb, var(--color-accent) 55%, #05060d);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -155,7 +154,7 @@ section.section {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--sheen) 70%, transparent), transparent 72%) no-repeat -30% 115% / 200% 220%;
+  background: radial-gradient(closest-side, rgba(82, 75, 125, 0.7), transparent 72%, transparent 90%, transparent 95%, transparent 100%) no-repeat -30% 115% / 200% 220%;
   opacity: 0;
   transition:
     opacity 0.45s ease,
@@ -313,7 +312,8 @@ section.section {
   grid-column: 1 / -1;
   height: 3px;
   border-radius: 3px;
-  overflow: hidden;
+  /* Без overflow: hidden: полоска внутри скруглена так же, а градиент под обрезкой — ещё одна
+     программа видеокарты (~140 мс посреди первой прокрутки к резюме) */
   background: rgba(255, 255, 255, 0.1);
 }
 .scale > span {

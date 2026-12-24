@@ -16,6 +16,7 @@
     "models:nukus": "python scripts/make-nukus-ifc.py",
     "models:nurafshon": "python scripts/make-nurafshon-ifc.py",
     "models:school:pdf": "python scripts/extract-school.py && node scripts/make-school-model.mjs",
+    "pack": "node scripts/pack-assets.mjs",
     "typecheck": "tsc --noEmit",
     "perf": "node scripts/perf/prof.mjs && node scripts/perf/report.mjs",
     "perf:trace": "node scripts/perf/trace.mjs",

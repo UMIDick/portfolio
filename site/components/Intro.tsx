@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { markBusy } from "@/lib/idle";
 import styles from "./Intro.module.css";
 
 /**
@@ -28,6 +29,22 @@ const GLYPHS: Record<string, string[]> = {
   "0": ["01110", "10001", "10001", "10001", "10001", "01110"],
   "6": ["0111", "1000", "1000", "1110", "1001", "0110"],
 };
+
+/** Чёрточки буквы — готовой разметкой, а не 335 элементами React: браузеру их не надо «оживлять» при
+    загрузке и перебирать на каждой смене состояния обложки. Место в сетке — классами (r1…r6, c1…c5):
+    одинаковые чёрточки разных букв получают один и тот же посчитанный стиль. */
+const GLYPH_HTML = Object.fromEntries(
+  Object.entries(GLYPHS).map(([ch, rows]) => [
+    ch,
+    {
+      __html: rows
+        .flatMap((row, r) =>
+          row.split("").map((v, c) => (v === "1" ? `<i class="${styles.mark} ${styles[`r${r + 1}`]} ${styles[`c${c + 1}`]}"></i>` : "")),
+        )
+        .join(""),
+    },
+  ]),
+);
 
 type Kind = { bg: string; ink: string; shape: "round" | "chamfer" };
 
@@ -85,6 +102,10 @@ function layout(): Tile[] {
 
 const TILES = layout();
 
+/** Слёт плиток: шаг между соседними и полёт одной, с. */
+const STEP_S = 0.055;
+const FLY_S = 1.15;
+
 type Scatter = { sx: number; sy: number; sr: number };
 type Phase = "initial" | "scattered" | "settled";
 
@@ -111,9 +132,13 @@ export default function Intro({ speed = 1, showScrollHint = true }: IntroProps) 
       })),
     );
     setPhase("scattered");
+    // Пока буквы слетаются, фоновая подготовка (прогрев, 3D, замер резюме) ждёт: на медленном процессоре
+    // слёт начинается позже и кончается на 4-й секунде, а не к отметке INTRO_DONE. При возврате к
+    // проектам обложки не видно — там ждать нечего
+    if (!window.location.hash && window.scrollY < window.innerHeight / 2) markBusy(performance.now() + 60 + ((TILES.length - 1) * STEP_S + FLY_S) * 1000 / speed);
     const t = setTimeout(() => setPhase("settled"), 60);
     return () => clearTimeout(t);
-  }, []);
+  }, [speed]);
 
   const settled = phase === "settled";
   const animate = scatter !== null;
@@ -123,10 +148,9 @@ export default function Intro({ speed = 1, showScrollHint = true }: IntroProps) 
       <div className={styles.board}>
         {TILES.map((t) => {
           const k = KINDS[t.k];
-          const delay = (t.i * 0.055) / speed;
-          const dur = 1.15 / speed;
-          const g = GLYPHS[t.ch];
-          const w = g[0].length;
+          const delay = (t.i * STEP_S) / speed;
+          const dur = FLY_S / speed;
+          const w = GLYPHS[t.ch][0].length;
           const s = scatter?.[t.i];
 
           const style: CSSProperties = {
@@ -153,19 +177,8 @@ export default function Intro({ speed = 1, showScrollHint = true }: IntroProps) 
                   gridTemplateColumns: `repeat(${w},1fr)`,
                   ["--ink" as string]: k.ink,
                 }}
-              >
-                {g.flatMap((row, r) =>
-                  row.split("").map((v, c) =>
-                    v === "1" ? (
-                      <span
-                        key={`${r}-${c}`}
-                        className={styles.mark}
-                        style={{ gridColumn: c + 1, gridRow: r + 1 }}
-                      />
-                    ) : null,
-                  ),
-                )}
-              </div>
+                dangerouslySetInnerHTML={GLYPH_HTML[t.ch]}
+              />
             </div>
           );
         })}

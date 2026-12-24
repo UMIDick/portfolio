@@ -69,6 +69,7 @@ export default function Stagger({
       // (копия раздела в слое прогрева не считается — её никто не видит)
       if (!el.closest(".gpu-warm")) markBusy(performance.now() + busyMs);
       io.disconnect();
+      peek.disconnect();
       window.removeEventListener("scroll", onScroll);
     };
     const io = new IntersectionObserver(
@@ -80,13 +81,20 @@ export default function Stagger({
         : { threshold: 0, rootMargin: `0px 0px -${Math.round((1 - edge) * 100)}% 0px` },
     );
     // Низ страницы: верх блока может так и не дойти до нужной линии на высоком экране.
+    // (чтение scrollHeight — раскладка страницы на каждом кадре прокрутки, поэтому только когда
+    // блок уже выглядывает снизу)
+    let peeking = false;
     const onScroll = () => {
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) reveal();
+      if (peeking && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) reveal();
     };
     if (!skip) io.observe(el);
+    const peek = new IntersectionObserver(([entry]) => {
+      peeking = entry.isIntersecting;
+      onScroll();
+    });
     if (!skip && edge !== undefined) {
       window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
+      peek.observe(el);
     }
 
     // «На экране» — раздел, который пересекает середину окна: так в один момент
@@ -102,6 +110,7 @@ export default function Stagger({
     return () => {
       io.disconnect();
       vis.disconnect();
+      peek.disconnect();
       window.removeEventListener("scroll", onScroll);
     };
   }, [threshold, edge, busyMs, once]);

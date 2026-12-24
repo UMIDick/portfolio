@@ -19,6 +19,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { idlePause, isBusy } from "@/lib/idle";
+import type { ModelFiles, ModelSource } from "@/lib/types";
 
 export { THREE };
 export { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -71,12 +72,6 @@ export interface DetailedData {
 }
 export type ModelData = ProceduralData | DetailedData;
 
-export interface ModelSource {
-  slug: string;
-  icon: string;
-  ink: string;
-  bg: string;
-}
 
 /** Скругление углов карточки — как в PNG иконки (дуга радиусом 199/1189). */
 export const CARD_RADIUS = 0.1674;
@@ -88,7 +83,6 @@ const CARD_RIM = 0xe9e9ed;
 /** Ширина белой обводки на верхней грани карточки (сторона карточки = 1). */
 const CARD_RIM_WIDTH = 0.007;
 const CARD_RIM_OVERHANG = 0.0012;
-/** Торец плиты карточки. */
 /** Сеть моргнула — ещё две попытки: иначе из-за одного сбоя вся главная осталась бы без 3D. */
 async function retry<R>(get: () => Promise<R>): Promise<R> {
   for (const wait of [500, 1500]) {
@@ -101,6 +95,7 @@ async function retry<R>(get: () => Promise<R>): Promise<R> {
   return get();
 }
 
+/** Торец плиты карточки. */
 const CARD_SIDE = 0xa9a9b3;
 export const SLAB = 0.006;
 export const PARAPET = 0.012;
@@ -270,7 +265,9 @@ export function prepareModel(src: ModelSource, { urgent = false } = {}): Promise
     urgency.set(src.slug, u);
     const idleStep = () =>
       new Promise<void>((resolve) => {
-        u.wake = resolve;
+        // Разбудить — не значит начать сию секунду: раздел показывается посреди прокрутки, и шаг
+        // сборки (до 100 мс на ноутбуке) срывал её. Ждём конца прокрутки, дальше — между кадрами
+        u.wake = () => void urgentPause().then(resolve);
         void idlePause({ calm: true }).then(resolve);
       }).finally(() => (u.wake = null));
     p = build(src, () => (u.urgent ? urgentPause() : idleStep()), !urgent);
@@ -339,6 +336,59 @@ function makeTexture(img: ImageBitmap | HTMLImageElement, renderer: T.WebGLRende
   return tex;
 }
 
+const get = async (url: string) => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return res;
+};
+
+/** Геометрия макета: сжатая gzip (вдвое-втрое легче, Railway модели сам не сжимает) — распаковывает
+    браузер вне главного потока; не умеет или что-то не так — обычный файл. */
+async function loadGlb({ packed, glb }: ModelFiles): Promise<ArrayBuffer> {
+  if (typeof DecompressionStream !== "undefined") {
+    try {
+      const { body } = await get(packed);
+      return await new Response(body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    } catch {
+      /* берём обычный файл */
+    }
+  }
+  return (await retry(() => get(glb))).arrayBuffer();
+}
+
+interface Download {
+  data: ModelData;
+  glb: ArrayBuffer | null;
+  icon: ImageBitmap | HTMLImageElement;
+  plate: ImageBitmap | HTMLImageElement;
+}
+const downloads = new Map<string, Promise<Download>>();
+
+/** Файлы макета — сборке их ждать не приходится, если prefetchModels успел раньше. */
+function download({ slug, icon, files }: ModelSource): Promise<Download> {
+  let p = downloads.get(slug);
+  if (!p) {
+    p = (async () => {
+      const data = (await (await retry(() => get(files.data))).json()) as ModelData;
+      const [glb, iconImg, plateImg] = await Promise.all([
+        // Макет из IFC сжат gltfpack (meshopt + квантование)
+        data.format === 2 ? loadGlb(files) : null,
+        loadImage(icon),
+        loadImage(files.plate),
+      ]);
+      return { data, glb, icon: iconImg, plate: plateImg };
+    })();
+    downloads.set(slug, p);
+    p.catch(() => downloads.delete(slug));
+  }
+  return p;
+}
+
+/** Скачать файлы макетов по одному, в порядке показа, — не дожидаясь, пока соберётся предыдущий. */
+export async function prefetchModels(list: ModelSource[]) {
+  for (const s of list) if (!cache.has(s.slug)) await download(s).catch(() => {});
+}
+
 /** Декодер meshopt — в воркере: распаковка GLB школы иначе занимает главный поток. */
 let meshoptWorkers = false;
 function meshoptDecoder() {
@@ -353,22 +403,64 @@ function meshoptDecoder() {
   return MeshoptDecoder;
 }
 
+/** Скруглённый квадрат карточки: углы — дуги окружности, как у PNG иконки (иначе край толщины расходится с рамкой). */
+function roundedRect(inset = 0) {
+  const s = new Shape();
+  const h = 0.5 - inset;
+  const r = CARD_RADIUS - inset;
+  s.moveTo(-h + r, -h);
+  s.lineTo(h - r, -h);
+  s.absarc(h - r, -h + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(h, h - r);
+  s.absarc(h - r, h - r, r, 0, Math.PI / 2, false);
+  s.lineTo(-h + r, h);
+  s.absarc(-h + r, h - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(-h, -h + r);
+  s.absarc(-h + r, -h + r, r, Math.PI, Math.PI * 1.5, false);
+  return s;
+}
+
+/** Геометрия плиты-карточки одна на все макеты (раньше считалась заново для каждого проекта), и по частям:
+    одной задачей это ~80 мс на медленном процессоре. */
+let cardGeometry: ReturnType<typeof makeCardGeometry> | null = null;
+async function makeCardGeometry() {
+  const flat = <G extends T.BufferGeometry>(g: G) => (g.rotateX(-Math.PI / 2), g);
+  const top = flat(new THREE.PlaneGeometry(1, 1));
+  // Форма — та же скруглённая карточка: квадратная плоскость торчала бы на углах
+  const ground = flat(new THREE.ShapeGeometry(roundedRect(), 48));
+  // Рисунок — на скруглённой плите (UV 0…1, как у квадрата): главная масштабирует рисунок вместе
+  // со зданием (setPlateTransform), и при увеличении его углы не выходят за скругление карточки
+  const plate = new THREE.ShapeGeometry(roundedRect(), 48);
+  const uv = plate.getAttribute("uv");
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) + 0.5, uv.getY(i) + 0.5);
+  flat(plate);
+  await urgentPause();
+  const body = flat(new THREE.ExtrudeGeometry(roundedRect(), { depth: CARD_DEPTH, bevelEnabled: false, curveSegments: 48 }));
+  body.translate(0, -CARD_DEPTH - 0.0006, 0);
+  await urgentPause();
+  const bodyEdges = new THREE.EdgesGeometry(body, 30);
+  await urgentPause();
+  const rimShape = roundedRect(-CARD_RIM_OVERHANG);
+  rimShape.holes.push(roundedRect(CARD_RIM_WIDTH));
+  const rim = flat(new THREE.ShapeGeometry(rimShape, 48));
+  return { top, ground, plate, body, bodyEdges, rim };
+}
+
+/** Столько работы прогрева за один шаг, мс (дальше — пауза, браузер успевает нарисовать кадр). */
+const PORTION_MS = 8;
+
 /** Холст уже побывал в кадре страницы (см. конец build). */
 let canvasComposited = false;
 
-async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, background: boolean): Promise<ModelScene> {
+async function build(src: ModelSource, pause: Pause, background: boolean): Promise<ModelScene> {
+  const { slug, ink, bg } = src;
   const disposables: { dispose: () => void }[] = [];
   const track = <D extends { dispose: () => void }>(x: D) => (disposables.push(x), x);
 
-  const data = (await (await retry(() => fetch(`/projects/${slug}/model.json`))).json()) as ModelData;
-  const [gltf, iconImg, plateImg] = await Promise.all([
-    data.format === 2
-      ? // Макет из IFC сжат gltfpack (meshopt + квантование)
-        retry(() => new GLTFLoader().setMeshoptDecoder(meshoptDecoder()).loadAsync(`/projects/${slug}/${data.model}`))
-      : null,
-    loadImage(icon),
-    loadImage(`/projects/${slug}/plate.png`),
-  ]);
+  const { data, glb, icon: iconImg, plate: plateImg } = await download(src);
+  downloads.delete(slug);
+  await pause();
+  const gltf = glb && (await new GLTFLoader().setMeshoptDecoder(meshoptDecoder()).parseAsync(glb, ""));
   await pause();
   // Контекст WebGL создаётся здесь: это синхронный запрос к процессу GPU (десятки
   // миллисекунд), поэтому он идёт отдельным шагом, а не вместе с исполнением модуля
@@ -415,25 +507,8 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
     }
   };
 
-  // Углы — дуги окружности, как у PNG иконки (иначе край толщины расходится с рамкой)
-  const roundedRect = (inset = 0) => {
-    const s = new Shape();
-    const h = 0.5 - inset;
-    const r = CARD_RADIUS - inset;
-    s.moveTo(-h + r, -h);
-    s.lineTo(h - r, -h);
-    s.absarc(h - r, -h + r, r, -Math.PI / 2, 0, false);
-    s.lineTo(h, h - r);
-    s.absarc(h - r, h - r, r, 0, Math.PI / 2, false);
-    s.lineTo(-h + r, h);
-    s.absarc(-h + r, h - r, r, Math.PI / 2, Math.PI, false);
-    s.lineTo(-h, -h + r);
-    s.absarc(-h + r, -h + r, r, Math.PI, Math.PI * 1.5, false);
-    return s;
-  };
-
-  const cardTopGeo = track(new THREE.PlaneGeometry(1, 1));
-  cardTopGeo.rotateX(-Math.PI / 2);
+  const card = await (cardGeometry ??= makeCardGeometry());
+  await pause();
   // Земля под рисунком — фон самой картинки карточки: когда план гаснет, под ним
   // остаётся ровно тот же бордовый, а не подсвеченная плита карточки
   const plateBg = (): T.Color => {
@@ -451,21 +526,12 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
     }
     return bgColor.clone();
   };
-  // Форма — та же скруглённая карточка: квадратная плоскость торчала бы на углах
-  const groundGeo = track(new THREE.ShapeGeometry(roundedRect(), 48));
-  groundGeo.rotateX(-Math.PI / 2);
-  const ground = new Mesh(groundGeo, track(new THREE.MeshBasicMaterial({ color: plateBg() })));
+  const ground = new Mesh(card.ground, track(new THREE.MeshBasicMaterial({ color: plateBg() })));
   ground.position.y = -0.0002;
   ground.renderOrder = 0;
   scene.add(ground);
 
   const plateMat = track(new THREE.MeshBasicMaterial({ map: plateTexture, transparent: true, depthWrite: false }));
-  // Рисунок — на скруглённой плите (UV 0…1, как у квадрата): главная масштабирует рисунок вместе
-  // со зданием (setPlateTransform), и при увеличении его углы не выходят за скругление карточки
-  const plateGeo = track(new THREE.ShapeGeometry(roundedRect(), 48));
-  const plateUv = plateGeo.getAttribute("uv");
-  for (let i = 0; i < plateUv.count; i++) plateUv.setXY(i, plateUv.getX(i) + 0.5, plateUv.getY(i) + 0.5);
-  plateGeo.rotateX(-Math.PI / 2);
   // Пока рисунок уменьшен/сдвинут вместе со зданием (главная), его рамка значка и всё за краем картинки
   // (при ClampToEdge там тянулись крайние пиксели рамки — «крест» по плите) скрыты маской скруглённого
   // квадрата внутри рамки; uPlateCut = 0 — рисунок ровно как значок (страница проекта, начало укладки)
@@ -485,7 +551,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
       );
   };
   plateMat.customProgramCacheKey = () => "plate-cut";
-  const plate = new Mesh(plateGeo, plateMat);
+  const plate = new Mesh(card.plate, plateMat);
   plate.renderOrder = 1;
   scene.add(plate);
   /** Рисунок плана на карточке: гаснет, когда начинается «печать» (земля остаётся). */
@@ -503,7 +569,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
     plateTexture.offset.set(0.5 - (0.5 + dx) / sc, 0.5 - (0.5 - dz) / sc);
   };
   const labelsMat = track(new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }));
-  const labels = new Mesh(cardTopGeo, labelsMat);
+  const labels = new Mesh(card.top, labelsMat);
   labels.renderOrder = 1.5;
   scene.add(labels);
   const setLabels = (opacity: number) => {
@@ -511,13 +577,8 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
     labels.visible = opacity > 0;
   };
 
-  const bodyGeo = track(
-    new THREE.ExtrudeGeometry(roundedRect(), { depth: CARD_DEPTH, bevelEnabled: false, curveSegments: 48 }),
-  );
-  bodyGeo.rotateX(-Math.PI / 2);
-  bodyGeo.translate(0, -CARD_DEPTH - 0.0006, 0);
   const body = new Mesh(
-    bodyGeo,
+    card.body,
     // Торец плиты — сероватый: белым он сливался с обводкой в одно целое
     // (верх закрыт «землёй» — ground)
     track(new THREE.MeshStandardMaterial({ color: CARD_SIDE, roughness: 0.85 })),
@@ -525,7 +586,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
   body.receiveShadow = true;
   scene.add(body);
   const bodyEdges = new LineSegments(
-    track(new THREE.EdgesGeometry(bodyGeo, 30)),
+    card.bodyEdges,
     // Белая обводка по границе земли, на которой стоит здание
     track(new THREE.LineBasicMaterial({ color: CARD_RIM, transparent: true, opacity: 0.95 })),
   );
@@ -537,22 +598,16 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
   // Проявляется вместе с линиями макета (пока карточка ложится, рамку даёт сама картинка)
   // Наружу полоса чуть шире плиты: иначе между ней и торцом проглядывал тёмный шов
   // (край «земли» и зазор до плиты)
-  const rimShape = roundedRect(-CARD_RIM_OVERHANG);
-  rimShape.holes.push(roundedRect(CARD_RIM_WIDTH));
-  const rimGeo = track(new THREE.ShapeGeometry(rimShape, 48));
-  rimGeo.rotateX(-Math.PI / 2);
   const rimMat = track(new THREE.MeshBasicMaterial({ color: CARD_RIM, transparent: true, depthWrite: false }));
-  const rim = new Mesh(rimGeo, rimMat);
+  const rim = new Mesh(card.rim, rimMat);
   rim.position.y = 0.001;
   rim.renderOrder = 2.5;
   scene.add(rim);
   lineList.push({ mat: rimMat, base: 1 });
 
   // Тени от здания ложатся на карточку отдельным прозрачным слоем
-  const shadowGeo = track(new THREE.ShapeGeometry(roundedRect(), 48));
-  shadowGeo.rotateX(-Math.PI / 2);
   const shadowCatcher = new Mesh(
-    shadowGeo,
+    card.ground,
     track(new THREE.ShadowMaterial({ opacity: SHADOW_OPACITY, depthWrite: false })),
   );
   shadowCatcher.position.y = 0.0008;
@@ -875,7 +930,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
   let setLineDetail: (cardPx: number) => void = () => {};
 
   /** Детальный макет из GLB: материалы по именам мешей. Возвращает верх здания. */
-  const buildDetailed = (root: T.Object3D, info: DetailedData) => {
+  const buildDetailed = async (root: T.Object3D, info: DetailedData) => {
     const mix = (a: T.Color, b: T.Color, t: number) => a.clone().lerp(b, t);
     const std = (color: T.Color, extra: T.MeshStandardMaterialParameters = {}) => {
       const m = track(
@@ -974,7 +1029,12 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
         continue;
       }
       m.material = mats[key] ?? mats.wall;
-      if (key === "chair") m.geometry.computeVertexNormals();
+      // Нормали стульев (~25 мс на медленном процессоре) — отдельным шагом
+      if (key === "chair") {
+        await pause();
+        m.geometry.computeVertexNormals();
+        await pause();
+      }
       // Стекло не отбрасывает тень, чтобы интерьер не тонул в темноте
       m.castShadow = key !== "glass" && key !== "pane";
       m.receiveShadow = true;
@@ -983,7 +1043,7 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
     return info.height;
   };
 
-  const totalH = data.format === 2 ? buildDetailed(gltf!.scene, data) : await buildProcedural(data);
+  const totalH = data.format === 2 ? await buildDetailed(gltf!.scene, data) : await buildProcedural(data);
   await pause();
 
   // Светящийся контур «печати» на текущей высоте
@@ -1056,8 +1116,8 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
     setCutaway(true);
   };
 
-  // ── Прогрев: шейдеры компилируются параллельно, затем один кадр целиком
-  // (загрузка буферов и текстур, шейдеры теней). Всё видимо — компилируется всё.
+  // ── Прогрев: шейдеры компилируются параллельно, затем пробные кадры (загрузка буферов
+  // и текстур, шейдеры теней). Всё видимо — компилируется всё.
   await pause();
   const expected = expectedCanvasSize();
   if (expected && !getRenderer().canvas.isConnected) {
@@ -1075,13 +1135,39 @@ async function build({ slug, icon, ink, bg }: ModelSource, pause: Pause, backgro
     await pause();
   }
   // Оба варианта: с отсечением изнанки (готовое здание) и без (пока виден срез)
+  // — по одному материалу и по одной части за раз, с паузой, как только набралось PORTION_MS: одной задачей
+  // это было 100 + 190 мс на медленном процессоре, и уже ожившие карточки главной вставали.
+  const parts: T.Object3D[] = [];
+  scene.traverse((o) => {
+    if ((o as T.Mesh).isMesh || (o as T.LineSegments).isLineSegments) parts.push(o);
+  });
+  const shown = parts.map((o) => o.visible);
+  let since = performance.now();
+  const portion = async (always = false) => {
+    if (!always && performance.now() - since < PORTION_MS) return;
+    // Пробный кадр лёг на общий холст: если на нём сейчас другой макет — сразу вернуть его
+    shared?.redraw?.();
+    await pause();
+    since = performance.now();
+  };
   for (const cutaway of [false, true]) {
     setCutaway(cutaway);
+    for (const o of parts) {
+      renderer.compile(o, camera, scene);
+      await portion();
+    }
     await renderer.compileAsync(scene, camera);
-    await pause();
+    await portion(true);
+    for (const one of parts) {
+      for (const o of parts) o.visible = o === one;
+      renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+      await portion();
+    }
+    parts.forEach((o, i) => (o.visible = shown[i]));
     renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
-    await pause();
+    await portion(true);
   }
   // Холст ещё ни разу не был на странице: под первый кадр с ним компоновщик браузера
   // компилирует свои шейдеры (2 программы, ~50 мс — рывок в момент появления макета).

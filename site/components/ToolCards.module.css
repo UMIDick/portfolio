@@ -10,7 +10,6 @@
 }
 
 .card {
-  --sheen: color-mix(in srgb, var(--brand) 55%, #05060d);
   position: relative;
   display: grid;
   grid-template-columns: 44px 1fr;
@@ -31,14 +30,15 @@
     border-color 0.45s ease;
 }
 
-/* Блик, проезжающий по стеклу, — как у блоков резюме. Рисуется фоном внутри
+/* Блик, проезжающий по стеклу, — как у блоков резюме (лишние прозрачные ступени — ради общей
+   программы видеокарты, см. .sheet-open в globals.css). Рисуется фоном внутри
    карточки. */
 .card::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background-image: radial-gradient(closest-side, color-mix(in srgb, var(--sheen) 70%, transparent), transparent 72%);
+  background-image: radial-gradient(closest-side, var(--sheen), transparent 72%, transparent 90%, transparent 95%, transparent 100%);
   background-size: 200% 220%;
   background-position: -30% 115%;
   background-repeat: no-repeat;
@@ -96,8 +96,10 @@
   }
 }
 
+/* .part — прямые части карточки (логотип, название, точки). Не «.card > *»: звёздочка заставляла браузер
+   при показе резюме заново считать вид всех его 227 элементов. */
 [data-reveal="pending"] .card,
-[data-reveal="pending"] .card > * {
+[data-reveal="pending"] .part {
   opacity: 0;
 }
 
@@ -106,7 +108,7 @@
   animation-delay: var(--tools-start, 0s);
 }
 
-[data-reveal="in"] .card > * {
+[data-reveal="in"] .part {
   --show: calc(var(--tools-start, 0s) + 0.5s + var(--i, 0) * 0.22s);
   animation: fade-up 0.5s var(--ease-out) backwards;
   animation-delay: var(--show);
@@ -238,11 +240,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-reveal="pending"] .card,
-  [data-reveal="pending"] .card > * {
+  [data-reveal="pending"] .part {
     opacity: 1;
   }
   [data-reveal="in"] .card,
-  [data-reveal="in"] .card > *,
+  [data-reveal="in"] .part,
   [data-reveal="in"] .dotOn {
     animation: none;
   }

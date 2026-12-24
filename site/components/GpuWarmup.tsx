@@ -1,8 +1,9 @@
 "use client";
 
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { idlePause } from "@/lib/idle";
-import { gpuWarmDone, WARM_STAGES } from "@/lib/gpu-warm";
+import { idlePause, isQuiet } from "@/lib/idle";
+import { gpuWarmDone, isGpuWarm, rememberGpuWarm, WARM_STAGES } from "@/lib/gpu-warm";
+import { fitAll } from "./FitScreens";
 import type { Project, Sheet } from "@/lib/types";
 
 const WarmPage = lazy(() => import("./WarmPage"));
@@ -24,10 +25,23 @@ const PROJECTS_HOVER_AT = 1450;
 /** Столько ждём картинки слоя перед холостым переходом и, в конце, перед снятием слоя, мс. */
 const IMAGES_WAIT = 400;
 const IMAGES_TIMEOUT = 4000;
+/** Телефон: столько без касаний нужно перед холостым переходом и просмотром листа, мс. Лента листается взмахами с паузами
+    в секунду, и сборка программ перехода (70–150 мс) попадала в следующий взмах. */
+const STILL_TOUCH = 2500;
+/** Чем посетитель обрывает холостой переход и сколько раз его пробуем. */
+const TOUCHED = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+const WARM_TRIES = 6;
 let warmedUp = false;
 
 const frames = async (n: number) => {
   for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(() => r(null)));
+};
+/** Копии резюме — масштаб настоящего раздела (FitScreens ужимает его на низких окнах): при дробном масштабе
+    блоки рисует другая программа видеокарты, и копия в полный размер её не прогревала (~140 мс в прокрутке). */
+const sameZoom = (copy: HTMLElement | null) => {
+  const real = document.querySelector<HTMLElement>("#resume > *");
+  const inner = copy?.querySelector<HTMLElement>("section > *");
+  if (real && inner) inner.style.zoom = real.style.zoom;
 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Тяжёлые для видеокарты шаги — только когда посетитель ничего не делает. */
@@ -62,6 +76,9 @@ const calm = () => idlePause({ quiet: true });
  *     пока посетитель до проектов не дошёл; прервал прокруткой — повторяем в тихий момент.
  * Каждый шаг ждёт «тихого» простоя (lib/idle, quiet): пока видеокарта компилирует,
  * кадры главной задерживаются, и на прокрутке это был бы рывок.
+ * Скрытый переход (шаг 2) идёт внутри слоя прогрева (element.startViewTransition): переход всего документа
+ * дважды пересчитывал вид всей страницы, и это попадало в прокрутку. Подготовка 3D-макетов его не ждёт. На повторном заходе прогрева нет вовсе
+ * (isGpuWarm: отметка в браузере со сборкой сайта и версией браузера).
  * Проверка — scripts/perf/first.mjs (COLD=1 TRACE=1 SKIA=1) и shaders.mjs:
  * сколько программ компилируется после клика (было 39 / 575 мс, стало 8 / 94 мс).
  */
@@ -78,13 +95,14 @@ export default function GpuWarmup({
   projects: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const scope = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState(0);
   const [resumeOn, setResumeOn] = useState(false);
   const [projectsOn, setProjectsOn] = useState(false);
 
   useEffect(() => {
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (warmedUp || saveData) {
+    if (warmedUp || saveData || isGpuWarm()) {
       gpuWarmDone();
       return;
     }
@@ -95,6 +113,7 @@ export default function GpuWarmup({
       cancelled = true;
       vt?.skipTransition();
       delete html.dataset.gpuWarm;
+      delete scope.current?.dataset.vt;
       setStage(0);
       setResumeOn(false);
       setProjectsOn(false);
@@ -146,6 +165,7 @@ export default function GpuWarmup({
       // его откладывали, и к первому клику по проекту было готово 7 программ из ~40
       let resumeDone: Promise<unknown> = Promise.resolve();
       if (window.scrollY < 2) {
+        fitAll();
         resumeDone = play(setResumeOn, ".gpu-warm-resume", RESUME_MS, RESUME_HOVER_AT);
         // 4. Экран проектов — тут же, своим ходом (не задерживает шаги 1–3); прервали — повторяем
         void (async () => {
@@ -178,30 +198,63 @@ export default function GpuWarmup({
       const decoded = Promise.all(imgs.map((i) => i.decode().catch(() => {})));
       await Promise.race([decoded, sleep(IMAGES_WAIT)]);
       await frames(3);
+      // Страница проекта прогрета — подготовка 3D-макетов (ProjectOrbit, ModelPreload) может начинаться
+      gpuWarmDone();
+      // Копия экрана резюме ещё играет — пусть снимется: меньше элементов в пересчёте вида ниже
+      await resumeDone;
+      await frames(2);
       await calm();
       if (cancelled) return;
 
-      // 2. Эффекты перехода — самое заметное, поэтому раньше остального
+      // 2. Эффекты перехода
+      const still = window.matchMedia("(hover: none)").matches ? STILL_TOUCH : undefined;
+      const rest = async () => {
+        while (!cancelled && !isQuiet(still)) await sleep(200);
+      };
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (document.startViewTransition && !reduced) {
-        html.dataset.gpuWarm = "a";
-        await frames(2);
-        if (cancelled) return;
-        try {
-          vt = document.startViewTransition(() => {
-            html.dataset.gpuWarm = "b";
-          });
-          await vt.finished;
-        } catch {
-          // Прервано настоящим переходом
+      const layer = scope.current as (HTMLDivElement & Partial<Pick<Document, "startViewTransition">>) | null;
+      if (layer && !reduced && "startViewTransition" in document) {
+        // Переход внутри слоя страницу не трогает. Переход всего документа (браузеры без
+        // element.startViewTransition) в начале и в конце пересчитывает вид всей страницы —
+        // сотни элементов, 60–110 мс на каждый раз
+        const own = !!layer.startViewTransition;
+        // Новые программы собираются по ходу всей секунды перехода: посетитель тронул страницу —
+        // переход сразу обрываем и доигрываем в следующей тишине (собранное уже в кэше)
+        for (let cut = true, tries = 0; cut && tries < WARM_TRIES; tries++) {
+          await rest();
+          if (cancelled) return;
+          layer.dataset.vt = "a";
+          if (!own) html.dataset.gpuWarm = "";
+          await frames(2);
+          if (cancelled) return;
+          // Между ожиданием и началом прошли два кадра — за них посетитель мог начать листать
+          if (isQuiet(still)) {
+            cut = false;
+            const onTouch = () => {
+              cut = true;
+              vt?.skipTransition();
+            };
+            for (const t of TOUCHED) window.addEventListener(t, onTouch, { capture: true, passive: true });
+            try {
+              const after = () => {
+                layer.dataset.vt = "b";
+              };
+              vt = layer.startViewTransition?.(after) ?? document.startViewTransition(after);
+              vt.ready.catch(() => {});
+              await vt.finished;
+            } catch {
+              // Прервано настоящим переходом
+            }
+            for (const t of TOUCHED) window.removeEventListener(t, onTouch, true);
+            vt = null;
+            if (cancelled) return;
+          }
+          delete layer.dataset.vt;
+          delete html.dataset.gpuWarm;
         }
-        vt = null;
-        delete html.dataset.gpuWarm;
       }
-      await resumeDone;
-      // Главное сделано — подготовка 3D-макетов (ModelPreload) может начинаться
-      gpuWarmDone();
       await calm();
+      await rest();
       if (cancelled) return;
 
       // 3. Иконка гаснет под 3D-макетом; листы карусели к этому времени уже въехали.
@@ -212,7 +265,9 @@ export default function GpuWarmup({
       await Promise.race([decoded.then(() => frames(3)), sleep(IMAGES_TIMEOUT)]);
       await sleep(450);
       // Слой страницы проекта больше не нужен (копия экрана проектов может ещё играть)
-      if (!cancelled) setStage(0);
+      if (cancelled) return;
+      setStage(0);
+      rememberGpuWarm();
     })();
 
     return () => {
@@ -225,7 +280,7 @@ export default function GpuWarmup({
   return (
     <>
       {resumeOn && (
-        <div className="gpu-warm gpu-warm-resume" aria-hidden="true" inert>
+        <div ref={sameZoom} className="gpu-warm gpu-warm-resume" aria-hidden="true" inert>
           {resume}
         </div>
       )}
@@ -236,12 +291,16 @@ export default function GpuWarmup({
       )}
       {stage > 0 && (
         <div ref={ref} className="gpu-warm" aria-hidden="true" inert>
-          <Suspense fallback={null}>
-            <WarmPage project={project} lockedSheets={lockedSheets} stage={stage} />
-          </Suspense>
-          <div className="gpu-warm-old" />
-          <div className="gpu-warm-old2" />
-          <div className="gpu-warm-new2" />
+          {/* Переход играет во вложенном блоке: на дерево перехода самого слоя его прозрачность
+              не действует — «холостой» переход было видно на экране */}
+          <div ref={scope} className="gpu-warm-scope">
+            <Suspense fallback={null}>
+              <WarmPage project={project} lockedSheets={lockedSheets} stage={stage} />
+            </Suspense>
+            <div className="gpu-warm-old" />
+            <div className="gpu-warm-old2" />
+            <div className="gpu-warm-new2" />
+          </div>
         </div>
       )}
     </>

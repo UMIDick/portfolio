@@ -5,7 +5,18 @@ import Contacts from "@/components/Contacts";
 import NextCta from "@/components/NextCta";
 import GpuWarmup from "@/components/GpuWarmup";
 import { PageSheet } from "@/components/SheetTransition";
+import { asset } from "@/lib/asset";
 import { getProjects, getSite } from "@/lib/content";
+import { EAGER_SLIDES } from "@/lib/sheet-image";
+import type { Project } from "@/lib/types";
+
+/** Проект для прогрева видеокарты: вместо листов и планшета — одна лёгкая картинка (размытый лист, 27 КБ,
+    тот же JPEG 4:2:0). Программам видеокарты важен вид картинки, а не содержание, — настоящие листы
+    весили на обложке 1,1 МБ. */
+function warmProject(p: Project): Project {
+  const pic = { src: asset("/warm/sheet.jpg"), width: 2000, height: 1415 };
+  return { ...p, cover: p.cover && pic, sheets: p.sheets.slice(0, EAGER_SLIDES + 1).map((s) => ({ ...s, ...pic })), renders: [] };
+}
 
 export default async function HomePage() {
   const [site, projects] = await Promise.all([getSite(), getProjects()]);
@@ -30,7 +41,7 @@ export default async function HomePage() {
       <NextCta labels={{ projects: "Проекты", contacts: "Связь" }} />
       {/* Шейдеры эффектов перехода компилируются заранее, в простое, — первый переход без рывков */}
       <GpuWarmup
-        project={projects[0]}
+        project={warmProject(projects[0])}
         lockedSheets={projects.find((p) => p.underConstruction)?.sheets.slice(0, 2)}
         resume={<Resume resume={site.resume} warm />}
         projects={

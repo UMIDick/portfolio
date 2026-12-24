@@ -41,10 +41,10 @@ export function markBusy(untilMs: number) {
   busyUntil = Math.max(busyUntil, untilMs);
 }
 
-/** Пользователь ничего не делает и страница не анимирует ничего на главном потоке. */
-export function isQuiet() {
+/** Пользователь ничего не делает (последние forMs) и страница не анимирует ничего на главном потоке. */
+export function isQuiet(forMs = QUIET_MS) {
   const now = performance.now();
-  return now - lastInput > QUIET_MS && now > busyUntil;
+  return now - lastInput > forMs && now > busyUntil;
 }
 
 /** Идёт анимация на главном потоке (перелистывание, каскад появления раздела). */

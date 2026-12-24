@@ -1,13 +1,4 @@
-/* Токены дизайн-системы Nocturne (подмножество из ../ds/styles.css) + шрифт GOST Type A */
-
-@font-face {
-  font-family: "GOST Type A";
-  src: url("/fonts/GOST_A.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-/* Когда заказчик пришлёт жирное начертание — добавить второй @font-face с font-weight: 700. */
+/* Токены дизайн-системы Nocturne (подмножество из ../ds/styles.css). Шрифт GOST Type A подключён в layout.tsx */
 
 :root {
   --color-bg: #161826;
@@ -70,7 +61,8 @@
   --cover-blue: #7d95bf;
   --cover-blue-deep: #1e2a3e;
 
-  --font-body: "GOST Type A", system-ui, sans-serif;
+  /* «©», «—», «–», «←», «→» в GOST Type A нет — их берёт системный шрифт */
+  --font-body: var(--font-gost), system-ui, sans-serif;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   color-scheme: dark;
@@ -143,52 +135,87 @@ body::after {
   content: "";
   position: fixed;
   inset: -30%;
+  /* Размер — те же 160 % окна, но кратный --glow-step: слой растрируется в наибольшем масштабе своей
+     анимации (1,12 и 1,1), и край должен попасть на целую точку — дробный видеокарта сглаживает отдельной
+     программой, 137 мс при загрузке ради края, которого в окне никогда не видно. 25 и 40 px дают целое
+     при масштабе Windows 100–200 %. Поменялся scale в glow-drift-* — пересчитать шаг. */
+  width: round(160%, var(--glow-step));
+  height: round(160%, var(--glow-step));
+  left: calc(50% - round(160%, var(--glow-step)) / 2);
+  top: calc(50% - round(160%, var(--glow-step)) / 2);
   z-index: -1;
   pointer-events: none;
   /* Свой слой: градиенты растрируются один раз, а не при каждой прокрутке */
   will-change: transform;
 }
+/* Цвета — готовыми rgba, а не color-mix: от color-mix браузер переводит градиент в другое цветовое
+   пространство, и видеокарта собирает для него отдельную, более тяжёлую программу (~140 мс при загрузке).
+   Ступеней ровно 8 и последняя — на 100 %: от 9 (в том числе когда последняя стоит раньше края и браузер
+   дописывает свою) идёт ещё одна программа, поэтому размеры эллипсов — 0,94 от прежних 52×42, 46×54… */
 body::before {
+  --glow-step: 25px;
   background:
-    radial-gradient(ellipse 52vw 42vw at 26% 24%, color-mix(in srgb, var(--cover-lilac) 22%, transparent) 0%, color-mix(in srgb, var(--cover-lilac) 17.6%, transparent) 16%, color-mix(in srgb, var(--cover-lilac) 12.32%, transparent) 31%, color-mix(in srgb, var(--cover-lilac) 7.26%, transparent) 46%, color-mix(in srgb, var(--cover-lilac) 3.52%, transparent) 60%, color-mix(in srgb, var(--cover-lilac) 1.32%, transparent) 72%, color-mix(in srgb, var(--cover-lilac) 0.33%, transparent) 83%, transparent 94%),
-    radial-gradient(ellipse 46vw 54vw at 64% 68%, color-mix(in srgb, var(--cover-blue) 18%, transparent) 0%, color-mix(in srgb, var(--cover-blue) 14.4%, transparent) 16%, color-mix(in srgb, var(--cover-blue) 10.08%, transparent) 31%, color-mix(in srgb, var(--cover-blue) 5.94%, transparent) 46%, color-mix(in srgb, var(--cover-blue) 2.88%, transparent) 60%, color-mix(in srgb, var(--cover-blue) 1.08%, transparent) 72%, color-mix(in srgb, var(--cover-blue) 0.27%, transparent) 83%, transparent 94%);
+    radial-gradient(ellipse 48.88vw 39.48vw at 26% 24%, rgba(192, 138, 165, 0.22) 0%, rgba(192, 138, 165, 0.176) 17.021%, rgba(192, 138, 165, 0.1232) 32.979%, rgba(192, 138, 165, 0.0726) 48.936%, rgba(192, 138, 165, 0.0352) 63.83%, rgba(192, 138, 165, 0.0132) 76.596%, rgba(192, 138, 165, 0.0033) 88.298%, transparent 100%),
+    radial-gradient(ellipse 43.24vw 50.76vw at 64% 68%, rgba(125, 149, 191, 0.18) 0%, rgba(125, 149, 191, 0.144) 17.021%, rgba(125, 149, 191, 0.1008) 32.979%, rgba(125, 149, 191, 0.0594) 48.936%, rgba(125, 149, 191, 0.0288) 63.83%, rgba(125, 149, 191, 0.0108) 76.596%, rgba(125, 149, 191, 0.0027) 88.298%, transparent 100%);
 }
 body::after {
+  --glow-step: 40px;
   background:
-    radial-gradient(ellipse 46vw 58vw at 74% 34%, color-mix(in srgb, var(--color-accent) 20%, transparent) 0%, color-mix(in srgb, var(--color-accent) 16.0%, transparent) 16%, color-mix(in srgb, var(--color-accent) 11.2%, transparent) 31%, color-mix(in srgb, var(--color-accent) 6.6%, transparent) 46%, color-mix(in srgb, var(--color-accent) 3.2%, transparent) 60%, color-mix(in srgb, var(--color-accent) 1.2%, transparent) 72%, color-mix(in srgb, var(--color-accent) 0.3%, transparent) 83%, transparent 94%),
-    radial-gradient(ellipse 54vw 40vw at 30% 77%, color-mix(in srgb, var(--cover-brown) 16%, transparent) 0%, color-mix(in srgb, var(--cover-brown) 12.8%, transparent) 16%, color-mix(in srgb, var(--cover-brown) 8.96%, transparent) 31%, color-mix(in srgb, var(--cover-brown) 5.28%, transparent) 46%, color-mix(in srgb, var(--cover-brown) 2.56%, transparent) 60%, color-mix(in srgb, var(--cover-brown) 0.96%, transparent) 72%, color-mix(in srgb, var(--cover-brown) 0.24%, transparent) 83%, transparent 94%);
+    radial-gradient(ellipse 43.24vw 54.52vw at 74% 34%, rgba(145, 132, 217, 0.2) 0%, rgba(145, 132, 217, 0.16) 17.021%, rgba(145, 132, 217, 0.112) 32.979%, rgba(145, 132, 217, 0.066) 48.936%, rgba(145, 132, 217, 0.032) 63.83%, rgba(145, 132, 217, 0.012) 76.596%, rgba(145, 132, 217, 0.003) 88.298%, transparent 100%),
+    radial-gradient(ellipse 50.76vw 37.6vw at 30% 77%, rgba(179, 147, 115, 0.16) 0%, rgba(179, 147, 115, 0.128) 17.021%, rgba(179, 147, 115, 0.0896) 32.979%, rgba(179, 147, 115, 0.0528) 48.936%, rgba(179, 147, 115, 0.0256) 63.83%, rgba(179, 147, 115, 0.0096) 76.596%, rgba(179, 147, 115, 0.0024) 88.298%, transparent 100%);
 }
 
 /* На главной свечение плавает: двигается только transform — градиенты растрируются
    один раз, главный поток не участвует. Периоды слоёв разные — рисунок не повторяется.
-   На странице проекта фон неподвижен: там видеокарта занята макетом. */
+   На странице проекта фон неподвижен: там видеокарта занята макетом.
+   Слой переставляется 30 раз в секунду (steps), а не на каждом кадре экрана: движение — меньше точки
+   за шаг, глазом разницы нет, а видеокарта в покое занята вдвое-вчетверо меньше. Ключевые кадры — прежний путь
+   из трёх точек с ease-in-out, разложенный на 16 отрезков (steps заменяет собой плавность внутри отрезка):
+   a — (−6 %, −4 %, −6°, 1) → (5 %, 2 %, 1°, 1.12) → (−1 %, 6 %, 6°, 1.04);
+   b — (5 %, 5 %, 5°, 1.08) → (−4 %, −2 %, −2°, 1) → (3 %, −6 %, −6°, 1.1). */
 body:has([data-home])::before {
-  animation: glow-drift-a 26s ease-in-out infinite alternate;
+  animation: glow-drift-a 26s steps(49) infinite alternate;
 }
 body:has([data-home])::after {
-  animation: glow-drift-b 34s ease-in-out infinite alternate;
+  animation: glow-drift-b 34s steps(64) infinite alternate;
 }
 @keyframes glow-drift-a {
-  0% {
-    transform: translate3d(-6%, -4%, 0) rotate(-6deg) scale(1);
-  }
-  50% {
-    transform: translate3d(5%, 2%, 0) rotate(1deg) scale(1.12);
-  }
-  100% {
-    transform: translate3d(-1%, 6%, 0) rotate(6deg) scale(1.04);
-  }
+  0% { transform: translate3d(-6%, -4%, 0) rotate(-6deg) scale(1); }
+  6.25% { transform: translate3d(-5.6577%, -3.8133%, 0) rotate(-5.7822deg) scale(1.0037); }
+  12.5% { transform: translate3d(-4.5792%, -3.225%, 0) rotate(-5.0959deg) scale(1.0155); }
+  18.75% { transform: translate3d(-2.7795%, -2.2434%, 0) rotate(-3.9506deg) scale(1.0351); }
+  25% { transform: translate3d(-0.5%, -1%, 0) rotate(-2.5deg) scale(1.06); }
+  31.25% { transform: translate3d(1.7795%, 0.2434%, 0) rotate(-1.0494deg) scale(1.0849); }
+  37.5% { transform: translate3d(3.5792%, 1.225%, 0) rotate(0.0959deg) scale(1.1045); }
+  43.75% { transform: translate3d(4.6577%, 1.8133%, 0) rotate(0.7822deg) scale(1.1163); }
+  50% { transform: translate3d(5%, 2%, 0) rotate(1deg) scale(1.12); }
+  56.25% { transform: translate3d(4.8133%, 2.1245%, 0) rotate(1.1556deg) scale(1.1175); }
+  62.5% { transform: translate3d(4.225%, 2.5166%, 0) rotate(1.6458deg) scale(1.1097); }
+  68.75% { transform: translate3d(3.2434%, 3.1711%, 0) rotate(2.4639deg) scale(1.0966); }
+  75% { transform: translate3d(2%, 4%, 0) rotate(3.5deg) scale(1.08); }
+  81.25% { transform: translate3d(0.7566%, 4.8289%, 0) rotate(4.5361deg) scale(1.0634); }
+  87.5% { transform: translate3d(-0.225%, 5.4834%, 0) rotate(5.3542deg) scale(1.0503); }
+  93.75% { transform: translate3d(-0.8133%, 5.8755%, 0) rotate(5.8444deg) scale(1.0425); }
+  100% { transform: translate3d(-1%, 6%, 0) rotate(6deg) scale(1.04); }
 }
 @keyframes glow-drift-b {
-  0% {
-    transform: translate3d(5%, 5%, 0) rotate(5deg) scale(1.08);
-  }
-  50% {
-    transform: translate3d(-4%, -2%, 0) rotate(-2deg) scale(1);
-  }
-  100% {
-    transform: translate3d(3%, -6%, 0) rotate(-6deg) scale(1.1);
-  }
+  0% { transform: translate3d(5%, 5%, 0) rotate(5deg) scale(1.08); }
+  6.25% { transform: translate3d(4.72%, 4.7822%, 0) rotate(4.7822deg) scale(1.0775); }
+  12.5% { transform: translate3d(3.8375%, 4.0959%, 0) rotate(4.0959deg) scale(1.0697); }
+  18.75% { transform: translate3d(2.3651%, 2.9506%, 0) rotate(2.9506deg) scale(1.0566); }
+  25% { transform: translate3d(0.5%, 1.5%, 0) rotate(1.5deg) scale(1.04); }
+  31.25% { transform: translate3d(-1.3651%, 0.0494%, 0) rotate(0.0494deg) scale(1.0234); }
+  37.5% { transform: translate3d(-2.8375%, -1.0959%, 0) rotate(-1.0959deg) scale(1.0103); }
+  43.75% { transform: translate3d(-3.72%, -1.7822%, 0) rotate(-1.7822deg) scale(1.0025); }
+  50% { transform: translate3d(-4%, -2%, 0) rotate(-2deg) scale(1); }
+  56.25% { transform: translate3d(-3.7822%, -2.1245%, 0) rotate(-2.1245deg) scale(1.0031); }
+  62.5% { transform: translate3d(-3.0959%, -2.5166%, 0) rotate(-2.5166deg) scale(1.0129); }
+  68.75% { transform: translate3d(-1.9506%, -3.1711%, 0) rotate(-3.1711deg) scale(1.0293); }
+  75% { transform: translate3d(-0.5%, -4%, 0) rotate(-4deg) scale(1.05); }
+  81.25% { transform: translate3d(0.9506%, -4.8289%, 0) rotate(-4.8289deg) scale(1.0707); }
+  87.5% { transform: translate3d(2.0959%, -5.4834%, 0) rotate(-5.4834deg) scale(1.0871); }
+  93.75% { transform: translate3d(2.7822%, -5.8755%, 0) rotate(-5.8755deg) scale(1.0969); }
+  100% { transform: translate3d(3%, -6%, 0) rotate(-6deg) scale(1.1); }
 }
 @media (prefers-reduced-motion: reduce) {
   body:has([data-home])::before,
@@ -417,8 +444,12 @@ button {
 /* Край круга мягкий (маска с растушёвкой). Снимок страницы проекта — оба экрана,
    поэтому 14% по высоте — это место иконки на первом экране. */
 ::view-transition-new(.sheet-open) {
-  -webkit-mask-image: radial-gradient(circle at 22% 14%, #000 var(--vt-r), transparent calc(var(--vt-r) + 22%));
-  mask-image: radial-gradient(circle at 22% 14%, #000 var(--vt-r), transparent calc(var(--vt-r) + 22%));
+  /* Пять ступеней и первая на нуле — чтобы видеокарта брала ту же программу, что у свечения фона.
+     С двумя ступенями от var(--vt-r) она собирала две свои, 50–130 мс каждая. Картинка та же:
+     пока радиус меньше нуля, середина полупрозрачна (--vt-in). */
+  --vt-in: rgb(0 0 0 / calc((var(--vt-r) + 22%) * 4.5455));
+  -webkit-mask-image: radial-gradient(circle at 22% 14%, var(--vt-in) 0%, var(--vt-in) var(--vt-r), transparent calc(var(--vt-r) + 22%), transparent 200%, transparent 200%);
+  mask-image: radial-gradient(circle at 22% 14%, var(--vt-in) 0%, var(--vt-in) var(--vt-r), transparent calc(var(--vt-r) + 22%), transparent 200%, transparent 200%);
   animation: vt-open 1100ms var(--vt-ease) 100ms both;
 }
 @keyframes vt-open {
@@ -532,47 +563,57 @@ main[data-cascade="prev"] [data-cascade-item] {
   display: none;
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 30% 30%, var(--color-accent), transparent 70%);
+  /* Пять ступеней, как у свечения фона: с двумя видеокарта собирала бы отдельную программу */
+  background: radial-gradient(circle at 30% 30%, rgb(145, 132, 217), rgba(145, 132, 217, 0.75) 17.5%, rgba(145, 132, 217, 0.5) 35%, rgba(145, 132, 217, 0.25) 52.5%, transparent 70%);
 }
 .gpu-warm-old2,
 .gpu-warm-new2 {
   inset: 30% 30% 30% 30%;
 }
 /* Настоящий View Transition с теми же классами, что ставит React (SheetTransition):
-   a — состояние «до», b — «после». Снимок самой главной не нужен — имя root снято,
-   а всё дерево перехода так же прозрачно, как слой прогрева. */
+   data-vt="a" — состояние «до», "b" — «после». Переход идёт внутри блока .gpu-warm-scope
+   (element.startViewTransition). Блок вложен в слой .gpu-warm: на дерево перехода того же элемента
+   его фильтр не действует, а фильтр родителя — действует. Где браузер так не умеет, — переход
+   всего документа: снимок самой главной не нужен (имя root снято). Дерево перехода прозрачно
+   и само по себе. */
+.gpu-warm-scope {
+  position: absolute;
+  inset: 0;
+}
+.gpu-warm-scope[data-vt],
 html[data-gpu-warm] {
   view-transition-name: none;
 }
+.gpu-warm-scope::view-transition,
 html[data-gpu-warm]::view-transition {
   filter: opacity(0);
 }
-html[data-gpu-warm="a"] :is(.gpu-warm-old, .gpu-warm-old2),
-html[data-gpu-warm="b"] .gpu-warm-new2 {
+.gpu-warm-scope[data-vt="a"] :is(.gpu-warm-old, .gpu-warm-old2),
+.gpu-warm-scope[data-vt="b"] .gpu-warm-new2 {
   display: block;
 }
-html[data-gpu-warm="a"] .gpu-warm-old {
+.gpu-warm-scope[data-vt="a"] .gpu-warm-old {
   view-transition-name: gpu-warm-old;
   view-transition-class: sheet-recede;
 }
-html[data-gpu-warm="a"] .gpu-warm-old2 {
+.gpu-warm-scope[data-vt="a"] .gpu-warm-old2 {
   view-transition-name: gpu-warm-old2;
   view-transition-class: sheet-to-left;
 }
-html[data-gpu-warm="b"] .gpu-warm-page {
+.gpu-warm-scope[data-vt="b"] .gpu-warm-page {
   view-transition-name: gpu-warm-new;
   view-transition-class: sheet-open;
 }
-html[data-gpu-warm="b"] .gpu-warm-new2 {
+.gpu-warm-scope[data-vt="b"] .gpu-warm-new2 {
   view-transition-name: gpu-warm-new2;
   view-transition-class: sheet-from-right;
 }
 /* Иконка «перелетает», как карточка проекта */
-html[data-gpu-warm] .gpu-warm [data-warm-icon] {
+.gpu-warm-scope[data-vt] [data-warm-icon] {
   view-transition-name: gpu-warm-icon;
   view-transition-class: morph;
 }
-html[data-gpu-warm="a"] .gpu-warm [data-warm-icon] {
+.gpu-warm-scope[data-vt="a"] [data-warm-icon] {
   translate: 40vw 30vh;
   scale: 1.4;
 }

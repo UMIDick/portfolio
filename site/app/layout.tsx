@@ -1,10 +1,25 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import Script from "next/script";
 import ScreenPager from "@/components/ScreenPager";
-import FitScreens from "@/components/FitScreens";
 import ViewTransitionScroll from "@/components/ViewTransitionScroll";
 import { getSite } from "@/lib/content";
 import "./globals.css";
+import "./all-styles";
+
+/**
+ * GOST Type A: WOFF2 (16 КБ, контуры те же, что в public/fonts/GOST_A.ttf) и загрузка вместе со стилями —
+ * раньше шрифт приходил после первой раскладки, и браузер раскладывал все надписи дважды.
+ * Когда заказчик пришлёт жирное начертание — добавить второй файл в src с weight: "700".
+ */
+const gost = localFont({
+  src: "./fonts/GOST_A.woff2",
+  weight: "400",
+  style: "normal",
+  display: "swap",
+  variable: "--font-gost",
+  adjustFontFallback: false,
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
@@ -32,11 +47,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru">
+    <html lang="ru" className={gost.variable}>
       <body>
         {children}
         <ScreenPager />
-        <FitScreens />
         <ViewTransitionScroll />
         {/* Перехват кнопки «Назад» раньше роутера Next: слушатель должен быть
             зарегистрирован первым (см. ProjectModel — обратная анимация макета) */}

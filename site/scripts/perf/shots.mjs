@@ -6,6 +6,8 @@
  * Снимается при prefers-reduced-motion (3D не вращается, каскады на местах, свечение стоит) — поэтому
  * два запуска подряд дают одинаковые картинки. LIVE=1 — обычный режим, для просмотра глазами.
  * PART=home|projects — только главная или только страницы проектов (можно запускать одновременно).
+ * WAIT3D=14000 — сколько ждать 3D-карточки на экране проектов (по умолчанию 5000: когда макеты успевают
+ * ожить раньше, снимок «главная-03» отличается от эталона — там карточки ещё плоские).
  */
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -99,7 +101,7 @@ const pages = async (prefix) => {
     : JSON.parse(await evaluate(`JSON.stringify([...document.querySelectorAll("[data-screen]")].map((e) => Math.round(e.getBoundingClientRect().top + scrollY)))`));
   for (let i = 0; i < ys.length; i++) {
     await scrollTo(ys[i]);
-    await sleep(prefix === "главная" && !MOBILE && i === 2 ? 5000 : 900); // 3D-макеты собираются
+    await sleep(prefix === "главная" && !MOBILE && i === 2 ? Number(process.env.WAIT3D ?? 5000) : 900); // 3D-макеты собираются
     await images();
     await shot(`${prefix}-${String(i + 1).padStart(2, "0")}`);
   }

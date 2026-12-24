@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { asset } from "@/lib/asset";
+import { sheen } from "@/lib/color";
 import type { Tool } from "@/lib/types";
 import styles from "./ToolCards.module.css";
 
@@ -36,7 +38,7 @@ const LEVELS = 5;
 
 function markFor(name: string): Mark {
   const key = name.toLowerCase().replace(/[\s.-]/g, "");
-  return MARKS[key] ?? { mark: name.slice(0, 2), color: "var(--color-accent-400)" };
+  return MARKS[key] ?? { mark: name.slice(0, 2), color: "#b5abfc" };
 }
 
 export default function ToolCards({ tools }: { tools: Tool[] }) {
@@ -48,21 +50,21 @@ export default function ToolCards({ tools }: { tools: Tool[] }) {
           <li
             key={t.name}
             className={styles.card}
-            style={{ "--brand": color, "--plate": plate, "--i": i } as React.CSSProperties}
+            style={{ "--brand": color, "--sheen": sheen(color), "--plate": plate, "--i": i } as React.CSSProperties}
           >
             {icon ? (
               <span
-                className={`${styles.logo} ${solid ? styles.solid : ""} ${plate ? styles.plated : ""}`}
+                className={`${styles.part} ${styles.logo} ${solid ? styles.solid : ""} ${plate ? styles.plated : ""}`}
               >
-                <Image src={icon} alt="" width={48} height={48} aria-hidden="true" />
+                <Image src={asset(icon)} alt="" width={48} height={48} aria-hidden="true" />
               </span>
             ) : (
-              <span className={`${styles.logo} ${styles.mark}`} aria-hidden="true">
+              <span className={`${styles.part} ${styles.logo} ${styles.mark}`} aria-hidden="true">
                 {mark}
               </span>
             )}
-            <span className={styles.name}>{t.name}</span>
-            <span className={styles.dots} role="img" aria-label={`уровень ${t.level} из ${LEVELS}`}>
+            <span className={`${styles.part} ${styles.name}`}>{t.name}</span>
+            <span className={`${styles.part} ${styles.dots}`} role="img" aria-label={`уровень ${t.level} из ${LEVELS}`}>
               {Array.from({ length: LEVELS }, (_, d) => (
                 <span
                   key={d}

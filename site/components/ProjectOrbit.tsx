@@ -6,7 +6,8 @@ import type * as T from "three";
 import { isRecentArrival, markArrival } from "@/lib/arrival";
 import { idlePause, isBusy, markBusy } from "@/lib/idle";
 import { whenGpuWarm } from "@/lib/gpu-warm";
-import type { ModelScene, ModelSource } from "./modelScene";
+import type { ModelSource } from "@/lib/types";
+import type { ModelScene } from "./modelScene";
 import styles from "./ProjectCards.module.css";
 
 /**
@@ -147,6 +148,8 @@ interface Card {
   requested: number;
 }
 
+/** Раньше этого времени от загрузки (мс) движок 3D не запускаем: играет интро. */
+const INTRO_DONE = 2800;
 /** Модуль сцены (three.js) — общий для всех монтирований главной: при возврате не ждём простоя. */
 let sceneModule: typeof import("./modelScene") | null = null;
 /** Масштаб здания и сдвиг к центру плиты — по слагу: от размера карточки не зависят, при возврате
@@ -802,6 +805,10 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
         if (moving && rawDt < 200) adaptDpr(rawDt, now);
         dirty = false;
         draw();
+        // Карта теней — одна за кадр. Когда ожили сразу все (макеты собрались до прихода на экран, а
+        // вращения нет — «меньше движения»), остальным нужен ещё кадр: иначе цикл засыпал, и тень
+        // оставалась от здания в полный размер
+        if (cards.some((c) => c.mode !== "flat" && c.shadowDirty)) dirty = true;
       }
       // Холст виден, когда ожил хоть один макет: до того на нём могли бы мелькнуть кадры прогрева,
       // которые сборка сцены рисует на общем холсте (filter, а не opacity: такой слой браузер
@@ -810,7 +817,7 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
       const hide = anyShown ? "" : "opacity(0)";
       if (host.style.filter !== hide) host.style.filter = hide;
       // Пока часть макетов ещё собирается, рисуем каждый кадр — прогревочные кадры сборки не попадут на экран
-      if (moving || (anyShown && cards.some((c) => !c.model))) raf ||= requestAnimationFrame(tick);
+      if (moving || dirty || (anyShown && cards.some((c) => !c.model))) raf ||= requestAnimationFrame(tick);
       else if (cards.some((c) => c.mode === "flat" && c.model)) waitTimer = window.setTimeout(wake, 120);
     };
 
@@ -834,22 +841,40 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
     // ── Загрузка: по одной сцене, срочно — когда раздел на экране ──
     let onShown = () => {};
     const shown = new Promise<void>((r) => (onShown = r));
+    // Движок 3D: исполнение модуля three.js (~100 мс на медленном процессоре) и создание холста
+    // WebGL (~70 мс) — двумя отдельными шагами и только в паузе. Раньше ожидание паузы отменялось,
+    // как только раздел показывался, и оба шага попадали в прокрутку «резюме → проекты» (кадр 230 мс).
+    // Начинаем сразу после интро: на обложке в это время ничего не движется на главном потоке.
+    // Раздел уже на экране — ждём только конца прокрутки и каскада: курсор может двигаться
+    const gap = () => Promise.race([idlePause({ quiet: true, calm: true }), shown.then(() => idlePause({ calm: true }))]);
+    let booting: Promise<typeof import("./modelScene") | null> | null = null;
+    const boot = () =>
+      (booting ??= (async () => {
+        if (sceneModule) return sceneModule;
+        await new Promise((r) => setTimeout(r, Math.max(0, INTRO_DONE - performance.now())));
+        await gap();
+        if (disposed) return null;
+        const loaded = await import("./modelScene");
+        await gap();
+        if (disposed) return null;
+        loaded.getRenderer();
+        return (sceneModule = loaded);
+      })());
+
     let loading = false;
     let current: Card | null = null;
     const load = async () => {
       if (loading) return;
       loading = true;
       try {
-        // Модуль three.js исполняется сотни миллисекунд — в «тихий» момент; если раздел уже на экране
-        // или модуль загружен раньше (возврат со страницы проекта) — сразу
-        // Прогрев видеокарты (GpuWarmup) идёт первым, как и у ModelPreload
+        stats.stage = "boot";
+        const loaded = await boot();
+        if (!loaded || disposed || !wide.matches) return;
+        // Файлы макетов качаются, пока собирается первый, — по порядку карточек
+        void loaded.prefetchModels(cards.map((c) => c.src));
+        // Прогрев видеокарты (GpuWarmup) — первым, но раздел на экране его не ждёт
         stats.stage = "gpu-warm";
-        if (!visible && !sceneModule) await Promise.race([whenGpuWarm(), shown]);
-        stats.stage = "idle";
-        if (!visible && !sceneModule) await Promise.race([idlePause({ quiet: true, calm: true }), shown]);
-        if (disposed) return;
-        stats.stage = "import";
-        const loaded = (sceneModule ??= await import("./modelScene"));
+        if (!visible) await Promise.race([whenGpuWarm(), shown]);
         if (disposed || !wide.matches) return;
         // Возврат со страницы проекта: холст и макеты ставим, когда доиграл перелёт иконки
         // (ViewTransitionScroll держит markBusy) — смена буфера холста и подготовка пяти карточек
@@ -934,6 +959,8 @@ export default function ProjectOrbit({ models }: { models: ModelSource[] }) {
     });
     nearIo.observe(grid);
     visIo.observe(grid);
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (wide.matches && !saveData) boot().catch(() => (booting = null));
 
     const onWide = () => {
       if (wide.matches) {

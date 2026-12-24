@@ -31,7 +31,8 @@ const swipeTo = async (sel, max = 16) => {
 };
 const STRIP = 'ul[class*="RenderStrip"]';
 
-const PART = Number(process.env.PART ?? 0);
+const HOME = process.env.PART === "home"; // только главная, без открытия проекта
+const PART = HOME ? 1 : Number(process.env.PART ?? 0);
 if (PART !== 2) {
   await load("интро (загрузка)", BASE + "/", 3300);
   await sleep(1200);
@@ -41,6 +42,7 @@ if (PART !== 2) {
   }, 500);
   await step("прокрутка до проектов", () => swipeTo(`a[href="/projects/${SLUG}"]`).then(() => {}), 1500);
   await sleep(600);
+  if (HOME) await finish(), process.exit(0);
 
   const card = await visible(`a[href="/projects/${SLUG}"]`);
   await step("открытие проекта: переход", () => tap(card.x, card.y), 2000);

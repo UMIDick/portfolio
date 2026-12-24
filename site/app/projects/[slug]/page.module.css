@@ -200,13 +200,13 @@
   width: 200%;
   pointer-events: none;
   background:
-    radial-gradient(38% 95% at 8% 28%, color-mix(in srgb, var(--p-ink) 30%, transparent), transparent 100%),
-    radial-gradient(30% 90% at 27% 96%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 100%),
-    radial-gradient(34% 100% at 44% 10%, color-mix(in srgb, var(--p-bg) 70%, transparent), transparent 100%),
-    radial-gradient(30% 90% at 60% 80%, color-mix(in srgb, var(--cover-blue) 24%, transparent), transparent 100%),
-    radial-gradient(36% 100% at 78% 20%, color-mix(in srgb, var(--p-ink) 26%, transparent), transparent 100%),
-    radial-gradient(32% 90% at 95% 75%, color-mix(in srgb, var(--p-bg) 64%, transparent), transparent 100%),
-    linear-gradient(115deg, color-mix(in srgb, var(--p-bg) 34%, transparent), transparent 45%, color-mix(in srgb, var(--color-accent) 10%, transparent) 100%);
+    radial-gradient(38% 95% at 8% 28%, rgba(var(--p-ink-rgb), 0.3), rgba(var(--p-ink-rgb), 0.225) 25%, rgba(var(--p-ink-rgb), 0.15) 50%, rgba(var(--p-ink-rgb), 0.075) 75%, transparent 100%),
+    radial-gradient(30% 90% at 27% 96%, rgba(145, 132, 217, 0.22), rgba(145, 132, 217, 0.165) 25%, rgba(145, 132, 217, 0.11) 50%, rgba(145, 132, 217, 0.055) 75%, transparent 100%),
+    radial-gradient(34% 100% at 44% 10%, rgba(var(--p-bg-rgb), 0.7), rgba(var(--p-bg-rgb), 0.525) 25%, rgba(var(--p-bg-rgb), 0.35) 50%, rgba(var(--p-bg-rgb), 0.175) 75%, transparent 100%),
+    radial-gradient(30% 90% at 60% 80%, rgba(125, 149, 191, 0.24), rgba(125, 149, 191, 0.18) 25%, rgba(125, 149, 191, 0.12) 50%, rgba(125, 149, 191, 0.06) 75%, transparent 100%),
+    radial-gradient(36% 100% at 78% 20%, rgba(var(--p-ink-rgb), 0.26), rgba(var(--p-ink-rgb), 0.195) 25%, rgba(var(--p-ink-rgb), 0.13) 50%, rgba(var(--p-ink-rgb), 0.065) 75%, transparent 100%),
+    radial-gradient(32% 90% at 95% 75%, rgba(var(--p-bg-rgb), 0.64), rgba(var(--p-bg-rgb), 0.48) 25%, rgba(var(--p-bg-rgb), 0.32) 50%, rgba(var(--p-bg-rgb), 0.16) 75%, transparent 100%),
+    linear-gradient(115deg, rgba(var(--p-bg-rgb), 0.34), transparent 45%, rgba(145, 132, 217, 0.1) 100%);
   transform: translate3d(calc(var(--track-p, 0) * -50%), 0, 0);
   transition: transform 0.7s var(--ease-out);
   will-change: transform;

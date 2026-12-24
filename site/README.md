@@ -36,10 +36,12 @@ lib/
   types.ts                типы контента — контракт для будущего backend/админки
   content.ts              единственная точка чтения контента (сейчас — JSON с диска)
 public/
-  fonts/GOST_A.ttf        шрифт GOST Type A
-  icons/                  иконки проектов (dark/light), маска логотипа Telegram
+  fonts/GOST_A.ttf        исходник шрифта GOST Type A (на сайт идёт app/fonts/GOST_A.woff2)
+  icons/                  иконки проектов: PNG — исходники, на сайт идут WebP без потерь (npm run pack)
   projects/<slug>/sheets/ изображения листов А3
 scripts/
+  pack-assets.mjs         npm run pack — после новых макетов и значков: model.glb → .glbz, PNG → WebP без потерь
+  build-static.mjs        сборка для публикации: out/ с адресами /h/<версия>/… и _headers
   make-placeholders.mjs   генерирует листы-заглушки и content/sheets/*.json
   perf/                   профилировщик переходов: npm run perf (Chrome через CDP), perf:trace — трассировки в .perf/
                           perf:first — первый визит на чистом профиле (COLD=1), shaders.mjs — компиляции шейдеров
