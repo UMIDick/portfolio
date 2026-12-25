@@ -4,16 +4,16 @@
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
-/c/nurafshon-e53bf74f/
+/c/nurafshon-5797af44/
   Document-Isolation-Policy: isolate-and-credentialless
 
-/c/nurafshon-e53bf74f/index.html
+/c/nurafshon-5797af44/index.html
   Document-Isolation-Policy: isolate-and-credentialless
 
-/c/nurafshon-e53bf74f/walk/*
+/c/nurafshon-5797af44/walk/*
   Cache-Control: public, max-age=31536000, immutable
 
-/c/nurafshon-e53bf74f/tour.json
+/c/nurafshon-5797af44/tour.json
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/*
