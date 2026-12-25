@@ -73,8 +73,15 @@ const INTERACT_TAIL = 350;
 const RESIZE_MIN_GAP = 250;
 /** В покое при медленных кадрах плотность пикселей снижается до этой доли от MAX_DPR (modelScene). */
 const MIN_DPR_SCALE = 0.5;
-/** Минимальный интервал между кадрами, мс: на мониторах 120–165 Гц рисуем через кадр. */
-const FRAME_MIN = 11.5;
+/** Минимальный интервал между кадрами, мс: на экранах 120–165 Гц рисуем через кадр, на 90 Гц (телефоны) — каждый. */
+const FRAME_MIN = 10.5;
+/** Телефон, макет сам медленно вращается на странице: не чаще 60 кадров/с (на глаз то же, телефон не греется). */
+const FRAME_MIN_TOUCH = 15;
+/** …а если телефон не успевает — 30 кадров/с ровно: полпикселя за кадр, зато чёткость не снижается. */
+const FRAME_MIN_HALF = 30;
+/** Телефон: столько после прокрутки (страницы или ленты) макет стоит, и столько потом набирает ход, мс. */
+const SCROLL_TAIL = 160;
+const SCROLL_RAMP = 400;
 
 /** Через столько после сборки макета готовим соседние проекты, если раньше не понадобились, мс. */
 const NEIGHBOURS_AFTER = 1200;
@@ -832,6 +839,16 @@ export default function ProjectModel({ model: source, preload }: Props) {
       let shown = false;
       let lastNow = performance.now();
 
+      // Телефон: пока палец листает страницу или ленту, макет не перерисовывается — видеокарта занята листами
+      let scrolledAt = -Infinity;
+      let spinK = 1;
+      const onAnyScroll = () => (scrolledAt = performance.now());
+      if (!finePointer) document.addEventListener("scroll", onAnyScroll, { capture: true, passive: true });
+      /** Телефон не успевает вращать макет — рисуем 30 кадров/с. */
+      let half = false;
+      let slowRuns = 0;
+      const inlineTouch = () => !finePointer && phase === "idle" && !isFull() && !morph;
+
       let shadowTick = 0;
       let preloadTimer = 0;
       let wantNeighbours = false;
@@ -849,6 +866,7 @@ export default function ProjectModel({ model: source, preload }: Props) {
         clearTimeout(preloadTimer);
         document.removeEventListener("pointerover", onNeighbourIntent);
         document.removeEventListener("focusin", onNeighbourIntent);
+        nearIo?.disconnect();
         void mod.preloadModels(next);
       };
       const onNeighbourIntent = (e: Event) => {
@@ -856,6 +874,14 @@ export default function ProjectModel({ model: source, preload }: Props) {
       };
       document.addEventListener("pointerover", onNeighbourIntent, { passive: true });
       document.addEventListener("focusin", onNeighbourIntent);
+      // Телефон: макеты соседей (по 0,5–1 МБ мобильной сети) — только когда посетитель долистал до ссылок на них
+      let nearIo: IntersectionObserver | null = null;
+      const watchNeighbours = () => {
+        const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+        if (saveData) return;
+        nearIo = new IntersectionObserver((l) => l.some((e) => e.isIntersecting) && preloadNeighbours(), { rootMargin: "50% 0px" });
+        for (const a of document.querySelectorAll('a[data-nav="proj-next"], a[data-nav="proj-prev"]')) nearIo.observe(a);
+      };
       const setBuild = (h: number, glow: number) => {
         clip.constant = h <= 0 ? -0.001 : h + 0.0005;
         // Пока здание низкое — карту теней не трогаем: срез почти лежит на карточке,
@@ -894,7 +920,8 @@ export default function ProjectModel({ model: source, preload }: Props) {
         // иначе через NEIGHBOURS_AFTER. Не ждём дольше: неготовый макет при переходе
         // собирается с компиляцией шейдеров — кадры по 150–200 мс у нового посетителя
         wantNeighbours = true;
-        if (!visible) preloadNeighbours();
+        if (!finePointer) watchNeighbours();
+        else if (!visible) preloadNeighbours();
         else preloadTimer = window.setTimeout(preloadNeighbours, NEIGHBOURS_AFTER);
       };
 
@@ -929,11 +956,17 @@ export default function ProjectModel({ model: source, preload }: Props) {
           lastNow = now;
           return;
         }
-        if (now - lastNow < FRAME_MIN) return;
+        if (inlineTouch() && now - scrolledAt < SCROLL_TAIL) {
+          if (centerFrom) centerFrom += now - lastNow;
+          lastNow = now;
+          spinK = 0;
+          return;
+        }
+        if (now - lastNow < (!inlineTouch() ? FRAME_MIN : half ? FRAME_MIN_HALF : FRAME_MIN_TOUCH)) return;
         const rawDt = now - lastNow;
         const dt = Math.min(rawDt, 64);
         lastNow = now;
-        if (rawDt < 500) avgFrame = avgFrame ? avgFrame * 0.9 + rawDt * 0.1 : rawDt;
+        if (rawDt < 500 && !(half && inlineTouch())) avgFrame = avgFrame ? avgFrame * 0.9 + rawDt * 0.1 : rawDt;
         const t = now - startAt;
         if (t < 0) return;
 
@@ -992,7 +1025,8 @@ export default function ProjectModel({ model: source, preload }: Props) {
             if (controls.update(dt / 1000)) dirty = true;
           } else if (!reduced && !morph) {
             // Сенсорные экраны: без управления, медленное вращение
-            autoAzimuth += dt * 0.00012;
+            spinK = Math.min(1, spinK + dt / SCROLL_RAMP);
+            autoAzimuth += dt * 0.00012 * easeInOut(spinK);
             placeCamera(camera, { radius: finalPose.radius, polar: autoPolar, azimuth: autoAzimuth });
             dirty = true;
           }
@@ -1076,6 +1110,11 @@ export default function ProjectModel({ model: source, preload }: Props) {
       // Возврат осторожный и с паузой: иначе плотность скачет туда-сюда, а каждая
       // смена пересоздаёт буфер холста — это и есть рывки.
       let lastAdapt = 0;
+      // Кадры могут быть редкими и не из-за видеокарты: iPhone в режиме энергосбережения сам держит 30 кадров/с.
+      // Два шага вниз ничего не ускорили — значит, дело не в размере холста: возвращаем полную чёткость насовсем
+      let slowBefore = 0;
+      let steps = 0;
+      let useless = false;
       const adaptDpr = (frameMs: number) => {
         const t0 = performance.now();
         if (frameMs > 500 || interacting() || t0 < adaptBlockUntil) return; // пауза, движение или смена размера
@@ -1084,10 +1123,23 @@ export default function ProjectModel({ model: source, preload }: Props) {
         const avg = slowSum / slowCount;
         slowSum = slowCount = 0;
         const now = t0;
-        const next =
-          avg > 26
+        // Телефон не успевает (два замера подряд): сначала вдвое реже кадры, и только если и так
+        // не успевает — ниже чёткость
+        if (!half && inlineTouch()) {
+          slowRuns = avg > 26 ? slowRuns + 1 : 0;
+          half = slowRuns > 1;
+          if (slowRuns) return;
+        }
+        const extra = half && inlineTouch() ? FRAME_MIN_HALF - 13 : 0;
+        const slow = avg > 26 + extra;
+        if (slow && !steps) slowBefore = avg;
+        if (steps > 1 && avg > slowBefore * 0.9) useless = true;
+        steps = slow ? steps + 1 : 0;
+        const next = useless
+          ? 1
+          : slow
             ? Math.max(MIN_DPR_SCALE, dprScale * 0.8)
-            : avg < 19 && now - lastAdapt > 1200
+            : avg < 19 + extra && now - lastAdapt > 1200
               ? Math.min(1, dprScale * 1.25)
               : dprScale;
         if (Math.abs(next - dprScale) < 0.01) return;
@@ -1107,7 +1159,7 @@ export default function ProjectModel({ model: source, preload }: Props) {
           raf = requestAnimationFrame(tick);
         } else {
           cancelAnimationFrame(raf);
-          preloadNeighbours();
+          if (finePointer) preloadNeighbours();
         }
       });
       io.observe(root);
@@ -1144,6 +1196,8 @@ export default function ProjectModel({ model: source, preload }: Props) {
           el.removeEventListener("pointermove", onDrag);
         }
         clearTimeout(preloadTimer);
+        nearIo?.disconnect();
+        document.removeEventListener("scroll", onAnyScroll, true);
         document.removeEventListener("pointerover", onNeighbourIntent);
         document.removeEventListener("focusin", onNeighbourIntent);
         clearTimeout(settleTimer);

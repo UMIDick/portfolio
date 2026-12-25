@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { idlePause } from "@/lib/idle";
+import { idlePause, isQuiet } from "@/lib/idle";
 import { whenGpuWarm } from "@/lib/gpu-warm";
 import type { ModelSource } from "@/lib/types";
 
@@ -21,6 +21,8 @@ interface Source extends ModelSource {
 const SLIDE_WIDTH = 440;
 /** Раньше этого времени от загрузки (мс) подготовку не начинаем: играет интро. */
 const INTRO_DONE = 3500;
+/** Телефон: столько без касаний, прежде чем запускать движок 3D, мс (раздел листают взмахами с паузами). */
+const STILL_TOUCH = 1500;
 /** Картинки держим, чтобы браузер не выгрузил их из кэша до перехода. */
 const warmed = new Map<string, HTMLImageElement>();
 
@@ -49,6 +51,7 @@ async function warmSheet(s: SheetPreload) {
  * Заранее готовит страницы проектов, чтобы переход не ждал загрузки, компиляции
  * шейдеров и первой отрисовки листов:
  *  - на компьютере — все проекты в простое браузера, когда раздел проектов рядом;
+ *  - на телефоне — только движок 3D (без макетов: они по 0,5–1 МБ), пока читают «Резюме»;
  *  - при наведении, фокусе или касании карточки — этот проект первым.
  * В режиме экономии трафика — только по наведению/касанию.
  */
@@ -90,6 +93,25 @@ export default function ModelPreload({ models }: { models: Source[] }) {
       }
     };
 
+    /** Модуль и WebGL: иначе они запускаются по касанию карточки и попадают прямо в раскрытие страницы. */
+    const boot = async () => {
+      const still = async () => {
+        await idlePause({ quiet: true });
+        while (!cancelled && !isQuiet(STILL_TOUCH)) await new Promise((r) => setTimeout(r, 200));
+      };
+      try {
+        await new Promise((r) => setTimeout(r, Math.max(0, INTRO_DONE - performance.now())));
+        await whenGpuWarm();
+        await still();
+        if (cancelled) return;
+        const m = await import("./modelScene");
+        await still();
+        if (!cancelled) m.getRenderer();
+      } catch {
+        // Без WebGL или сети — страница проекта справится сама
+      }
+    };
+
     const onIntent = (e: Event) => {
       const link = (e.target as Element | null)?.closest?.('a[data-nav="proj-open"]');
       const slug = link?.getAttribute("href")?.split("/").pop();
@@ -102,15 +124,17 @@ export default function ModelPreload({ models }: { models: Source[] }) {
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const section = document.getElementById("projects");
     let io: IntersectionObserver | null = null;
-    if (section && !saveData && window.matchMedia("(pointer: fine)").matches) {
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    if (section && !saveData) {
       // Раздел проектов в пределах экрана от окна — пора готовить
       io = new IntersectionObserver(
         ([entry]) => {
           if (!entry.isIntersecting) return;
           io?.disconnect();
-          void run();
+          void (fine ? run() : boot());
         },
-        { rootMargin: "100% 0px" },
+        // Телефон: «Резюме» в 2,5 экрана высотой — начинаем, пока его читают, иначе не успеть до касания карточки
+        { rootMargin: fine ? "100% 0px" : "250% 0px" },
       );
       io.observe(section);
     }

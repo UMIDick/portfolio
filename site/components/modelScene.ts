@@ -170,13 +170,15 @@ export const MAX_DPR = 2;
 
 /**
  * Ожидаемый размер холста на странице проекта: ячейка иконки — колонка
- * minmax(140px, min(320px, 30svh)) (app/projects/[slug]/page.module.css), холст —
+ * minmax(140px, min(320px, 30svh)), на телефоне min(62vw, 38svh, 300px) (app/projects/[slug]/page.module.css), холст —
  * шире и выше ячейки (ProjectModel.module.css: inset -52% -22% -16% -30%).
  * Прогрев сразу в этом размере — при показе буфер не пересоздаётся.
  */
 function expectedCanvasSize() {
-  const cell = window.innerWidth > 760 ? Math.max(140, Math.min(320, window.innerHeight * 0.3)) : 0;
-  if (!cell) return null;
+  const w = window.innerWidth;
+  // Высота корня, а не окна: на телефоне это и есть svh — она не меняется, когда прячется адресная строка
+  const svh = document.documentElement.clientHeight;
+  const cell = w > 760 ? Math.max(140, Math.min(320, svh * 0.3)) : Math.min(w * 0.62, svh * 0.38, 300);
   return { width: Math.round(cell * 1.52), height: Math.round(cell * 1.68) };
 }
 

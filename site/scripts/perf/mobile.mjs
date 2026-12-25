@@ -3,7 +3,7 @@
  * кадрами на каждом шаге — интро, прокрутка пальцем, открытие проекта, лента листов, лист со
  * щипком, 3D-макет на весь экран, лента рендеров и рендер на весь экран, соседний проект, «Назад».
  * Прогулка — отдельно (walk.mjs). PART=1 — главная, проект и макет, PART=2 — рендеры, соседний проект и возврат
- * (заход прямо на страницу проекта); без PART — всё подряд (≈1,5 мин).
+ * (заход прямо на страницу проекта); PART=fast — сразу к проекту, не дожидаясь прогрева (брать с COLD=1); без PART — всё подряд (≈1,5 мин).
  *   COLD=1 — первый визит; MW, MH, DPR, CPU — другой телефон; SLUG — первый проект;
  *   TRACE=1 — причина каждого длинного кадра, LOAF=1, ONLY, JSON — см. steps.mjs; HEADLESS=1 — без окна.
  * Сайт должен быть собран и запущен (BASE — адрес). Пишет .perf/mobile.json.
@@ -32,9 +32,18 @@ const swipeTo = async (sel, max = 16) => {
 const STRIP = 'ul[class*="RenderStrip"]';
 
 const HOME = process.env.PART === "home"; // только главная, без открытия проекта
-const PART = HOME ? 1 : Number(process.env.PART ?? 0);
+const PART = HOME || process.env.PART === "fast" ? 1 : Number(process.env.PART ?? 0);
 if (PART !== 2) {
   await load("интро (загрузка)", BASE + "/", 3300);
+  if (process.env.PART === "fast") {
+    // Нетерпеливый посетитель: сразу листает к проектам и открывает первый — скрытый прогрев не успевает
+    const card = await swipeTo(`a[href="/projects/${SLUG}"]`);
+    await sleep(500);
+    await step("открытие проекта: сразу, без прогрева", () => tap(card.x, card.y), 2000);
+    await step("проект: листы и сборка макета", async () => {}, 4000, 4000);
+    await finish();
+    process.exit(0);
+  }
   await sleep(1200);
   await step("прокрутка к резюме (свайп)", () => swipe(MW / 2, MH * 0.72, 0, -MH * 0.6), 1800);
   await step("прокрутка по резюме", async () => {

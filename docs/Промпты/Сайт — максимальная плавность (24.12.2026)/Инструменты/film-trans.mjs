@@ -4,7 +4,9 @@
 const { launch, sleep } = await import("file:///C:/Claude/portfolio/site/scripts/perf/driver.mjs"); const { writeFileSync, mkdirSync, rmSync } = await import("node:fs");
 const d = await launch(); const dir = process.env.DIR; rmSync(dir, { recursive: true, force: true });
 let frames = []; d.on("Page.screencastFrame", (p) => { frames.push([p.metadata.timestamp, p.data]); d.send("Page.screencastFrameAck", { sessionId: p.sessionId }); });
-const at = (sel) => d.evaluate(`(()=>{for(const e of document.querySelectorAll('${sel}')){if(e.closest(".gpu-warm"))continue;const r=e.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight)return {x:r.x+r.width/2,y:r.y+r.height/2}}return null})()`);
+/** Телефон: ссылки на соседей стоят внизу страницы — если на экране такой нет, долистать до неё. */
+const reach = async (sel) => { if (!process.env.MOBILE) return; const need = await d.evaluate(`(()=>{const l=[...document.querySelectorAll('${sel}')].filter(e=>!e.closest(".gpu-warm")&&e.getBoundingClientRect().width);if(!l.length||l.some(e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight-30}))return false;l.at(-1).scrollIntoView({block:"center",behavior:"instant"});return true})()`); if (need) await sleep(900); };
+const at = async (sel) => (await reach(sel), d.evaluate(`(()=>{for(const e of document.querySelectorAll('${sel}')){if(e.closest(".gpu-warm"))continue;const r=e.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight)return {x:r.x+r.width/2,y:r.y+r.height/2}}return null})()`));
 const rec = async (name, act, ms) => {
   frames = []; await d.send("Page.startScreencast", { format: "jpeg", quality: 70, maxWidth: 960, maxHeight: 420, everyNthFrame: 1 }); await sleep(150);
   const t0 = Date.now() / 1000; await act(); await sleep(ms); await d.send("Page.stopScreencast"); mkdirSync(`${dir}/${name}`, { recursive: true });

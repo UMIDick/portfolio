@@ -6,7 +6,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject
 import { flushSync } from "react-dom";
 import { arrivedByTransition, useGradual } from "@/lib/gradual";
 import { idlePause, markBusy } from "@/lib/idle";
-import { CAROUSEL_SIZES, EAGER_SLIDES, FIRST_SLIDES, GRID_SIZES, isUnoptimized, warmOnHover } from "@/lib/sheet-image";
+import { CAROUSEL_SIZES, EAGER_SLIDES, FIRST_SLIDES, FIRST_SLIDES_PHONE, GRID_SIZES, isUnoptimized, warmOnHover } from "@/lib/sheet-image";
 import type { Sheet } from "@/lib/types";
 import styles from "./SheetGallery.module.css";
 
@@ -112,7 +112,8 @@ export default function SheetGallery({ sheets, projectTitle, layout = "grid", lo
   );
   // После перехода — сначала листы, которые видно; остальные — когда въезд доиграл
   // (последний лист: 1,1 с + 6 шагов по 90 мс + анимация 0,9 с)
-  const { count, hurry } = useGradual(sheets.length, carousel ? FIRST_SLIDES : sheets.length, 2600);
+  const first = typeof window !== "undefined" && window.innerWidth <= 760 ? FIRST_SLIDES_PHONE : FIRST_SLIDES;
+  const { count, hurry } = useGradual(sheets.length, carousel ? first : sheets.length, 2600);
   const thumbs = useRef<(HTMLElement | null)[]>([]);
 
   const open = useCallback((i: number) => setIndex(i), []);

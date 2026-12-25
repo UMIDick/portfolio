@@ -215,6 +215,14 @@
 .slide:nth-child(n + 10) :is(.paper, .caption) {
   animation: none;
 }
+/* Телефон: сразу стоят шесть листов (FIRST_SLIDES_PHONE), остальные — следом. С въездом они ещё полторы
+   секунды были бы пустыми под пальцем */
+@media (max-width: 760px) {
+  .slide:nth-child(n + 7),
+  .slide:nth-child(n + 7) :is(.paper, .caption) {
+    animation: none;
+  }
+}
 @keyframes slide-fade {
   from {
     opacity: 0;

@@ -14,7 +14,9 @@ import { isBusy } from "./idle";
  * правила в globals.css): её разметки в этот момент ещё нет.
  */
 const heights = new Map<string, number>();
-const key = (id: string) => `${id} ${window.innerWidth}×${window.innerHeight}`;
+// Размер корня, а не окна: на телефоне высота окна меняется, когда прячется адресная строка, и запомненная
+// высота «Резюме» не находилась
+const key = (id: string) => `${id} ${document.documentElement.clientWidth}×${document.documentElement.clientHeight}`;
 
 let gen = 0;
 let opened: Promise<void> = Promise.resolve();

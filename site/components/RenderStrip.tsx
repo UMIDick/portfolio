@@ -6,6 +6,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject
 import { flushSync } from "react-dom";
 import { useGradual } from "@/lib/gradual";
 import { warmOnHover } from "@/lib/sheet-image";
+import { whenUnlocked } from "@/lib/vt-lock";
 import type { Sheet } from "@/lib/types";
 import styles from "./RenderStrip.module.css";
 
@@ -97,7 +98,6 @@ export default function RenderStrip({ renders, projectTitle }: { renders: Sheet[
     };
     t.addEventListener("wheel", onWheel, { passive: false });
     t.addEventListener("pointerdown", onTouch, { passive: true });
-    update();
     window.addEventListener("resize", update);
     return () => {
       t.removeEventListener("wheel", onWheel);
@@ -106,8 +106,19 @@ export default function RenderStrip({ renders, projectTitle }: { renders: Sheet[
     };
   }, [update, hurry]);
 
-  // Лента пополнилась — край мог сдвинуться
-  useEffect(update, [update, count]);
+  // Лента появилась или пополнилась — край мог сдвинуться. Не сразу: экран ещё закрыт (lib/vt-lock), и замер
+  // посреди перехода заставлял браузер раскладывать его отдельно, ~30 мс на телефоне
+  useEffect(() => {
+    let on = true;
+    let raf = 0;
+    void whenUnlocked().then(() => {
+      if (on) raf = requestAnimationFrame(update);
+    });
+    return () => {
+      on = false;
+      cancelAnimationFrame(raf);
+    };
+  }, [update, count]);
 
   const items = useMemo(
     () =>

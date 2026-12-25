@@ -18,7 +18,8 @@
   gap: 3px 12px;
   padding: 12px 16px;
   border-radius: 14px;
-  background: var(--glass-bg);
+  will-change: var(--glass-layer);
+  background: var(--glass-fill);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-sheen), var(--glass-shadow);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -85,14 +86,12 @@
   }
 }
 
-@keyframes fill-dot {
+/* Точка закрашивается: цвет проявляется поверх серого кольца. Только opacity — это делает видеокарта:
+   прежняя анимация цвета и тени шла на главном потоке и на телефоне занимала его на 85 % две секунды
+   подряд, как раз когда листают резюме. */
+@keyframes dot-on {
   from {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--color-neutral-700);
-  }
-  to {
-    background: var(--brand);
-    box-shadow: inset 0 0 0 1px transparent;
+    opacity: 0;
   }
 }
 
@@ -114,8 +113,8 @@
   animation-delay: var(--show);
 }
 
-[data-reveal="in"] .dotOn {
-  animation: fill-dot 0.3s ease backwards;
+[data-reveal="in"] .dotOn::before {
+  animation: dot-on 0.3s ease backwards;
   animation-delay: calc(var(--show) + 0.25s + var(--d, 0) * 0.12s);
 }
 
@@ -124,7 +123,7 @@
 .card:hover,
 :global(.gpu-warm-hover) .card {
   transform: translateY(-4px);
-  background: color-mix(in srgb, var(--brand) 14%, var(--glass-bg-hover));
+  background: color-mix(in srgb, var(--brand) 14%, var(--glass-fill-hover));
   border-color: color-mix(in srgb, var(--brand) 45%, var(--glass-border-hover));
   box-shadow: var(--glass-sheen), var(--glass-shadow-hover);
 }
@@ -218,11 +217,16 @@
   border-radius: 50%;
 }
 
-.dot {
+.dot,
+.dotOn {
   box-shadow: inset 0 0 0 1px var(--color-neutral-700);
 }
 
-.dotOn {
+.dotOn::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: inherit;
   background: var(--brand);
 }
 
@@ -245,7 +249,7 @@
   }
   [data-reveal="in"] .card,
   [data-reveal="in"] .part,
-  [data-reveal="in"] .dotOn {
+  [data-reveal="in"] .dotOn::before {
     animation: none;
   }
   .card,

@@ -190,7 +190,7 @@ export default function SheetViewer({ items, index, onIndexChange, onClose, proj
     if (!isOpen || !dlg || !img || dlg.open) return;
     closing.current = false;
     // Полный размер качается, пока лист летит (мышь обычно начала раньше — по наведению)
-    warmSheet(items[index!].src);
+    void warmSheet(items[index!].src);
     prevFocus.current = document.activeElement as HTMLElement | null;
     backdropAnim.current?.cancel();
     dlg.getAnimations({ subtree: true }).forEach((a) => a.cancel());
@@ -320,10 +320,24 @@ export default function SheetViewer({ items, index, onIndexChange, onClose, proj
     return () => window.removeEventListener("keydown", onKey);
   }, [index, step, count, onIndexChange, zoomAt, setZoom]);
 
-  // Предзагрузка соседних листов
+  // Соседние листы — когда открытый уже пришёл: на мобильной сети три файла по 1–5 МБ разом делили канал,
+  // и тот, на который смотрят, становился чётким втрое позже. На телефоне — только следующий по ходу
+  // листания (а при экономии трафика — ни одного): под листом и так сразу видна его миниатюра на 1080 точек
+  const lastIndex = useRef(0);
   useEffect(() => {
     if (index === null || count < 2) return;
-    [index + 1, index - 1].forEach((i) => warmSheet(items[(i + count) % count].src));
+    const back = index === (lastIndex.current - 1 + count) % count;
+    lastIndex.current = index;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const near = saveData ? [] : touch ? [back ? -1 : 1] : [1, -1];
+    let on = true;
+    void warmSheet(items[index].src).then(() => {
+      if (on) for (const d of near) void warmSheet(items[(index + d + count) % count].src);
+    });
+    return () => {
+      on = false;
+    };
   }, [index, items, count]);
 
   // Новый лист (или закрытие) — снова целиком

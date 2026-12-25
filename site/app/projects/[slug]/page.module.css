@@ -186,7 +186,7 @@
   margin-bottom: clamp(16px, 3svh, 32px);
   padding: clamp(14px, 2.2svh, 26px) clamp(16px, 2.2vw, 32px) clamp(8px, 1.4svh, 16px);
   border-radius: clamp(24px, 3vw, 36px);
-  background: var(--glass-bg);
+  background: var(--glass-fill);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -380,11 +380,13 @@
   row-gap: 8px;
   padding: 18px 24px;
   border-radius: 18px;
-  background: var(--glass-bg);
+  background: var(--glass-fill);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-sheen), var(--glass-shadow);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
+  /* На телефоне фильтра нет — свой слой держит и порядок (тень прогулки ложилась поверх карточки), и место текста */
+  will-change: var(--glass-layer);
   text-decoration: none;
   color: var(--color-text);
   transition:
@@ -392,7 +394,7 @@
     transform 0.4s var(--ease-out);
 }
 .neighbour:hover {
-  background: var(--glass-bg-hover);
+  background: var(--glass-fill-hover);
   border-color: var(--glass-border-hover);
   box-shadow: var(--glass-sheen), var(--glass-shadow-hover);
   transform: translateY(-3px);

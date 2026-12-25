@@ -15,8 +15,10 @@ const check = async (name, path, screen = null) => {
   if (slug && s.model !== "on") e.push("макет: " + s.model); if (screen !== null && Math.abs(s.screen - screen) > 0.02) e.push("экран " + s.screen); if (s.tiles) e.push("плиток не на месте " + s.tiles);
   if (e.length) bad++; console.log(e.length ? "ОШИБКА " : "ок     ", name.padEnd(44), s.path, "экран", s.screen, e.join("; "));
 };
+/** Телефон: ссылки на соседей стоят внизу страницы — если на экране такой нет, долистать до неё. */
+const reach = async (sel) => { if (!process.env.MOBILE) return; const need = await d.evaluate(`(()=>{const l=[...document.querySelectorAll('${sel}')].filter(e=>!e.closest(".gpu-warm")&&e.getBoundingClientRect().width);if(!l.length||l.some(e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight-30}))return false;l.at(-1).scrollIntoView({block:"center",behavior:"instant"});return true})()`); if (need) await sleep(900); };
 const at = (sel) => d.evaluate(`(()=>{for(const e of document.querySelectorAll('${sel}')){if(e.closest(".gpu-warm"))continue;const r=e.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight)return {x:r.x+r.width/2,y:r.y+r.height/2}}return null})()`);
-const press = async (sel, must = true) => { const r = await at(sel); if (!r) { if (must) throw new Error("не видно " + sel); return false; } await d.click(r.x, r.y); return true; };
+const press = async (sel, must = true) => { await reach(sel); const r = await at(sel); if (!r) { if (must) throw new Error("не видно " + sel); return false; } await d.click(r.x, r.y); return true; };
 const go = async (n) => { const h = await d.send("Page.getNavigationHistory"); await d.evaluate(n < 0 ? "history.back(),1" : "history.forward(),1"); };
 const toProjects = async () => { await d.navigate(B + "/"); await sleep(4200); await d.wheel(400, 300, 120); await sleep(1500); await d.wheel(400, 300, 120); await sleep(2600); };
 if (PART === "ways") {
@@ -41,7 +43,7 @@ if (PART === "ways") {
   await d.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   for (const slug of Object.keys(N)) {
     await d.navigate(`${B}/projects/${slug}`); let was = ""; const log = []; const t0 = Date.now(); let last;
-    let r; while (!(r = await d.rect("[data-model], [class*=coverStage]"))) await sleep(100);
+    let r; while (!(r = await d.rect("[data-model], [class*=coverStage]"))?.h) await sleep(100);
     while (Date.now() - t0 < 14000) {
       const { data } = await d.send("Page.captureScreenshot", { format: "png", clip: { x: r.x - r.w / 2, y: r.y - r.h / 2, width: r.w, height: r.h, scale: 1 } });
       const h = createHash("sha1").update(data).digest("hex").slice(0, 6); if (h !== was) log.push(`${((Date.now() - t0) / 1000).toFixed(1)} с ${h}`); was = h; last = data; await sleep(200);

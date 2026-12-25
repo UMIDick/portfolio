@@ -1,0 +1,57 @@
+
+## главная: первые 6 секунд, обложка: файлов 39, 0.64 МБ
+     192 КБ  6.8–7.2 с  /_next/static/chunks/2h7579-uk2cg6.js
+      65 КБ  1.1–1.6 с  /_next/static/chunks/2qyr2zzqw7k6q.js
+      40 КБ  1.1–1.6 с  /_next/static/chunks/3m7zad-i35232.js
+      36 КБ  4.5–5 с  /h/0bab0a995a/i/1600/icons/nukus-full-2.webp
+      34 КБ  4.5–4.9 с  /h/8c4b340795/i/1600/icons/nukus-head-2.webp
+      32 КБ  4.5–4.9 с  /h/ce7c69f201/i/1600/icons/datacentr-full-2.webp
+      30 КБ  4.5–4.9 с  /h/49e73ec7ee/i/1600/icons/datacentr-head-2.webp
+      27 КБ  9.6–9.8 с  /h/4d42e7b480/warm/sheet.jpg
+      21 КБ  4.5–4.9 с  /h/ae3e5b04e5/i/1600/icons/nurafshon-full-2.webp
+      21 КБ  4.8–5.1 с  /_next/static/media/telegram-plane-tight.0c10o9lnjmgsq.png
+      19 КБ  4.5–4.6 с  /h/7c299d06a8/i/1600/icons/nurafshon-head-2.webp
+      16 КБ  1.1–1.3 с  /_next/static/media/GOST_A.p.0ywuhrl49xvgc.woff2
+      15 КБ  1.7–1.9 с  /icon.png?icon.0x_ey466ocjx3.png
+      11 КБ  9.6–9.8 с  /h/4d42e7b480/i/2560/warm/sheet.webp
+   больше показа: /h/4d42e7b480/warm/sheet.jpg — 2000 px при нужных 1122
+
+## главная: резюме и проекты: файлов 12, 0.04 МБ
+      13 КБ  16.4–16.6 с  /_next/static/chunks/0_wehhkyd8bx1.js
+      10 КБ  16.4–16.6 с  /_next/static/chunks/1ql3mxrfy33ll.js
+       5 КБ  16.3–16.4 с  /projects/nurafshon/__next.projects.$d$slug.__PAGE__.txt?_rsc=IzG2vSx8BWRfnZdm
+       5 КБ  16.3–16.4 с  /projects/nukus/__next.projects.$d$slug.__PAGE__.txt?_rsc=IzG2vSx8BWRfnZdm
+       4 КБ  16.3–16.4 с  /projects/datacentr/__next.projects.$d$slug.__PAGE__.txt?_rsc=IzG2vSx8BWRfnZdm
+       1 КБ  16.1–16.3 с  /projects/nurafshon/__next._tree.txt?_rsc=5CB68i4pnAekjehf
+       1 КБ  16.1–16.3 с  /projects/datacentr/__next._tree.txt?_rsc=5CB68i4pnAekjehf
+       1 КБ  16.1–16.3 с  /projects/nukus/__next._tree.txt?_rsc=5CB68i4pnAekjehf
+       1 КБ  16.4–16.6 с  /_next/static/chunks/3c2zjgg1qjev9.js
+       0 КБ  15.9–16.1 с  /projects/nurafshon
+       0 КБ  15.9–16.1 с  /projects/datacentr
+       0 КБ  15.9–16.1 с  /projects/nukus
+
+## проект Nurafshon: первый экран: файлов 15, 1.35 МБ
+     978 КБ  35.1–36.4 с  /h/1546c676b3/projects/nurafshon/model.glbz
+     119 КБ  33.4–33.7 с  /h/74130fcc52/i/1600/projects/nurafshon/renders/01.webp
+      40 КБ  35.1–35.5 с  /h/32b4a39305/i/1080/projects/nurafshon/renders/04.webp
+      38 КБ  32–32.3 с  /h/be340029bb/i/1080/projects/nurafshon/sheets/01.webp
+      38 КБ  35.1–35.5 с  /h/3586d25033/i/1080/projects/nurafshon/renders/03.webp
+      34 КБ  32–32.3 с  /h/5f93ff1ff8/i/1080/projects/nurafshon/sheets/02.webp
+      34 КБ  35–35.2 с  /h/970348f4e8/i/1080/projects/nurafshon/renders/02.webp
+      29 КБ  32–32.3 с  /h/0d24806bce/i/1080/projects/nurafshon/sheets/04.webp
+      27 КБ  32–32.3 с  /h/d9a576f9f7/i/1080/projects/nurafshon/sheets/03.webp
+      23 КБ  35.1–35.4 с  /h/7c299d06a8/icons/nurafshon-head-2.webp
+      14 КБ  35.1–35.4 с  /h/144130878b/projects/nurafshon/plate.webp
+       6 КБ  32.6–32.7 с  /__next.__PAGE__.txt?_rsc=vhzvmecTNYWp0E5e
+       1 КБ  32.4–32.6 с  /__next._tree.txt?_rsc=LbgHEoVN39EaX82s
+       1 КБ  35–35.1 с  /h/ad5e20c27f/projects/nurafshon/model.json
+
+## проект Nurafshon: второй экран: файлов 8, 1.25 МБ
+     681 КБ  48.2–49.1 с  /h/8ba7d9861c/projects/datacentr/model.glbz
+     463 КБ  49.9–50.6 с  /h/03d332c1f9/projects/nukus/model.glbz
+      42 КБ  49.9–50.2 с  /h/8c4b340795/icons/nukus-head-2.webp
+      39 КБ  48.2–48.5 с  /h/49e73ec7ee/icons/datacentr-head-2.webp
+      22 КБ  49.9–50.1 с  /h/5898225f36/projects/nukus/plate.webp
+      20 КБ  48.2–48.4 с  /h/2914e42bfd/projects/datacentr/plate.webp
+       5 КБ  49.7–49.9 с  /h/5e8845f87b/projects/nukus/model.json
+       3 КБ  48–48.2 с  /h/64c99b48d0/projects/datacentr/model.json

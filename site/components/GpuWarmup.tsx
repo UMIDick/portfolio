@@ -32,6 +32,8 @@ const STILL_TOUCH = 2500;
 const TOUCHED = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
 const WARM_TRIES = 6;
 let warmedUp = false;
+/** Программы видеокарты собирает по ходу дела только Chromium; Safari и Firefox прогрев лишь занимал бы. */
+const isChromium = () => "userAgentData" in navigator || "chrome" in window;
 
 const frames = async (n: number) => {
   for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(() => r(null)));
@@ -102,7 +104,7 @@ export default function GpuWarmup({
 
   useEffect(() => {
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (warmedUp || saveData || isGpuWarm()) {
+    if (warmedUp || saveData || !isChromium() || isGpuWarm()) {
       gpuWarmDone();
       return;
     }

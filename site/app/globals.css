@@ -41,6 +41,11 @@
      меняет, а стоит дорого (перерисовка при каждой прокрутке). Панели только
      усиливают насыщенность; настоящее размытие — у плавающей кнопки (Cta). */
   --glass-blur: saturate(165%);
+  /* Заливка таких панелей: на телефоне вместо фильтра — готовый цвет (см. ниже) */
+  --glass-fill: var(--glass-bg);
+  --glass-fill-hover: var(--glass-bg-hover);
+  --glass-under: transparent;
+  --glass-layer: auto;
   --glass-blur-strong: blur(22px) saturate(165%);
   --glass-sheen: inset 0 1px 2px rgba(255, 255, 255, 0.07),
     inset 0 14px 24px -18px rgba(255, 255, 255, 0.1),
@@ -66,6 +71,23 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   color-scheme: dark;
+}
+
+/* Телефоны и планшеты: каждый backdrop-filter заставляет видеокарту прервать кадр и перечитать уже
+   нарисованное, а в «Резюме» таких карточек 11, и под ними всё время плывёт свечение. Насыщенность даёт
+   почти постоянную добавку (фон тёмный и ровный), поэтому здесь она — готовым цветом: подобран по
+   снимкам свечения, отличие от фильтра в среднем 0,8 уровня из 255. Поменялись цвета фона
+   или --glass-blur — подобрать заново. */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  :root {
+    --glass-blur: none;
+    --glass-fill: rgba(138, 150, 248, 0.1);
+    --glass-fill-hover: rgba(171, 180, 255, 0.125);
+    --glass-under: rgba(0, 22, 250, 0.045);
+    /* Фильтр держал карточку на своём слое. Без него она после появления вливалась в слой страницы,
+       и видеокарта рисовала её заново вместе с внутренними тенями — посреди прокрутки */
+    --glass-layer: transform;
+  }
 }
 
 *,
@@ -139,14 +161,34 @@ body::after {
      анимации (1,12 и 1,1), и край должен попасть на целую точку — дробный видеокарта сглаживает отдельной
      программой, 137 мс при загрузке ради края, которого в окне никогда не видно. 25 и 40 px дают целое
      при масштабе Windows 100–200 %. Поменялся scale в glow-drift-* — пересчитать шаг. */
-  width: round(160%, var(--glow-step));
-  height: round(160%, var(--glow-step));
-  left: calc(50% - round(160%, var(--glow-step)) / 2);
-  top: calc(50% - round(160%, var(--glow-step)) / 2);
+  --glow-w: 160%;
+  --glow-h: 160%;
+  --glow-mid: 50%;
   z-index: -1;
   pointer-events: none;
   /* Свой слой: градиенты растрируются один раз, а не при каждой прокрутке */
   will-change: transform;
+}
+/* round() — под @supports: в браузере без неё (Chrome до 125, Samsung Internet до 27) строка с переменной
+   внутри становится пустой, и свечение пропадало бы совсем — там остаётся inset: -30%. */
+@supports (width: round(1px, 1px)) {
+  body::before,
+  body::after {
+    width: round(var(--glow-w), var(--glow-step));
+    height: round(var(--glow-h), var(--glow-step));
+    left: calc(50% - round(var(--glow-w), var(--glow-step)) / 2);
+    top: calc(var(--glow-mid) - round(var(--glow-h), var(--glow-step)) / 2);
+  }
+  /* Телефоны: проценты у закреплённого слоя — от видимого окна, а оно меняется, когда при прокрутке
+     прячется адресная строка: оба слоя (по 38 МБ видеопамяти) растрировались бы заново. lvh — высота
+     без строки, она постоянна. */
+  @media (hover: none) and (pointer: coarse) {
+    body::before,
+    body::after {
+      --glow-h: 160lvh;
+      --glow-mid: 50lvh;
+    }
+  }
 }
 /* Цвета — готовыми rgba, а не color-mix: от color-mix браузер переводит градиент в другое цветовое
    пространство, и видеокарта собирает для него отдельную, более тяжёлую программу (~140 мс при загрузке).
@@ -226,7 +268,8 @@ body:has([data-home])::after {
 
 /* Матовое стекло: поверхность блоков и карточек. */
 .glass {
-  background: var(--glass-bg);
+  isolation: isolate;
+  background: var(--glass-fill);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-sheen), var(--glass-shadow);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -455,23 +498,32 @@ html[data-vt-resume] #resume {
 }
 /* Край круга мягкий (маска с растушёвкой). Снимок страницы проекта — оба экрана,
    поэтому 14% по высоте — это место иконки на первом экране. */
-::view-transition-new(.sheet-open) {
-  /* Пять ступеней и первая на нуле — чтобы видеокарта брала ту же программу, что у свечения фона.
-     С двумя ступенями от var(--vt-r) она собирала две свои, 50–130 мс каждая. Картинка та же:
-     пока радиус меньше нуля, середина полупрозрачна (--vt-in). */
+::view-transition-image-pair(.sheet-open) {
+  /* Пять разных ступеней на всём пути (max не даёт им слипнуться в нуле, пока радиус отрицательный):
+     иначе в начале видеокарта собирает программу на 4 ступени, а потом на 8, — 100 и 150 мс посреди
+     раскрытия. Маска — на неподвижной обёртке снимка, а не на самом снимке: он увеличен на 3 %, край
+     маски попадал на дробную точку, и это тоже отдельная программа. Так берётся готовая — от свечения
+     фона. Пока радиус меньше нуля, середина полупрозрачна (--vt-in). */
   --vt-in: rgb(0 0 0 / calc((var(--vt-r) + 22%) * 4.5455));
-  -webkit-mask-image: radial-gradient(circle at 22% 14%, var(--vt-in) 0%, var(--vt-in) var(--vt-r), transparent calc(var(--vt-r) + 22%), transparent 200%, transparent 200%);
-  mask-image: radial-gradient(circle at 22% 14%, var(--vt-in) 0%, var(--vt-in) var(--vt-r), transparent calc(var(--vt-r) + 22%), transparent 200%, transparent 200%);
+  --vt-mask: radial-gradient(circle at 22% 14%, var(--vt-in) 0%, var(--vt-in) max(0.01%, var(--vt-r)), transparent max(0.02%, var(--vt-r) + 22%), transparent 199%, transparent 200%);
+  -webkit-mask-image: var(--vt-mask);
+  mask-image: var(--vt-mask);
   animation: vt-open 1100ms var(--vt-ease) 100ms both;
+}
+::view-transition-new(.sheet-open) {
+  animation: vt-open-grow 1100ms var(--vt-ease) 100ms both;
 }
 @keyframes vt-open {
   from {
     --vt-r: -22%;
-    transform: scale(1.03);
   }
   to {
     --vt-r: 130%;
-    transform: none;
+  }
+}
+@keyframes vt-open-grow {
+  from {
+    transform: scale(1.03);
   }
 }
 

@@ -10,7 +10,9 @@ const mem = async (name) => {
   const h2 = h.result ?? h, c2 = c.result ?? c;
   console.log(name.padEnd(28), await d.evaluate(`location.pathname+"  холстов WebGL создано "+window.__gl+", потеряно "+window.__lost+", canvas на странице "+document.querySelectorAll("canvas").length`), ` память ${(h2.usedSize / 1048576).toFixed(1)} МБ, узлов ${c2.nodes}, слушателей ${c2.jsEventListeners}, документов ${c2.documents}`);
 };
-const press = async (sel) => { const r = await d.evaluate(`(()=>{for(const e of document.querySelectorAll('${sel}')){if(e.closest(".gpu-warm"))continue;const r=e.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight)return {x:r.x+r.width/2,y:r.y+r.height/2}}return null})()`); if (!r) throw new Error("не видно " + sel); await d.move(r.x, r.y); await sleep(250); await d.click(r.x, r.y); };
+/** Телефон: ссылки на соседей стоят внизу страницы — если на экране такой нет, долистать до неё. */
+const reach = async (sel) => { if (!process.env.MOBILE) return; const need = await d.evaluate(`(()=>{const l=[...document.querySelectorAll('${sel}')].filter(e=>!e.closest(".gpu-warm")&&e.getBoundingClientRect().width);if(!l.length||l.some(e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight-30}))return false;l.at(-1).scrollIntoView({block:"center",behavior:"instant"});return true})()`); if (need) await sleep(900); };
+const press = async (sel) => { await reach(sel); const r = await d.evaluate(`(()=>{for(const e of document.querySelectorAll('${sel}')){if(e.closest(".gpu-warm"))continue;const r=e.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight)return {x:r.x+r.width/2,y:r.y+r.height/2}}return null})()`); if (!r) throw new Error("не видно " + sel); await d.move(r.x, r.y); await sleep(250); await d.click(r.x, r.y); };
 await mem("главная");
 const T = Number(process.env.T ?? 3600);
 const way = ['a[href="/projects/nurafshon"]', 'a[data-nav="proj-next"]', 'a[data-nav="proj-next"]', 'a[data-nav="proj-close"]', 'a[href="/projects/nukus"]', "назад", 'a[href="/projects/datacentr"]', 'a[data-nav="proj-next"]', 'a[data-nav="proj-next"]', 'a[data-nav="proj-close"]'];

@@ -14,6 +14,9 @@ export const EAGER_SLIDES = 4;
     остальные ставятся следом (lib/gradual.ts). На низком окне лист узкий — их помещается восемь.
     Листы с 10-го и дальше въезда не играют (SheetGallery.module.css). */
 export const FIRST_SLIDES = 12;
+/** То же на телефоне: в окне один лист и край второго; остальные ставятся, как только палец лёг на ленту.
+    С 7-го листа въезда там нет (SheetGallery.module.css). */
+export const FIRST_SLIDES_PHONE = 6;
 /** SVG (заглушки) отдаём как есть — оптимизатор картинок их не обрабатывает. */
 export const isUnoptimized = (src: string) => src.endsWith(".svg");
 
@@ -22,14 +25,17 @@ export const isUnoptimized = (src: string) => src.endsWith(".svg");
  * уже в кэше, и декодирование (вне главного потока) успевает до конца перелёта.
  * Живёт здесь (не в SheetViewer), чтобы ленте не нужен был весь код просмотра.
  */
-const warmed = new Set<string>();
+const warmed = new Map<string, Promise<void>>();
 export function warmSheet(src: string) {
-  if (warmed.has(src)) return;
-  warmed.add(src);
-  const img = new window.Image();
-  img.decoding = "async";
-  img.src = src;
-  img.decode().catch(() => warmed.delete(src));
+  let ready = warmed.get(src);
+  if (!ready) {
+    const img = new window.Image();
+    img.decoding = "async";
+    img.src = src;
+    ready = img.decode().catch(() => void warmed.delete(src));
+    warmed.set(src, ready);
+  }
+  return ready;
 }
 
 /** Столько курсор должен простоять на миниатюре, чтобы полный файл начал качаться, мс. */

@@ -21,6 +21,7 @@ const res = {}; // шаг → «заход|сборка» → [шаги]
 for (let run = 1; run <= RUNS; run++)
   for (const [name, base] of [["до", a], ["после", b]])
     for (const visit of ["первый", "повторный"]) {
+      if (visit === "повторный" && !visits.includes(visit)) continue;
       // Повторному заходу нужен первый (кэш), даже если его не просили
       const json = path.join(dir, `${MOBILE ? "телефон" : "ноутбук"} ${name} ${visit} ${run}.json`);
       const r = spawnSync(process.execPath, [path.join(here, process.env.SCRIPT ?? (MOBILE ? "mobile.mjs" : "smooth.mjs"))], {
