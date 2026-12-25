@@ -19,6 +19,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, r
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { LOGO_CSS, logoMarkup, readLogo, renderLogo } from "./walk/logo.mjs";
 import { applyPatches } from "./walk/patches.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -64,18 +65,26 @@ for (const r of walk.rooms)
 writeFileSync(path.join(MAX, "walk.json"), JSON.stringify(walk));
 
 // ------------------------------------------------------------------ страница
-// Экран загрузки: анимация логотипа — родная XONADON, пол поднимается и опускается (слово владельца, 24.12.2026 16:40);
-// здесь только фирменные краски при любой теме (при тёмной теме Windows они были чужие) и ровная полоса.
+// Экран загрузки: анимация логотипа — та же, что в XONADON, пол поднимается и опускается (слово владельца, 24.12.2026 16:40),
+// но одной картинкой: пять слоёв XONADON на занятом телефоне расходились (walk/logo.mjs). Краски — фирменные при любой
+// теме (при тёмной теме Windows они были чужие), полоса — ровная.
 const CSS = `[data-yes],.wb-yes{display:none!important}
 html,body{background:#f6f1ea}
 html .xo-load.xo-load{background:#f6f1ea;color:#4a413a;transition:opacity .4s ease}
-html .xo-load .xh-lm.xh-lm-loop{--lm-d:#4a413a;--lm-t:#8f8373;--lm-s:#c99d6a}
 html .xo-load .xo-load-word.xo-load-word{color:#4a413a}
 html .xo-load .xo-load-bar.xo-load-bar{background:#e4dacb}
 html .xo-load .xo-load-bar.xo-load-bar i{background:#c99d6a;transition:transform 1.1s cubic-bezier(.25,.6,.3,1)}
 html .xo-load .xo-load-msg.xo-load-msg{color:#8f8373}
-html.pf-wait *,html.pf-wait *::before,html.pf-wait *::after{animation-play-state:paused!important}`;
-const page = readFileSync(path.join(TMP, "index.html"), "utf8")
+html.pf-wait *,html.pf-wait *::before,html.pf-wait *::after{animation-play-state:paused!important}
+${LOGO_CSS}`;
+const orig = readFileSync(path.join(TMP, "index.html"), "utf8");
+const mark = readLogo(orig, readdirSync(A).filter((f) => f.endsWith(".css")).map((f) => readFileSync(path.join(A, f), "utf8")).join("\n"));
+const picture = await renderLogo(mark);
+const LOGO = `/assets/pf-logo-${sha(picture).slice(0, 8)}.webp`;
+writeFileSync(path.join(OUT, LOGO), picture);
+const logo = logoMarkup(mark, LOGO);
+const page = orig
+  .replace(mark.html, () => logo)
   .replace(/<!-- og:xonadon -->[\s\S]*?<!-- \/og:xonadon -->/, "")
   .replace('<link rel="manifest" href="/manifest.webmanifest" />', "")
   .replace("</head>", `<style>${CSS}</style></head>`);
@@ -87,7 +96,7 @@ if (!tune.includes("/*CFG*/ {}")) throw new Error("walk/tune.js: нет мест
 const html = (cfg) =>
   page
     .replace(/\s*<link rel="modulepreload"[^>]*>/g, "")
-    .replace(ENTRY, (_, src) => `<script>${tune.replace("/*CFG*/ {}", () => JSON.stringify(cfg)).replaceAll("</script", "<\\/script")}</script>\n    <script>__pf.boot("${src}")</script>`);
+    .replace(ENTRY, (_, src) => `<script>${tune.replace("/*CFG*/ {}", () => JSON.stringify({ logo, ...cfg })).replaceAll("</script", "<\\/script")}</script>\n    <script>__pf.boot("${src}")</script>`);
 
 // ------------------------------------------------------------------ посчитать один раз
 const walk3d = Object.keys(js).find((f) => f.startsWith("walk3d-"));
@@ -161,7 +170,7 @@ writeFileSync(path.join(TMP, "index.html"), rename(html(cfg)));
 renameSync(TMP, path.join(C, slug));
 
 // Для сайта: адрес и файлы, которые можно тихо скачать заранее (components/WalkCover.tsx)
-const warm = kinds((k) => [`/c/${slug}/`, ...assets(k, /./), ...cfg.json, ...cfg.first[k]]);
+const warm = kinds((k) => [`/c/${slug}/`, LOGO, ...assets(k, /./), ...cfg.json, ...cfg.first[k]]);
 // Прежний адрес (до 25.12.2026) — вдруг его кто-то сохранил
 mkdirSync(path.join(C, "nurafshon-walk00"));
 writeFileSync(path.join(C, "nurafshon-walk00", "index.html"), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>XONADON</title><meta http-equiv="refresh" content="0;url=/c/${slug}/">`);

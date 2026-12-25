@@ -17,7 +17,7 @@
   let wake = [];
   const change = () => { for (const f of wake.splice(0)) f(); };
   const changed = () => new Promise((r) => wake.push(r));
-  const pf = (window.__pf = { v: CFG.ver, means: {}, info: { gpu: 0, motion: 0 } });
+  const pf = (window.__pf = { v: CFG.ver, logo: CFG.logo, means: {}, info: { gpu: 0, motion: 0 } });
 
   // Уступить место кадрам: без задержки в 4 мс, которую setTimeout набирает во вложенных вызовах
   const ch = new MessageChannel();

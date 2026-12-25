@@ -45,7 +45,8 @@ scripts/
   prepare-publish.mjs     рабочая копия ветки publish = сборка без снятых проектов (см. «Публикация»)
   copy-walk.mjs           своя копия 3D-прогулки XONADON в public/ (в git её нет): правки движка, адрес с версией, public/c/walk.json
   walk/                   части этой копии: patches.mjs — места правок, tune.js — их код, bake.mjs → baked.json — посчитанное
-                          один раз (нужен Chrome), headers.mjs — заголовки для статического сайта и сервера
+                          один раз (нужен Chrome), headers.mjs — заголовки для статического сайта и сервера,
+                          logo.mjs — логотип экрана загрузки одной картинкой (проверка — perf/logo-check.mjs)
   make-placeholders.mjs   генерирует листы-заглушки и content/sheets/*.json
   perf/                   профилировщик переходов: npm run perf (Chrome через CDP), perf:trace — трассировки в .perf/
                           perf:first — первый визит на чистом профиле (COLD=1), shaders.mjs — компиляции шейдеров
