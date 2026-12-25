@@ -42,6 +42,9 @@ public/
 scripts/
   pack-assets.mjs         npm run pack — после новых макетов и значков: model.glb → .glbz, PNG → WebP без потерь
   build-static.mjs        сборка для публикации: out/ с адресами /h/<версия>/… и _headers
+  copy-walk.mjs           своя копия 3D-прогулки XONADON в public/ (в git её нет): правки движка, адрес с версией, public/c/walk.json
+  walk/                   части этой копии: patches.mjs — места правок, tune.js — их код, bake.mjs → baked.json — посчитанное
+                          один раз (нужен Chrome), headers.mjs — заголовки для статического сайта и сервера
   make-placeholders.mjs   генерирует листы-заглушки и content/sheets/*.json
   perf/                   профилировщик переходов: npm run perf (Chrome через CDP), perf:trace — трассировки в .perf/
                           perf:first — первый визит на чистом профиле (COLD=1), shaders.mjs — компиляции шейдеров
@@ -49,6 +52,9 @@ scripts/
                          прогулка; TRACE=1 — причина каждого кадра дольше 33 мс. baseline.mjs — полный замер, медиана трёх
                          прогонов; cost.mjs — что работает в покое; weight.mjs — что качается; shots.mjs — эталонные снимки
                          и сравнение; serve-static.mjs — сервер статической сборки, как на Railway. Без окон: HEADLESS=1
+                         прогулка отдельной страницей: walk-load.mjs (загрузка), walk-inside.mjs (движение), walk-shots.mjs +
+                         walk-diff.py (вид «до / после»); на странице проекта: walk-check.mjs (поведение), walk-warm.mjs
+                         (подготовка заранее и память)
 ```
 
 ## Контент и будущая админка

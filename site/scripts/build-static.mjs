@@ -9,6 +9,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameS
 import path from "node:path";
 import sharp from "sharp";
 import { assetHash, HASHED_DIRS } from "../lib/asset-hash.mjs";
+import { walkHeaders } from "./walk/headers.mjs";
 
 execSync("node scripts/pack-assets.mjs", { stdio: "inherit" });
 execSync("npx next build", { stdio: "inherit", env: { ...process.env, STATIC_SITE: "1" } });
@@ -58,9 +59,9 @@ const queue = files.filter((f) => /\.(png|jpe?g|webp)$/i.test(f) && !(/\.png$/i.
 await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await one(queue.shift()); }));
 
 // Год без переспроса — только там, где адрес меняется вместе с содержимым: /h/<версия>/ и файлы Next с хешем
-// в имени. Всё остальное (страницы, прогулка) браузер переспрашивает, как и раньше
+// в имени, и прогулка (scripts/copy-walk.mjs: /c/<имя>-<версия>/, /assets/ — имена с версией). Страницы — переспрашивает
 const year = "Cache-Control: public, max-age=31536000, immutable";
-writeFileSync(path.join(OUT, "_headers"), `/h/*\n  ${year}\n\n/_next/static/*\n  ${year}\n`);
+writeFileSync(path.join(OUT, "_headers"), ["/h/*", "/_next/static/*"].map((p) => `${p}\n  ${year}\n`).concat(walkHeaders(OUT).map(({ path: p, headers }) => `${p}\n${headers.map(([k, v]) => `  ${k}: ${v}\n`).join("")}`)).join("\n"));
 // Крупные скрипты (React, three.js) браузер разбирает целиком в фоне, пока качает: без этой пометки он разбирал
 // их функции по одной посреди загрузки — 130–200 мс на React и 135–150 мс на three.js, с ней 70–90 и ~22 мс.
 // Понимает Chrome с 136-й версии, для остальных это просто комментарий

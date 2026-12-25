@@ -116,11 +116,14 @@ export async function launch({ port = Number(process.env.PORT ?? 9333), cpu = Nu
     } else listeners.get(msg.method)?.forEach((fn) => fn(msg.params));
   };
   const on = (method, fn) => listeners.set(method, [...(listeners.get(method) ?? []), fn]);
-  const send = (method, params = {}) =>
+  /** Скрипты для новых страниц — их же получает <iframe> в своём процессе. */
+  const inject = [];
+  const send = (method, params = {}, sessionId) =>
     new Promise((resolve, reject) => {
       const i = ++id;
       pending.set(i, { resolve, reject });
-      ws.send(JSON.stringify({ id: i, method, params }));
+      if (method === "Page.addScriptToEvaluateOnNewDocument" && !sessionId) inject.push(params);
+      ws.send(JSON.stringify({ id: i, method, params, sessionId }));
     });
   const evaluate = async (expression) => {
     const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
@@ -130,11 +133,38 @@ export async function launch({ port = Number(process.env.PORT ?? 9333), cpu = Nu
   await send("Page.enable");
   await send("Runtime.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", { source: COLLECTOR });
-  if (cpu > 1) await send("Emulation.setCPUThrottlingRate", { rate: cpu });
-  if (process.env.NET === "4g") {
-    await send("Network.enable");
-    await send("Network.emulateNetworkConditions", { offline: false, latency: 170, downloadThroughput: (9e6 / 8) * 0.9, uploadThroughput: (1.5e6 / 8) * 0.9 });
-  }
+  /** Замедление процессора и сети — для страницы и для <iframe> в отдельном процессе (sessionId). */
+  const slow = async (sessionId) => {
+    if (cpu > 1) await send("Emulation.setCPUThrottlingRate", { rate: cpu }, sessionId);
+    if (process.env.NET === "4g") {
+      await send("Network.enable", {}, sessionId);
+      await send("Network.emulateNetworkConditions", { offline: false, latency: 170, downloadThroughput: (9e6 / 8) * 0.9, uploadThroughput: (1.5e6 / 8) * 0.9 }, sessionId);
+    }
+  };
+  await slow();
+  // Прогулка (Document-Isolation-Policy) живёт в своём процессе — к ней подключаемся отдельно
+  let inner = null;
+  on("Target.attachedToTarget", async ({ sessionId, targetInfo }) => {
+    if (targetInfo.type === "iframe") {
+      inner = sessionId;
+      const quiet = (m, p) => send(m, p, sessionId).catch(() => {});
+      quiet("Page.enable");
+      quiet("Runtime.enable");
+      quiet("Network.enable");
+      for (const p of inject) quiet("Page.addScriptToEvaluateOnNewDocument", p);
+      if (MOBILE) quiet("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+      slow(sessionId).catch(() => {});
+    }
+    send("Runtime.runIfWaitingForDebugger", {}, sessionId).catch(() => {});
+  });
+  on("Target.detachedFromTarget", ({ sessionId }) => sessionId === inner && (inner = null));
+  await send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
+  /** Выполнить внутри <iframe> прогулки: и в своём процессе, и в общем со страницей; нет прогулки — null. */
+  const inside = async (expression) => {
+    if (!inner) return evaluate(`(() => { const w = document.querySelector("dialog iframe")?.contentWindow; try { return w?.document?.body && w.location.href !== "about:blank" ? w.eval(${JSON.stringify(expression)}) : null; } catch { return null; } })()`);
+    const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }, inner).catch(() => null);
+    return r?.result?.value ?? null;
+  };
   if (LAPTOP || process.env.VW)
     await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: Number(process.env.DPR ?? (LAPTOP ? 1.5 : 1)), mobile: false });
   if (MOBILE) {
@@ -269,6 +299,9 @@ export async function launch({ port = Number(process.env.PORT ?? 9333), cpu = Nu
     send,
     on,
     evaluate,
+    inside,
+    /** Прогулка в своём процессе? */
+    isolated: () => !!inner,
     rect,
     mouse,
     move,

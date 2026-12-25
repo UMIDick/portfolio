@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 const OUT = process.argv[2];
-const BASE = "http://127.0.0.1:3011";
+const BASE = process.env.BASE ?? "http://127.0.0.1:3011"; // WALK — адрес прогулки (с версией — из c/walk.json)
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const port = 9400 + Math.floor(Math.random() * 400);
 const prof = mkdtempSync(path.join(os.tmpdir(), "sshot-"));
@@ -42,7 +42,7 @@ await send("Page.addScriptToEvaluateOnNewDocument",{source:`
   window.__L.push([Math.round(now),Math.round(now-last),o.join(' | ')]);last=now;requestAnimationFrame(f)};requestAnimationFrame(f)}`});
 const frames=[];ws.addEventListener("message",(e)=>{const m=JSON.parse(e.data);if(m.method==="Page.screencastFrame"){frames.push([m.params.metadata.timestamp,m.params.data]);send("Page.screencastFrameAck",{sessionId:m.params.sessionId});}});
 await send("Page.startScreencast",{format:"jpeg",quality:60,maxWidth:800,maxHeight:380});
-await go("/c/nurafshon-walk00"); await sleep(+(process.argv[4]||14000));
+await go(process.env.WALK ?? "/c/nurafshon-walk00"); await sleep(+(process.argv[4]||14000));
 await send("Page.stopScreencast");
 const L=await ev("window.__L"); let prev="";
 for(const [t,d,o] of L){const k=o.replace(/:\d+:/g,":");if(d>40||k!==prev)console.log(t,"+"+d,o);prev=k;}

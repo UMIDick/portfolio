@@ -49,6 +49,7 @@ export async function makeSteps(d, defaultFile) {
 
   const results = [];
   let start = 0;
+  let start2 = null;
   let traced = false;
   let n = 0;
   const wantTrace = (name) => TRACE && (!process.env.ONLY || name.includes(process.env.ONLY));
@@ -59,6 +60,8 @@ export async function makeSteps(d, defaultFile) {
     traced = wantTrace(name);
     if (traced) await d.traceStart();
     start = await evaluate(`window.__frStart(), performance.mark("step:${n}"), performance.now()`);
+    // Прогулка в своём процессе рисует свои кадры — их считаем отдельно
+    if (d.isolated()) start2 = await d.inside(`window.__frStart(), performance.now()`);
   };
   const end = async (name, extra) => {
     // Кадр, начатый до шага, не считаем: в нём запуск трассировки и профиля V8, а не страница
@@ -68,8 +71,14 @@ export async function makeSteps(d, defaultFile) {
     const worst = f.map(([, v]) => v).sort((a, b) => b - a).slice(0, 5).map(Math.round);
     const over = Math.round(f.reduce((s, [, v]) => s + Math.max(0, v - 17.5), 0));
     const r = { name, frames: f.length, worst, over33: long.length, over50: long.filter((l) => l.ms > 50).length, over, long: long.map(({ ms, at }) => ({ ms, at })), ...extra };
+    if (start2 !== null) {
+      const g = JSON.parse((await d.inside(`window.__frOn = false, JSON.stringify(window.__fr.filter(([t, v]) => t - v >= ${start2} - 1).map(([, v]) => v))`)) ?? "[]");
+      if (g.length) r.inner = { frames: g.length, fps: Math.round((1000 * g.length) / g.reduce((a, b) => a + b, 0)), worst: [...g].sort((a, b) => b - a).slice(0, 5).map(Math.round), over33: g.filter((v) => v > WHY_MS).length, over50: g.filter((v) => v > 50).length };
+      start2 = null;
+    }
     results.push(r);
     console.log(`${name.padEnd(38)} кадров ${String(f.length).padStart(4)}  худшие ${worst.slice(0, 4).join(" ").padEnd(17)} >33: ${String(r.over33).padStart(2)}  ${long.length ? long.map((l) => `${l.ms}@${l.at}`).join(" ") : ""}`);
+    if (r.inner) console.log(`${"    внутри прогулки".padEnd(38)} кадров ${String(r.inner.frames).padStart(4)}  худшие ${r.inner.worst.slice(0, 4).join(" ").padEnd(17)} >33: ${String(r.inner.over33).padStart(2)}  ${r.inner.fps} кадров/с`);
     if (process.env.LOAF || traced) {
       const loaf = JSON.parse(await evaluate(`JSON.stringify((window.__prof?.loaf ?? []).filter((l) => l.start >= ${start}))`)).filter((l) => l.dur > 40);
       r.loaf = loaf.map((l) => ({

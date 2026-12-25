@@ -1,7 +1,8 @@
 /**
  * Прогулка по квартире (iframe с копией XONADON): вход со страницы Nurafshon, когда появляется первая
  * комната, первые 10 секунд внутри (поворот взгляда и шаг вперёд), выход и страница после выхода.
- * Кадры — счётчиком на странице сайта: iframe того же адреса живёт в том же главном потоке.
+ * Кадры — счётчиком на странице сайта; прогулка в своём процессе (Document-Isolation-Policy) — ещё и внутри неё.
+ * LOOK=<мс> — сколько посетитель смотрит на кнопку «Войти» (5000; нетерпеливый — 200, сразу после открытия страницы).
  * Около 40 секунд. LAPTOP=1 или MOBILE=1, COLD, NET, TRACE, HEADLESS — как у остальных (driver.mjs, steps.mjs).
  * Пишет .perf/walk.json (у шага загрузки — firstRoom, мс, и сколько скачано).
  */
@@ -27,23 +28,25 @@ const heap = async () => Math.round((await d.send("Performance.getMetrics")).met
 await d.send("Performance.enable");
 
 await d.navigate(BASE + "/projects/nurafshon");
-await sleep(4500);
+const LOOK = Number(process.env.LOOK ?? 5000);
+await sleep(LOOK < 1000 ? 1500 : 4500);
 await evaluate(`document.documentElement.style.scrollBehavior = "auto", document.querySelector('button[class*="WalkCover"]').scrollIntoView({ block: "center" }), 1`);
-await sleep(2500);
+await sleep(400);
+if (LOOK > 700) await step("кнопка «Войти» на экране", async () => {}, LOOK, LOOK);
+else await sleep(LOOK);
 const heap0 = await heap();
 const b = await rect('button[class*="WalkCover"]');
+const mb0 = +(bytes / 1e6).toFixed(1);
 bytes = 0;
 // Экран загрузки снят — первая комната видна
-const ready = `(() => { const w = document.querySelector("dialog iframe")?.contentWindow; if (!w?.document?.body) return 0;
-  const l = [...w.document.querySelectorAll(".xo-load")].filter((e) => { const s = w.getComputedStyle(e); return s.display !== "none" && s.visibility !== "hidden" && +s.opacity > 0.05; });
-  return w.document.querySelector("canvas") && !l.length ? 1 : 0; })()`;
+const ready = `(() => { const l = [...document.querySelectorAll(".xo-load")].filter((e) => { const s = getComputedStyle(e); return s.display !== "none" && s.visibility !== "hidden" && +s.opacity > 0.05; });
+  return document.querySelector("canvas") && !l.length ? 1 : 0; })()`;
 await step("прогулка: вход → первая комната", async () => {
   const t0 = Date.now();
   await press(b.x, b.y);
-  await sleep(600);
-  while (!(await evaluate(ready))) {
+  while (!(await d.inside(ready))) {
     if (Date.now() - t0 > 60000) throw new Error("прогулка не открылась за 60 с");
-    await sleep(100);
+    await sleep(50);
   }
   return { firstRoom: Date.now() - t0, mb: +(bytes / 1e6).toFixed(1) };
 }, 300);
@@ -63,8 +66,10 @@ await step("прогулка: первые 10 секунд", async () => {
   return { mb: +(bytes / 1e6).toFixed(1) };
 }, MOBILE ? 3500 : 2500);
 await sleep(500);
-const x = await rect('dialog button[class*="close"]');
+const isolated = d.isolated();
+if (process.env.LOG) console.log(await d.inside(`window.__su.interior.w3().log?.join("\\n")`));
+const x = await rect('dialog[open] button[class*="close"]');
 await step("прогулка: выход", () => press(x.x, x.y), 1500);
 await step("страница после выхода", async () => {}, 2000, 2000);
-console.log(`первая комната — см. firstRoom; память JS: до ${heap0} МБ, после выхода ${await heap()} МБ; скачано ${(bytes / 1e6).toFixed(1)} МБ`);
+console.log(`первая комната — см. firstRoom; память JS: до ${heap0} МБ, после выхода ${await heap()} МБ; скачано до входа ${mb0} МБ, после ${(bytes / 1e6).toFixed(1)} МБ; отдельный процесс: ${isolated ? "да" : "нет"}`);
 await finish();

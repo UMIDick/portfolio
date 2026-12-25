@@ -50,8 +50,7 @@
     "walk": {
       "title": "Прогулка по квартире",
       "rooms": "студия · спальня · детская · санузел",
-      "cover": "/projects/nurafshon/renders/01.jpg",
-      "href": "/c/nurafshon-walk00"
+      "cover": "/projects/nurafshon/renders/01.jpg"
     },
     "title": "Квартира Nurafshon",
     "kind": "Интерьер квартиры · XONADON, 2025",

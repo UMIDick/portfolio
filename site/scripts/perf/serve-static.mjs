@@ -47,9 +47,11 @@ http
     const file = [url, url + ".html", path.posix.join(url, "index.html")]
       .map((u) => path.join(ROOT, u))
       .find((f) => f.startsWith(ROOT) && existsSync(f) && statSync(f).isFile());
+    if (!file && !existsSync(path.join(ROOT, "404.html"))) return res.writeHead(404).end();
     const e = load(file ?? path.join(ROOT, "404.html"));
     const h = { "content-type": e.type, etag: e.etag, "cache-control": "public, max-age=0, must-revalidate" };
     for (const r of rules) if (r.re.test(url)) Object.assign(h, r.h);
+    if (process.env.NO_DIP) delete h["document-isolation-policy"]; // как в браузере без отдельного процесса для прогулки
     if (file && req.headers["if-none-match"] === e.etag) {
       res.writeHead(304, h);
       return res.end();

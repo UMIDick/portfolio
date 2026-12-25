@@ -79,8 +79,10 @@ export interface Walk {
   /** Комнаты строкой под названием. */
   rooms: string;
   cover: string;
-  /** Адрес копии прогулки в public/ (scripts/copy-walk.mjs). */
+  /** Адрес копии прогулки — с версией, из public/c/walk.json (пишет scripts/copy-walk.mjs). */
   href: string;
+  /** Что можно тихо скачать до входа: движок и первая комната. */
+  warm?: { pc: string[]; phone: string[] };
 }
 
 /** Файлы 3D-макета — адреса с версией (lib/asset.ts). */

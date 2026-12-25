@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
+import { walkHeaders } from "./scripts/walk/headers.mjs";
 
 /** Отпечаток кода сайта: по нему браузер понимает, что прогрев видеокарты уже был для этой сборки (lib/gpu-warm.ts). */
 const build = createHash("sha256");
@@ -29,6 +30,13 @@ const nextConfig: NextConfig = {
   // Копия прогулки XONADON (scripts/copy-walk.mjs) — готовая страница в public/
   async rewrites() {
     return [{ source: "/c/:walk", destination: "/c/:walk/index.html" }];
+  },
+  async headers() {
+    // Адрес без косой черты на конце: с ней сервер Next перенаправляет сюда же
+    return walkHeaders("public").map(({ path: p, headers }) => ({
+      source: p.replace(/\/$/, "").replace(/\*$/, ":file*"),
+      headers: headers.map(([key, value]) => ({ key, value })),
+    }));
   },
 };
 

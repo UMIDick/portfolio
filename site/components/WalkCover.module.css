@@ -63,6 +63,15 @@
   border: 0;
   background: #f6f1ea;
 }
+/* Готовится заранее: размер настоящий (от него зависит холст прогулки), но не виден и не мешает нажатиям */
+.wait {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+}
 .frame {
   display: block;
   width: 100%;
