@@ -1,0 +1,26 @@
+import{G as e,R as t,_t as n,at as r,br as i,gr as a,rr as o,st as s,ut as c,vt as l}from"./theme-DVJ3C781.079a44.js";import{i as u,r as d,t as f}from"./project-DGWuPhyn.079a44.js";function p(e){return e.replace(/[&<>"']/g,e=>({"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`,"'":`&#39;`})[e])}function m(e,t){return[e.what,e.client?t.client(e.client):``,t.kinds[e.kind]].filter(Boolean).join(` · `)}function h(e,t,n=new Date){let r=u(e);if(!r)return``;let i=d(e,n);return i===null?t.since(r):`${t.since(r)} · ${t.days(i)}`}function g(e,n,r){if(!e.turn)return`<span class="pj-turn pj-turn-done">${i(t,14)}${p(n.why.done)}</span>`;let a=e.turn,o=e.stage===`measure`?`measure`:a.who,s=a.why===`set`?`${n.why.set}: ${n.who[a.who]}`:n.why[a.why],c=r?`button`:`span`;return`<${c} ${r?`type="button" data-pj-turn`:``} class="pj-turn pj-turn-${o}" title="${p(n.turnTitle)}"><i>${p(n.whoLetter[a.who])}</i>${p(s)}${a.manual?` <small>· ${p(n.manual)}</small>`:``}</${c}>`}function _(e,t){return`<span class="pj-bar" role="img" aria-label="${p(e.complete?t.done:t.stages[e.stage])}">${e.road.map(e=>`<span class="pj-cell pj-cell-${e.state}">${e.state===`now`?p(t.stages[e.stage]):``}</span>`).join(``)}</span>`}var v=e=>e.picData?` style="background-image:url('${e.picData}')"`:``;function y(t,n){let{T:r}=n,a=t.turn?h(t.turn.since,r,n.now):``,o=f.indexOf(t.stage)+1,c=`<button type="button" class="pj-row${t.complete?` pj-row-done`:``}" data-pj-id="${p(t.id)}">
+    <span class="pj-thumb${t.picData?``:` pj-nopic`}"${v(t)}>${t.picData?``:p(r.noPic)}</span>
+    <span class="pj-name"><b>${p(t.name)}</b><small>${p([t.what,t.client].filter(Boolean).join(` · `)||r.kinds[t.kind])}${!t.team&&n.owner?` · ${p(r.personal)}`:``}</small></span>
+    ${_(t,r)}
+    <span class="pj-stg">${p(t.complete?r.done:`${r.stages[t.stage]} · ${r.stepOf(o,f.length)}`)}</span>
+    <span class="pj-who">${g(t,r,!1)}${a?`<small>${i(e,12)}${p(a)}</small>`:``}</span>
+  </button>`;if(!n.rowOpen)return c;let l=t.links.online;return`<div class="pj-rowbox">${c}${l?`<a class="pj-rowx" href="${p(l)}" target="_blank" rel="noopener" title="${p(r.openXTitle)}">${p(r.openX)}${i(s,14)}</a>`:`<span class="pj-rowx pj-rowx-off" title="${p(r.no3d)}">${p(r.openX)}</span>`}</div>`}function b(e,n){let{T:r}=n;return`<ol class="pj-road">${e.road.map(a=>{let o=a.state===`done`?a.implied?``:u(a.at):a.state===`now`&&a.since?r.since(u(a.since)):``,s=a.state===`done`?a.implied?r.implied:`${a.note??``}${a.by&&a.by!==`auto`?` · ${r.by[a.by]}`:``}`:a.state===`now`&&e.turn?x(e,r):``,c=n.owner?`button`:`div`;return`<li class="pj-step pj-step-${a.state}"><${c} ${n.owner?`type="button"`:``} class="pj-step-in" data-pj-step="${a.stage}">
+        <span class="pj-dot">${a.state===`done`?i(t,14):``}</span>
+        <span class="pj-step-t"><b>${p(r.stages[a.stage])}</b>${s?`<small>${p(s)}</small>`:``}</span>
+        <span class="pj-step-d">${p(o)}</span></${c}></li>`}).join(``)}</ol>`}function x(e,t){let n=e.turn,r=n.why===`set`?`${t.why.set}: ${t.who[n.who]}`:t.why[n.why];return e.stage===`yes`&&e.links.published?`${t.linkSent(u(e.links.published))} · ${r}`:r}function S(e,t){let r=[...e.history].sort((e,t)=>e.at<t.at?1:-1);return`<details class="pj-hist"><summary>${i(n,14)}${p(t.history)} · ${r.length}</summary><ul>${r.map(e=>`<li><span>${p(u(e.at))}</span><b>${e.op===`back`?i(o,12):``}${p(t.stages[e.stage])}</b><small>${p(e.why??``)} · ${p(t.by[e.by]??e.by)}</small></li>`).join(``)}</ul></details>`}function C(t,n){let{T:o}=n,u=t.turn?h(t.turn.since,o,n.now):``,d=!!t.links.client;return`<div class="pj-card-pic${t.picData?``:` pj-nopic`}"${v(t)}>${t.picData?``:p(o.noPic)}
+      <button type="button" class="pj-x" data-pj-close aria-label="${p(o.close)}">${i(a,20)}</button></div>
+    <div class="pj-card-body">
+      <h2>${i(t.kind===`interior`?l:r,18)}${p(t.name)}</h2>
+      <p class="pj-card-sub">${p(m(t,o))}${!t.team&&n.owner?` · ${p(o.personal)}`:``}</p>
+      <div class="pj-card-turn">${g(t,o,n.owner)}${u?`<span class="pj-since">${i(e,14)}${p(u)}</span>`:``}</div>
+      ${n.owner?`<div class="pj-turn-menu" data-pj-turn-menu hidden>${[`samandar`,`owner`,`client`].map(e=>`<button type="button" data-pj-who="${e}">${p(o.who[e])}</button>`).join(``)}<button type="button" data-pj-who="auto">${p(o.turnAuto)}</button></div>`:``}
+      ${b(t,n)}
+      <div class="pj-ask" data-pj-ask hidden></div>
+      ${S(t,o)}
+    </div>
+    <div class="pj-card-foot">
+      <button type="button" class="pj-openx" data-pj-openx ${d?``:`disabled`} title="${p(d?o.openXTitle:o.no3d)}"><span class="brand-mark" aria-hidden="true"></span>${p(o.openX)}${i(s,16)}</button>
+      ${n.owner&&t.links.folder?`<button type="button" class="pj-folder" data-pj-folder title="${p(o.folderTitle)}">${i(c,18)}${p(o.folder)}</button>`:``}
+    </div>
+    ${t.links.online?`<a class="pj-online" href="${p(t.links.online)}" target="_blank" rel="noopener">${p(t.links.online.replace(/^https?:\/\//,``))}</a>`:``}`}function w(e,t,n){let r=e.road[f.indexOf(t)].state===`done`;return`<p>${p(r?n.backAsk(n.stages[t]):n.markAsk(n.stages[t]))}</p>
+    <div><button type="button" class="pri" data-pj-do="${r?`back`:`mark`}" data-stage="${t}">${p(r?n.back:n.mark)}</button><button type="button" data-pj-cancel>${p(n.cancel)}</button></div>`}export{h as a,y as i,C as n,p as r,w as t};
