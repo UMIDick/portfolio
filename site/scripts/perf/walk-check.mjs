@@ -1,6 +1,7 @@
 /**
  * Прогулка на странице Nurafshon — поведение (не скорость): да/нет по каждому пункту.
  * BASE=… LAPTOP=1|MOBILE=1 HEADLESS=1 node scripts/perf/walk-check.mjs
+ * Живой сайт — с WAIT=60000 (сколько ждать каждого пункта, мс): сеть медленнее. NET=far — как он виден из Ташкента.
  */
 import { createHash } from "node:crypto";
 import { launch, sleep, MOBILE } from "./driver.mjs";
@@ -13,7 +14,7 @@ d.on("Runtime.exceptionThrown", (p) => errors.push((p.exceptionDetails.exception
 const reqs = [];
 await d.send("Network.enable");
 d.on("Network.requestWillBeSent", (p) => reqs.push(p.request.url));
-const until = async (f, ms = 25000) => { const t = Date.now(); while (Date.now() - t < ms) { const r = await f(); if (r) return Date.now() - t || 1; await sleep(60); } return 0; };
+const until = async (f, ms = Number(process.env.WAIT ?? 25000)) => { const t = Date.now(); while (Date.now() - t < ms) { const r = await f(); if (r) return Date.now() - t || 1; await sleep(60); } return 0; };
 const shot = async () => createHash("sha1").update((await d.send("Page.captureScreenshot", { format: "png" })).data).digest("hex");
 const cover = 'button[class*="WalkCover"]';
 const visible = `(() => { const l = [...document.querySelectorAll(".xo-load")].filter((e) => { const s = getComputedStyle(e); return s.display !== "none" && s.visibility !== "hidden" && +s.opacity > 0.05; }); return document.querySelector("canvas") && !l.length ? 1 : 0; })()`;
@@ -25,6 +26,7 @@ const closeSel = 'dialog[open] button[class*="WalkCover"][class*="close"]';
 await d.navigate(BASE + "/projects/nurafshon");
 await sleep(3500);
 say((await frames()) === 0 && !reqs.some((u) => u.includes("/walk/")), "на первом экране прогулка не качается");
+console.log("     сеть глазами браузера:", await d.evaluate('navigator.connection.effectiveType + ", задержка " + navigator.connection.rtt + " мс"'));
 await toCover();
 if (!MOBILE) await d.move(5, 5);
 if (MOBILE) {

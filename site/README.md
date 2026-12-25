@@ -42,6 +42,7 @@ public/
 scripts/
   pack-assets.mjs         npm run pack — после новых макетов и значков: model.glb → .glbz, PNG → WebP без потерь
   build-static.mjs        сборка для публикации: out/ с адресами /h/<версия>/… и _headers
+  prepare-publish.mjs     рабочая копия ветки publish = сборка без снятых проектов (см. «Публикация»)
   copy-walk.mjs           своя копия 3D-прогулки XONADON в public/ (в git её нет): правки движка, адрес с версией, public/c/walk.json
   walk/                   части этой копии: patches.mjs — места правок, tune.js — их код, bake.mjs → baked.json — посчитанное
                           один раз (нужен Chrome), headers.mjs — заголовки для статического сайта и сервера
@@ -55,6 +56,7 @@ scripts/
                          прогулка отдельной страницей: walk-load.mjs (загрузка), walk-inside.mjs (движение), walk-shots.mjs +
                          walk-diff.py (вид «до / после»); на странице проекта: walk-check.mjs (поведение), walk-warm.mjs
                          (подготовка заранее и память)
+                         site-check.mjs — целостность: ссылки, консоль, все чертежи и рендеры, ширина окна (BASE — и живой сайт)
 ```
 
 ## Контент и будущая админка
@@ -88,6 +90,20 @@ scripts/
 - `SITE_URL` (см. `.env.example`) — публичный адрес для Open Graph; без него
   используется `http://localhost:3000`.
 - Скорость интро — проп `speed` у `<Intro />` в `app/page.tsx` (по умолчанию 1).
+
+## Публикация
+
+Сайт — статичная сборка на Railway (сервис `umid-shamsiddinov`), файлы лежат в ветке `publish` на GitHub.
+
+1. `node scripts/copy-walk.mjs` — копия прогулки в `public/` (её нет в git).
+2. `SITE_URL=https://umid-shamsiddinov.up.railway.app node scripts/build-static.mjs` → `out/`.
+3. `BASE=… HEADLESS=1 LAPTOP=1 node scripts/perf/site-check.mjs` (и `MOBILE=1`), `walk-check.mjs` — оба «всё прошло».
+   Адрес — `node scripts/perf/serve-static.mjs out 3021`; телефон — с `NO_DIP=1` у сервера.
+4. `node scripts/prepare-publish.mjs out <рабочая копия ветки publish>` → коммит → `git push` ветки `publish`.
+5. `railway redeploy --service umid-shamsiddinov --commit <SHA> -y`. Без `--from-source`: он берёт `main`, старый сайт.
+6. На живом сайте — те же проверки из пункта 3. Стало хуже — тот же `redeploy` с прошлым SHA.
+
+Заголовки из `_headers` обязательны: год кэша для `/h/`, `/_next/static/`, `/assets/` и отдельный процесс для прогулки.
 
 ## Дизайн
 

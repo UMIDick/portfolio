@@ -12,6 +12,8 @@ import styles from "./WalkCover.module.css";
 const LOOK_MS = 1200;
 /** Ушёл от кнопки (или на другую вкладку) на столько — готовая прогулка отдаёт память; файлы остаются в кэше. */
 const LEFT_MS = 20_000;
+/** Сеть с большой задержкой, но не медленнее этого, Мбит/с, — готовим, как обычно. */
+const FAST_MBIT = 4;
 
 type Phase =
   | "idle" // прогулки нет
@@ -19,10 +21,33 @@ type Phase =
   | "open";
 
 type Net = Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
-/** Экономия трафика или медленная сеть — заранее ничего не качаем. */
+/**
+ * Скорость сети по крупным файлам, которые страница уже скачала, Мбит/с. При повторном заходе всё из кэша и мерить
+ * нечего — берём прошлую, не старше суток; нет и её — undefined.
+ */
+const speed = () => {
+  const list = (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).filter((e) => e.transferSize > 150_000);
+  try {
+    if (!list.length) {
+      const [mbit, at] = (localStorage.getItem("net-mbit") ?? "").split(" ").map(Number);
+      return Date.now() - at < 86_400_000 ? mbit : undefined;
+    }
+    const now = Math.max(...list.map((e) => (e.transferSize * 8) / 1000 / Math.max(1, e.responseEnd - e.responseStart)));
+    localStorage.setItem("net-mbit", `${now.toFixed(1)} ${Date.now()}`);
+    return now;
+  } catch {
+    return undefined; // хранилище закрыто настройками браузера
+  }
+};
+/**
+ * Экономия трафика или медленная сеть — заранее ничего не качаем. «3g» Chrome ставит только по задержке ответа (от 273 мс):
+ * из Ташкента до сервера сайта она 250–500 мс при десятках мегабит, и подготовка не начиналась вовсе. Поэтому в этом
+ * случае решает настоящая скорость.
+ */
 const thrifty = () => {
   const c = (navigator as Net).connection;
-  return !!c && (!!c.saveData || (c.effectiveType !== undefined && c.effectiveType !== "4g"));
+  if (!c || (!c.saveData && (c.effectiveType === undefined || c.effectiveType === "4g"))) return false;
+  return !!c.saveData || c.effectiveType !== "3g" || (speed() ?? 0) < FAST_MBIT;
 };
 /** Браузер не дал прогулке свой поток (Document-Isolation-Policy) — запускать её заранее нельзя: встала бы страница. */
 let shared = false;
@@ -53,7 +78,7 @@ export default function WalkCover({ walk, projectTitle }: { walk: Walk; projectT
   // ---- подготовка заранее
   useEffect(() => {
     const el = button.current;
-    if (phase !== "idle" || !el || !walk.warm || thrifty()) return;
+    if (phase !== "idle" || !el || !walk.warm) return;
     const touch = matchMedia("(pointer: coarse)").matches;
     const html = document.documentElement;
     const stop = new AbortController();
@@ -76,6 +101,8 @@ export default function WalkCover({ walk, projectTitle }: { walk: Walk; projectT
     };
     const start = () => {
       if (covered() || stop.signal.aborted) return void (timer = window.setTimeout(start, 500));
+      // Крупные файлы страницы ещё едут, и судить о скорости не по чему — спросим снова, пока кнопка на экране
+      if (thrifty()) return void (timer = window.setTimeout(start, 1000));
       // Прогулка держит ~0,5 ГБ: заранее — только там, где памяти с запасом
       if (touch || shared || ((navigator as Net).deviceMemory ?? 0) < 8) return void files();
       early.current = true;
@@ -191,7 +218,8 @@ export default function WalkCover({ walk, projectTitle }: { walk: Walk; projectT
               src={walk.href}
               title={`${walk.title} — ${projectTitle}`}
               className={styles.frame}
-              allow="fullscreen; gyroscope; accelerometer"
+              // Весь экран разрешает allowFullScreen (его понимает и Safari); вместе с fullscreen в allow Chrome пишет предупреждение
+              allow="gyroscope; accelerometer"
               allowFullScreen
             />
             <button type="button" className={styles.close} onClick={close}>

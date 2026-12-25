@@ -109,6 +109,8 @@ const pages = async (prefix) => {
 
 if (PART.includes("home")) {
   await go("/", 4500);
+  // На низком окне «Резюме» ужимается в первую паузу после интро (FitScreens); до этого экраны ниже него стоят не на местах
+  if (!MOBILE) for (let i = 0; i < 60 && (await evaluate(`[...document.querySelectorAll("[data-fit]")].some((e) => e.getBoundingClientRect().height > innerHeight + 4)`)); i++) await sleep(150);
   await pages("главная");
 }
 if (PART.includes("projects")) {

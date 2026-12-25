@@ -9,7 +9,8 @@
  * LAPTOP=1 — ноутбук владельца (Acer, 1920×1080 при 150 %): окно 1280×548, DPR 1,5, CPU 4×
  * (VW, VH, DPR — свои размеры); MOBILE=1 — телефон 390×844, DPR 3, CPU 4×.
  * GPU=low — встроенная видеокарта вместо дискретной (ближе к устройствам владельца).
- * NET=4g — сеть «быстрый 4G» (9 Мбит/с, 170 мс); PROFILE=<имя> — отдельный профиль браузера.
+ * NET=4g — сеть «быстрый 4G» (9 Мбит/с, 170 мс), NET=far — далёкий сервер (50 Мбит/с, 350 мс: так живой сайт виден
+ * из Ташкента), NET=3g — медленная (1,6 Мбит/с, 350 мс); PROFILE=<имя> — отдельный профиль браузера.
  */
 import { spawn } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -136,9 +137,10 @@ export async function launch({ port = Number(process.env.PORT ?? 9333), cpu = Nu
   /** Замедление процессора и сети — для страницы и для <iframe> в отдельном процессе (sessionId). */
   const slow = async (sessionId) => {
     if (cpu > 1) await send("Emulation.setCPUThrottlingRate", { rate: cpu }, sessionId);
-    if (process.env.NET === "4g") {
+    const net = { "4g": [170, 9e6], far: [350, 50e6], "3g": [350, 1.6e6] }[process.env.NET];
+    if (net) {
       await send("Network.enable", {}, sessionId);
-      await send("Network.emulateNetworkConditions", { offline: false, latency: 170, downloadThroughput: (9e6 / 8) * 0.9, uploadThroughput: (1.5e6 / 8) * 0.9 }, sessionId);
+      await send("Network.emulateNetworkConditions", { offline: false, latency: net[0], downloadThroughput: (net[1] / 8) * 0.9, uploadThroughput: (1.5e6 / 8) * 0.9 }, sessionId);
     }
   };
   await slow();
